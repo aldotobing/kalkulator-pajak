@@ -398,7 +398,7 @@ const TaxPlanner: React.FC = () => {
         const currentYearResult = calculateAdvancedTax(advInput, 0);
 
         return (
-            <div className="rounded-[2rem] bg-white shadow-2xl shadow-slate-200/50 border border-slate-200 overflow-hidden flex flex-col lg:flex-row">
+            <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col lg:flex-row">
                 {/* Input Section */}
                 <div className="p-8 lg:p-10 lg:w-5/12 bg-slate-50/50 border-r border-slate-100">
                     <div className="mb-8">
@@ -542,7 +542,7 @@ const TaxPlanner: React.FC = () => {
 
     const renderScenarioTab = () => {
         return (
-            <div className="rounded-[2rem] bg-white shadow-2xl shadow-slate-200/50 border border-slate-200 overflow-hidden flex flex-col lg:flex-row">
+            <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col lg:flex-row">
                 {/* Inputs */}
                 <div className="p-8 lg:p-10 lg:w-4/12 bg-slate-50/50 border-r border-slate-100 overflow-y-auto max-h-[800px]">
                     <div className="mb-6 flex justify-between items-center">
@@ -705,7 +705,7 @@ const TaxPlanner: React.FC = () => {
 
     const renderRecommendationTab = () => (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-xl shadow-slate-200/50 hover:shadow-2xl hover:shadow-blue-200/50 transition-all group">
+            <div className="bg-white p-8 rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-lg hover:shadow-blue-200/50 transition-all group">
                 <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-6 group-hover:scale-110 transition-transform">
                     <Lightbulb size={28} />
                 </div>
@@ -718,7 +718,7 @@ const TaxPlanner: React.FC = () => {
                 </div>
             </div >
 
-            <div className="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-xl shadow-slate-200/50 hover:shadow-2xl hover:shadow-purple-200/50 transition-all group">
+            <div className="bg-white p-8 rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-lg hover:shadow-purple-200/50 transition-all group">
                 <div className="w-14 h-14 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 mb-6 group-hover:scale-110 transition-transform">
                     <Briefcase size={28} />
                 </div>
@@ -731,7 +731,7 @@ const TaxPlanner: React.FC = () => {
                 </div>
             </div>
 
-            <div className="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-xl shadow-slate-200/50 hover:shadow-2xl hover:shadow-emerald-200/50 transition-all group">
+            <div className="bg-white p-8 rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-lg hover:shadow-emerald-200/50 transition-all group">
                 <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 mb-6 group-hover:scale-110 transition-transform">
                     <DollarSign size={28} />
                 </div>
@@ -747,16 +747,15 @@ const TaxPlanner: React.FC = () => {
     );
 
     return (
-        <div className="max-w-7xl mx-auto pb-20">
+        <div className="max-w-6xl mx-auto">
             {/* Navigation Tabs */}
-            {/* Navigation Tabs */}
-            <div className="flex justify-center mb-10">
-                <div className="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-lg shadow-blue-900/5 inline-flex gap-1">
+            <div className="flex justify-center mb-8">
+                <div className="bg-slate-100 p-1.5 rounded-2xl border border-slate-200/70 inline-flex gap-1 max-w-full overflow-x-auto slim-scrollbar">
                     <button
                         onClick={() => setActiveTab('PROJECTION')}
-                        className={`px-6 py-3 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${activeTab === 'PROJECTION'
-                            ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
-                            : 'text-slate-500 hover:bg-blue-50 hover:text-blue-600'
+                        className={`px-6 py-3 rounded-xl text-sm font-bold transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'PROJECTION'
+                            ? 'bg-blue-600 text-white shadow-sm'
+                            : 'text-slate-600 hover:bg-white hover:text-slate-900'
                             }`}
                     >
                         <TrendingUp size={18} />
@@ -764,9 +763,9 @@ const TaxPlanner: React.FC = () => {
                     </button>
                     <button
                         onClick={() => setActiveTab('SCENARIO')}
-                        className={`px-6 py-3 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${activeTab === 'SCENARIO'
-                            ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
-                            : 'text-slate-500 hover:bg-blue-50 hover:text-blue-600'
+                        className={`px-6 py-3 rounded-xl text-sm font-bold transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'SCENARIO'
+                            ? 'bg-blue-600 text-white shadow-sm'
+                            : 'text-slate-600 hover:bg-white hover:text-slate-900'
                             }`}
                     >
                         <Scale size={18} />
@@ -774,9 +773,9 @@ const TaxPlanner: React.FC = () => {
                     </button>
                     <button
                         onClick={() => setActiveTab('RECOMMENDATION')}
-                        className={`px-6 py-3 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${activeTab === 'RECOMMENDATION'
-                            ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
-                            : 'text-slate-500 hover:bg-blue-50 hover:text-blue-600'
+                        className={`px-6 py-3 rounded-xl text-sm font-bold transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'RECOMMENDATION'
+                            ? 'bg-blue-600 text-white shadow-sm'
+                            : 'text-slate-600 hover:bg-white hover:text-slate-900'
                             }`}
                     >
                         <Target size={18} />

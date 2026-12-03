@@ -43,7 +43,7 @@ const TaxLetterDrafter: React.FC<Props> = ({ onContextUpdate }) => {
   useEffect(() => {
     if (onContextUpdate) {
       onContextUpdate(`
-        User sedang menggunakan: AI Tax Letter Drafter (Pembuat Surat Resmi)
+        User sedang menggunakan: Pembuat Surat Pajak (AI)
         Jenis Surat: ${LETTER_TYPES.find(t => t.id === letterType)?.label}
         Identitas Pengirim: ${name} (${npwp || 'Tanpa NPWP'})
         Tujuan: ${recipient}
@@ -95,7 +95,7 @@ const TaxLetterDrafter: React.FC<Props> = ({ onContextUpdate }) => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto pb-12 font-sans text-slate-900">
+    <div className="max-w-6xl mx-auto font-sans text-slate-900">
       
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
          

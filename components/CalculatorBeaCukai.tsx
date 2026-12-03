@@ -6,6 +6,7 @@ import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
 import { Ship, ArrowRight, RefreshCw, Info, Save, Check, Printer, Container } from './Icons';
 import BeaCukaiResultModal from './BeaCukaiResultModal';
+import CalculationDetails from './CalculationDetails';
 
 interface Props {
   onContextUpdate: (ctx: string) => void;
@@ -130,10 +131,10 @@ Total Pajak: ${formatCurrency(totalPajak)}
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
+    <div className="max-w-5xl mx-auto space-y-6">
 
 
-      <div className="bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden flex flex-col md:flex-row">
+      <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row">
         <div className="p-8 md:p-10 md:w-7/12 bg-white relative">
           <div className="absolute top-8 right-8 z-10 no-print">
             <button onClick={handleReset} title="Reset" className="p-2 text-slate-300 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all group">
@@ -143,7 +144,7 @@ Total Pajak: ${formatCurrency(totalPajak)}
 
           <div className="mb-8 pr-10">
             <h2 className="text-xl md:text-2xl font-bold text-slate-900 mb-2 tracking-tight">Bea Masuk & Pajak Impor</h2>
-            <p className="text-slate-500">Hitung pajak belanja barang kiriman dari luar negeri (Impor).</p>
+            <p className="text-sm text-slate-500">Hitung pajak belanja barang kiriman dari luar negeri (Impor).</p>
           </div>
 
           <div className="space-y-6">
@@ -289,28 +290,23 @@ Total Pajak: ${formatCurrency(totalPajak)}
         </div>
       </div>
 
-      {/* Explanation */}
-      <div className="bg-white rounded-[2.5rem] p-8 shadow-lg shadow-slate-200/50 border border-slate-100">
-        <div className="flex items-center gap-2 mb-6">
-          <div className="p-1.5 bg-blue-100 text-blue-600 rounded-lg no-print"><Info size={16} /></div>
-          <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider">METODE HITUNG</h4>
-        </div>
+      <CalculationDetails>
         <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
           <p>
             Perhitungan ini didasarkan pada Peraturan Menteri Keuangan <strong>PMK 199/PMK.010/2019</strong> dan <strong>PMK 96/2023</strong> tentang Ketentuan Kepabeanan, Cukai, dan Pajak atas Impor Barang Kiriman.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-              <h5 className="text-xs font-bold text-slate-500 uppercase mb-3">Ketentuan Umum (De Minimis)</h5>
+            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+              <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Ketentuan Umum (De Minimis)</h5>
               <ul className="space-y-2 list-disc list-inside marker:text-blue-500">
                 <li>Jika Harga Barang (FOB) <strong>≤ USD 3.00</strong>: Bebas Bea Masuk, hanya bayar PPN 11%.</li>
                 <li>Jika Harga Barang (FOB) <strong>&gt; USD 3.00</strong>: Dikenakan Bea Masuk (7.5%) dan PPN (11%).</li>
                 <li>Barang Umum tidak dikenakan PPh (Pajak Penghasilan).</li>
               </ul>
             </div>
-            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-              <h5 className="text-xs font-bold text-slate-500 uppercase mb-3">Barang Khusus (MFN)</h5>
+            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+              <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Barang Khusus (MFN)</h5>
               <p className="mb-2">Untuk Tas, Sepatu, dan Tekstil, aturan De Minimis USD 3 tidak berlaku penuh. Tarif Bea Masuk lebih tinggi:</p>
               <ul className="space-y-1 text-xs font-bold text-slate-700">
                 <li>Tas: BM 15-20% + PPN 11% + PPh 7.5-10%</li>
@@ -330,7 +326,7 @@ Total Pajak: ${formatCurrency(totalPajak)}
             </p>
           </div>
         </div>
-      </div>
+      </CalculationDetails>
 
       <BeaCukaiResultModal
         isOpen={isModalOpen}

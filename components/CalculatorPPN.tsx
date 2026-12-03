@@ -4,7 +4,8 @@ import { PPN_RATE } from '../constants';
 import { formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
-import { Percent, RefreshCw, Info, Save, Check, Printer } from './Icons';
+import { Percent, RefreshCw, Save, Check, Printer } from './Icons';
+import CalculationDetails from './CalculationDetails';
 
 interface Props {
   onContextUpdate: (ctx: string) => void;
@@ -74,7 +75,7 @@ Total Tagihan: ${formatCurrency(totalAmount)}
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
+    <div className="max-w-5xl mx-auto space-y-6">
       {/* PRINT HEADER */}
       <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
          <div className="flex justify-between items-end">
@@ -89,7 +90,7 @@ Total Tagihan: ${formatCurrency(totalAmount)}
          </div>
       </div>
 
-      <div className="bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden flex flex-col md:flex-row">
+      <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row">
         {/* Inputs */}
         <div className="p-8 md:p-10 md:w-7/12 bg-white relative">
           <div className="absolute top-8 right-8 z-10 no-print">
@@ -100,7 +101,7 @@ Total Tagihan: ${formatCurrency(totalAmount)}
 
           <div className="mb-8 pr-10">
              <h2 className="text-xl md:text-2xl font-bold text-slate-900 mb-2 tracking-tight">PPN</h2>
-             <p className="text-slate-500">Pajak Pertambahan Nilai (Standar 11% UU HPP).</p>
+             <p className="text-sm text-slate-500">Pajak Pertambahan Nilai (Standar 11% UU HPP).</p>
           </div>
 
           <div className="space-y-6">
@@ -167,19 +168,14 @@ Total Tagihan: ${formatCurrency(totalAmount)}
         </div>
       </div>
 
-      {/* Explanation */}
-      <div className="bg-white rounded-[2.5rem] p-8 shadow-lg shadow-slate-200/50 border border-slate-100">
-        <div className="flex items-center gap-2 mb-6">
-          <div className="p-1.5 bg-blue-100 text-blue-600 rounded-lg no-print"><Info size={16}/></div>
-          <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider">METODE HITUNG</h4>
-        </div>
+      <CalculationDetails>
         <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
            <p>
              PPN adalah pajak yang dikenakan pada setiap pertambahan nilai barang atau jasa. Sederhananya, jika Anda membeli barang seharga Rp10.000, pemerintah meminta tambahan 11% sebagai pajak negara.
            </p>
            
-           <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-             <h5 className="text-xs font-bold text-slate-500 uppercase mb-3">Langkah Perhitungan:</h5>
+           <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+             <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Langkah Perhitungan:</h5>
              <ol className="list-decimal list-inside space-y-2 marker:font-bold marker:text-blue-500">
                <li>Ambil <strong>Dasar Pengenaan Pajak (DPP)</strong> atau harga awal barang.</li>
                <li>Kalikan harga tersebut dengan tarif PPN saat ini <strong>(11%)</strong>.</li>
@@ -195,7 +191,7 @@ Total Tagihan: ${formatCurrency(totalAmount)}
              </span>
            </div>
         </div>
-      </div>
+      </CalculationDetails>
     </div>
   );
 };

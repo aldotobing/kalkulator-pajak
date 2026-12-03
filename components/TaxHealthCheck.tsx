@@ -5,6 +5,7 @@ import { formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
 import { Activity, RefreshCw, Info, Save, Check, Printer, Copy, Check as CheckIcon, ShieldCheck, ShieldAlert, Stethoscope, ChevronDown, TrendingUp } from './Icons';
+import CalculationDetails from './CalculationDetails';
 
 interface Props {
    onContextUpdate: (ctx: string) => void;
@@ -29,7 +30,6 @@ const TaxHealthCheck: React.FC<Props> = ({ onContextUpdate }) => {
 
    const [isSaved, setIsSaved] = useState(false);
    const [isCopied, setIsCopied] = useState(false);
-   const [showDetail, setShowDetail] = useState(false);
 
    // Logic
    const industry = INDUSTRY_BENCHMARKS.find(i => i.id === industryId) || INDUSTRY_BENCHMARKS[0];
@@ -81,7 +81,7 @@ const TaxHealthCheck: React.FC<Props> = ({ onContextUpdate }) => {
 
    useEffect(() => {
       onContextUpdate(`
-      Cek Kesehatan Pajak (Tax Health Check)
+      Cek Risiko Pajak
       Industri: ${industry.label}
       Omzet: ${formatCurrency(omzet)}
       Laba Bersih: ${formatCurrency(netProfit)}
@@ -129,7 +129,7 @@ Skor: ${healthScore}
 
       saveHistoryItem({
          type: TaxType.TAX_HEALTH,
-         title: 'Cek Kesehatan Pajak',
+         title: 'Cek Risiko Pajak',
          summary: `Skor ${healthScore} - ${riskLevel}`,
          resultAmount: healthScore, // Storing score as amount for list view
          details: details
@@ -140,7 +140,7 @@ Skor: ${healthScore}
 
    const handleCopyResult = () => {
       const text = `
-Hasil Cek Kesehatan Pajak
+Hasil Cek Risiko Pajak
 ------------------
 Industri: ${industry.label}
 NPM Anda: ${(npm * 100).toFixed(2)}%
@@ -169,13 +169,13 @@ Tingkat Risiko: ${riskLevel}
    };
 
    return (
-      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900 pb-12">
+      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
 
          {/* PRINT HEADER */}
          <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
             <div className="flex justify-between items-end">
                <div>
-                  <h1 className="text-2xl font-bold text-slate-900">Laporan Kesehatan Pajak (Risk Check)</h1>
+                  <h1 className="text-2xl font-bold text-slate-900">Laporan Cek Risiko Pajak</h1>
                   <p className="text-sm text-slate-500">Dihasilkan oleh PajakKu Pro</p>
                </div>
                <div className="text-right">
@@ -185,7 +185,7 @@ Tingkat Risiko: ${riskLevel}
             </div>
          </div>
 
-         <div className="rounded-[2rem] bg-white shadow-2xl shadow-slate-200/50 border border-slate-200 overflow-hidden flex flex-col md:flex-row relative">
+         <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
 
             {/* Inputs */}
             <div className="p-8 md:p-10 md:w-7/12 relative">
@@ -197,7 +197,7 @@ Tingkat Risiko: ${riskLevel}
 
                <div className="mb-8 pr-10">
                   <div className="flex items-center gap-2 mb-2">
-                     <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">Cek Kesehatan Pajak</h2>
+                     <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">Cek Risiko Pajak</h2>
                   </div>
                   <div className="text-slate-500 text-sm flex items-center gap-1.5 flex-wrap leading-relaxed">
                      <span>Simulator risiko pemeriksaan (SP2DK) berdasarkan rasio keuangan.</span>
@@ -400,25 +400,10 @@ Tingkat Risiko: ${riskLevel}
             </div>
          </div>
 
-         {/* Diagnosis Accordion */}
-         <div className="rounded-[2rem] bg-white shadow-lg shadow-slate-200/50 border border-slate-200 overflow-hidden mt-6">
-            <button
-               onClick={() => setShowDetail(!showDetail)}
-               className="w-full p-6 md:p-8 flex items-center justify-between text-left hover:bg-slate-50 transition-colors group"
-            >
-               <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-50 text-blue-600 rounded-lg border border-blue-100">
-                     <Stethoscope size={18} />
-                  </div>
-                  <h4 className="text-xl md:text-2xl font-bold text-slate-900">Diagnosa & Rekomendasi</h4>
-               </div>
-               <div className={`p-2 rounded-full border transition-all duration-300 ${showDetail ? 'rotate-180 bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-400'}`}>
-                  <ChevronDown size={16} />
-               </div>
-            </button>
-
-            {showDetail && (
-               <div className="px-6 md:px-8 pb-8 space-y-6 animate-enter">
+         <CalculationDetails
+            title="Diagnosa & Rekomendasi"
+            icon={<Stethoscope size={16} />}
+         >
 
                   {/* Main Analysis */}
                   <div className={`p-5 rounded-2xl border flex gap-4 ${healthScore >= 80 ? 'bg-emerald-50 border-emerald-100' : healthScore >= 50 ? 'bg-amber-50 border-amber-100' : 'bg-red-50 border-red-100'}`}>
@@ -458,9 +443,7 @@ Tingkat Risiko: ${riskLevel}
                      </p>
                   </div>
 
-               </div>
-            )}
-         </div>
+         </CalculationDetails>
       </div>
    );
 };

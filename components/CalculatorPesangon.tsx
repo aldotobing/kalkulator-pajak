@@ -4,7 +4,8 @@ import { PESANGON_BRACKETS, PENSIUN_BRACKETS } from '../constants';
 import { formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
-import { UserMinus, Wallet, RefreshCw, Info, Save, Check, Printer, Copy, Check as CheckIcon, ChevronDown } from './Icons';
+import { UserMinus, Wallet, RefreshCw, Info, Save, Check, Printer, Copy, Check as CheckIcon } from './Icons';
+import CalculationDetails from './CalculationDetails';
 
 interface Props {
    onContextUpdate: (ctx: string) => void;
@@ -25,7 +26,6 @@ const CalculatorPesangon: React.FC<Props> = ({ onContextUpdate }) => {
 
    const [isSaved, setIsSaved] = useState(false);
    const [isCopied, setIsCopied] = useState(false);
-   const [showDetail, setShowDetail] = useState(false);
 
    // --- Calculation Logic ---
 
@@ -138,7 +138,7 @@ Bersih Diterima: ${formatCurrency(netReceived)}
    const INPUT_ICON_STYLE = "absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm no-print group-focus-within:text-blue-500 transition-colors";
 
    return (
-      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900 pb-12">
+      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
 
          {/* PRINT HEADER */}
          <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
@@ -154,7 +154,7 @@ Bersih Diterima: ${formatCurrency(netReceived)}
             </div>
          </div>
 
-         <div className="rounded-[2rem] bg-white shadow-2xl shadow-slate-200/50 border border-slate-200 overflow-hidden flex flex-col md:flex-row relative">
+         <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
 
             {/* Inputs */}
             <div className="p-8 md:p-10 md:w-7/12 relative">
@@ -279,25 +279,7 @@ Bersih Diterima: ${formatCurrency(netReceived)}
             </div>
          </div>
 
-         {/* Breakdown Accordion */}
-         <div className="rounded-[2rem] bg-white shadow-lg shadow-slate-200/50 border border-slate-200 overflow-hidden mt-6">
-            <button
-               onClick={() => setShowDetail(!showDetail)}
-               className="w-full p-6 md:p-8 flex items-center justify-between text-left hover:bg-slate-50 transition-colors group"
-            >
-               <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-50 text-blue-600 rounded-lg border border-blue-100">
-                     <Info size={18} />
-                  </div>
-                  <h4 className="text-xl md:text-2xl font-bold text-slate-900">Rincian Perhitungan (Lapisan)</h4>
-               </div>
-               <div className={`p-2 rounded-full border transition-all duration-300 ${showDetail ? 'rotate-180 bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-400'}`}>
-                  <ChevronDown size={16} />
-               </div>
-            </button>
-
-            {showDetail && (
-               <div className="px-6 md:px-8 pb-8 space-y-6 animate-enter">
+         <CalculationDetails>
 
                   {/* Pesangon Layers */}
                   {pesangon > 0 && (
@@ -339,9 +321,7 @@ Bersih Diterima: ${formatCurrency(netReceived)}
                      </div>
                   )}
 
-               </div>
-            )}
-         </div>
+         </CalculationDetails>
       </div>
    );
 };

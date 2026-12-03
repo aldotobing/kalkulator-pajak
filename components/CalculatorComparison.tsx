@@ -5,6 +5,7 @@ import { formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
 import { MaritalStatus, TaxType } from '../types';
 import { Scale, RefreshCw, Info, Save, Check, Printer, Copy, Check as CheckIcon, Award, Crown, Briefcase, PenTool, Factory } from './Icons';
+import CalculationDetails from './CalculationDetails';
 
 interface Props {
    onContextUpdate: (ctx: string) => void;
@@ -84,7 +85,7 @@ const CalculatorComparison: React.FC<Props> = ({ onContextUpdate }) => {
 
    useEffect(() => {
       onContextUpdate(`
-      Komparasi Skema Pajak (Tax Planning)
+      Komparasi Pajak
       Penghasilan Setahun: ${formatCurrency(annualIncome)}
       Status: ${maritalStatus}/${children}
       
@@ -164,7 +165,7 @@ Income: ${formatCurrency(annualIncome)}
    const maxVal = Math.max(taxKaryawan, taxFreelancer, taxUMKM, 1); // Avoid div 0
 
    return (
-      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900 pb-12">
+      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
 
          {/* PRINT HEADER */}
          <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
@@ -180,7 +181,7 @@ Income: ${formatCurrency(annualIncome)}
             </div>
          </div>
 
-         <div className="rounded-[2rem] bg-white shadow-2xl shadow-slate-200/50 border border-slate-200 overflow-hidden flex flex-col md:flex-row relative">
+         <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
 
             {/* Inputs */}
             <div className="p-8 md:p-10 md:w-7/12 relative">
@@ -350,6 +351,29 @@ Income: ${formatCurrency(annualIncome)}
                </div>
             </div>
          </div>
+
+         <CalculationDetails>
+            <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+               <p>
+                  Komparasi ini menghitung estimasi PPh terutang untuk tiga skema penghasilan dengan nominal bruto yang sama:
+                  <strong> Karyawan (PPh 21)</strong>, <strong>Freelancer (NPPN)</strong>, dan <strong>UMKM (PPh Final)</strong>.
+               </p>
+
+               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+                  <h5 className="text-xs font-bold text-slate-500 uppercase mb-3">Dasar Perhitungan</h5>
+                  <ul className="list-disc list-inside space-y-2 marker:text-blue-500">
+                     <li><strong>Karyawan:</strong> penghasilan bruto dikurangi biaya jabatan, PTKP, dan pengurang lain, lalu dikenakan tarif progresif Pasal 17.</li>
+                     <li><strong>Freelancer:</strong> omzet dikalikan norma 50%, dikurangi PTKP, lalu dikenakan tarif progresif Pasal 17.</li>
+                     <li><strong>UMKM:</strong> omzet dikenakan PPh Final 0,5% sesuai PP 23/2018.</li>
+                  </ul>
+               </div>
+
+               <div className="flex flex-col gap-1 pt-2">
+                  <span className="text-slate-400 text-xs uppercase font-bold">Acuan</span>
+                  <p>UU HPP, PP 23/2018, dan PER-17/PJ/2015.</p>
+               </div>
+            </div>
+         </CalculationDetails>
       </div>
    );
 };

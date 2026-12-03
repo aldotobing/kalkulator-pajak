@@ -3,7 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { MaritalStatus, TaxType } from '../types';
 import { calculateReverseSalary, formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
-import { Target, RefreshCw, Info, Save, Check, Printer, Copy, Check as CheckIcon, TrendingUp, ChevronDown, Briefcase } from './Icons';
+import { Target, RefreshCw, Info, Save, Check, Printer, Copy, Check as CheckIcon, TrendingUp, Briefcase } from './Icons';
+import CalculationDetails from './CalculationDetails';
 
 interface Props {
    onContextUpdate: (ctx: string) => void;
@@ -111,7 +112,7 @@ Rekomendasi Gaji Kotor (Gross): ${formatCurrency(result.gross)}
    if (!result) return null;
 
    return (
-      <div className="max-w-5xl mx-auto space-y-8 pb-12 font-sans">
+      <div className="max-w-5xl mx-auto space-y-6 font-sans">
 
          {/* PRINT HEADER */}
          <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
@@ -127,7 +128,7 @@ Rekomendasi Gaji Kotor (Gross): ${formatCurrency(result.gross)}
             </div>
          </div>
 
-         <div className="rounded-[2rem] bg-white shadow-2xl shadow-slate-200/50 border border-slate-200 overflow-hidden flex flex-col md:flex-row relative">
+         <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
 
             {/* Inputs */}
             <div className="p-8 md:p-10 md:w-7/12 relative">
@@ -304,6 +305,26 @@ Rekomendasi Gaji Kotor (Gross): ${formatCurrency(result.gross)}
                </div>
             </div>
          </div>
+
+         <CalculationDetails>
+            <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+               <p>
+                  Simulasi ini menghitung <strong>gaji kotor (gross)</strong> yang diperlukan untuk mencapai
+                  <strong> gaji bersih (net)</strong> yang Anda targetkan, dengan memperhitungkan PPh 21, iuran pensiun/BPJS,
+                  PTKP, dan status NPWP.
+               </p>
+
+               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+                  <h5 className="text-xs font-bold text-slate-500 uppercase mb-3">Langkah Perhitungan</h5>
+                  <ol className="list-decimal list-inside space-y-2 marker:text-blue-500">
+                     <li>Tentukan target take home pay bulanan yang ingin diterima.</li>
+                     <li>Hitung kembali potongan PPh 21, iuran pensiun/BPJS, dan pengurang lainnya.</li>
+                     <li>Tambahkan seluruh potongan ke target net untuk mendapatkan estimasi gaji gross.</li>
+                     <li>Gunakan hasilnya sebagai acuan negosiasi gaji.</li>
+                  </ol>
+               </div>
+            </div>
+         </CalculationDetails>
       </div>
    );
 };

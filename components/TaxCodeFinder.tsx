@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
-import { TAX_CODES, TaxCodeItem } from '../constants';
-import { Search, Copy, Check, Hash, Info, Link } from './Icons';
+import { TAX_CODES } from '../constants';
+import { Search, Copy, Check, Info, Link } from './Icons';
 
 const TaxCodeFinder: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -44,47 +44,31 @@ const TaxCodeFinder: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-12 font-sans text-slate-900">
-      
-      {/* Header Card */}
-      <div className="bg-white rounded-[2.5rem] p-8 shadow-xl shadow-slate-200/50 border border-slate-100 relative overflow-hidden">
-         <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
-         
-         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-               <div className="p-3.5 bg-blue-600 text-white rounded-2xl shadow-lg shadow-blue-500/20">
-                  <Hash size={24} />
-               </div>
-               <div>
-                  <h2 className="text-xl md:text-2xl font-bold tracking-tight mb-1">Direktori Kode Pajak</h2>
-                  <p className="text-slate-500 text-sm">Cari kode KAP & KJS untuk pengisian e-Billing.</p>
-               </div>
-            </div>
+    <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
 
-            {/* Search Input */}
-            <div className="w-full md:w-72 relative group">
-               <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
-                  <Search size={18} />
-               </div>
-               <input 
-                  type="text" 
-                  placeholder="Cari 'Sewa', 'Gaji', atau '411121'..." 
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all font-bold text-sm text-slate-800 placeholder:text-slate-400"
-               />
+      {/* Search & Filter Toolbar */}
+      <div className="bg-white rounded-2xl p-3 md:p-4 border border-slate-200/60 shadow-sm flex flex-col md:flex-row md:items-center gap-3">
+         <div className="w-full md:w-80 relative group shrink-0">
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
+               <Search size={18} />
             </div>
+            <input
+               type="text"
+               placeholder="Cari 'Sewa', 'Gaji', atau '411121'..."
+               value={searchTerm}
+               onChange={(e) => setSearchTerm(e.target.value)}
+               className="w-full pl-12 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all font-bold text-sm text-slate-800 placeholder:text-slate-400"
+            />
          </div>
 
-         {/* Category Filter Pills */}
-         <div className="flex items-center gap-2 mt-8 overflow-x-auto pb-2 slim-scrollbar">
+         <div className="flex items-center gap-2 overflow-x-auto slim-scrollbar md:ml-auto">
             {categories.map(cat => (
                <button
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id as any)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all border ${
-                     activeCategory === cat.id 
-                     ? 'bg-slate-900 text-white border-slate-900 shadow-md' 
+                  className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors border ${
+                     activeCategory === cat.id
+                     ? 'bg-slate-900 text-white border-slate-900'
                      : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'
                   }`}
                >
@@ -123,7 +107,7 @@ const TaxCodeFinder: React.FC = () => {
             {filteredCodes.map((code, idx) => (
                <div 
                   key={`${code.kap}-${code.kjs}-${idx}`} 
-                  className="bg-white p-5 rounded-2xl border border-slate-100 hover:border-blue-200 hover:shadow-lg transition-all group relative overflow-hidden"
+                  className="bg-white p-5 rounded-2xl border border-slate-200/60 hover:border-blue-200 hover:shadow-md transition-all group relative overflow-hidden"
                >
                   <div className="flex justify-between items-start mb-3">
                      <span className={`text-[10px] font-bold px-2 py-1 rounded-lg border uppercase tracking-wide ${getCategoryColor(code.category)}`}>

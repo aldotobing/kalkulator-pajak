@@ -43,7 +43,7 @@ const TaxCalendar: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 pb-12 font-sans">
+    <div className="max-w-5xl mx-auto space-y-6 font-sans">
       
       {/* PRINT HEADER */}
       <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
@@ -62,7 +62,7 @@ const TaxCalendar: React.FC = () => {
       {/* HERO SECTION: Annual SPT Tracker */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* SPT Countdown Card */}
-        <div className="md:col-span-2 bg-gradient-to-br from-slate-900 to-blue-950 rounded-[2rem] p-8 text-white relative overflow-hidden shadow-2xl shadow-blue-900/20 border border-slate-800 group">
+        <div className="md:col-span-2 bg-gradient-to-br from-slate-900 to-blue-950 rounded-3xl p-8 text-white relative overflow-hidden shadow-xl shadow-blue-900/20 border border-slate-800 group">
           {/* Ambient Effects */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full -translate-y-1/2 translate-x-1/3 blur-3xl group-hover:bg-blue-500/20 transition-colors duration-700"></div>
           
@@ -108,7 +108,7 @@ const TaxCalendar: React.FC = () => {
         </div>
 
         {/* Today's Date Card */}
-        <div className="bg-white rounded-[2rem] p-8 border border-slate-100 shadow-xl shadow-slate-200/50 flex flex-col justify-between relative overflow-hidden">
+        <div className="bg-white rounded-3xl p-8 border border-slate-200/60 shadow-sm flex flex-col justify-between relative overflow-hidden">
            <div className="absolute -right-6 -top-6 text-slate-50 opacity-50 rotate-12 pointer-events-none">
               <CalendarCheck size={140} />
            </div>
@@ -154,12 +154,12 @@ const TaxCalendar: React.FC = () => {
              return (
                <div 
                   key={idx} 
-                  className={`relative p-6 rounded-[1.5rem] border transition-all duration-300 group flex gap-5 items-start ${
-                     isPassed 
-                        ? 'bg-slate-50 border-slate-100 opacity-70 hover:opacity-100' 
-                        : isToday 
-                           ? 'bg-white border-blue-200 ring-2 ring-blue-500/20 shadow-lg shadow-blue-500/10' 
-                           : 'bg-white border-slate-100 hover:border-blue-200 hover:shadow-md'
+                  className={`relative p-6 rounded-2xl border transition-all duration-300 group flex gap-5 items-start ${
+                     isPassed
+                        ? 'bg-slate-50 border-slate-200/60 opacity-70 hover:opacity-100'
+                        : isToday
+                           ? 'bg-white border-blue-200 ring-2 ring-blue-500/20 shadow-md shadow-blue-500/10'
+                           : 'bg-white border-slate-200/60 hover:border-blue-200 hover:shadow-md'
                   }`}
                >
                   {/* Date Visual */}
@@ -210,8 +210,8 @@ const TaxCalendar: React.FC = () => {
       </div>
 
       {/* INFO FOOTER */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-         <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 flex gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+         <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200/60 flex gap-4">
             <div className="p-2.5 bg-white rounded-xl shadow-sm text-amber-500 border border-slate-100 h-fit">
                <Bell size={20} />
             </div>
@@ -223,7 +223,7 @@ const TaxCalendar: React.FC = () => {
             </div>
          </div>
          
-         <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 flex gap-4">
+         <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200/60 flex gap-4">
             <div className="p-2.5 bg-white rounded-xl shadow-sm text-emerald-500 border border-slate-100 h-fit">
                <CheckCircle2 size={20} />
             </div>

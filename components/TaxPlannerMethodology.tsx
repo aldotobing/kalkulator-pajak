@@ -16,7 +16,7 @@ const TaxPlannerMethodology: React.FC = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Card 1: PPh 21 Logic */}
-                <div className="bg-white rounded-[1.5rem] p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                <div className="bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm hover:shadow-md transition-shadow">
                     <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-3">
                         <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
                             <Calculator size={20} />
@@ -64,7 +64,7 @@ const TaxPlannerMethodology: React.FC = () => {
                 </div>
 
                 {/* Card 2: Assumptions */}
-                <div className="bg-white rounded-[1.5rem] p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                <div className="bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm hover:shadow-md transition-shadow">
                     <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-3">
                         <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
                             <ShieldCheck size={20} />
@@ -98,7 +98,7 @@ const TaxPlannerMethodology: React.FC = () => {
                 </div>
 
                 {/* Card 3: Scenarios */}
-                <div className="bg-white rounded-[1.5rem] p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                <div className="bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm hover:shadow-md transition-shadow">
                     <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-3">
                         <div className="p-2 bg-purple-50 text-purple-600 rounded-lg">
                             <Info size={20} />
@@ -132,7 +132,7 @@ const TaxPlannerMethodology: React.FC = () => {
                 </div>
 
                 {/* Card 4: Growth */}
-                <div className="bg-white rounded-[1.5rem] p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                <div className="bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm hover:shadow-md transition-shadow">
                     <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-3">
                         <div className="p-2 bg-orange-50 text-orange-600 rounded-lg">
                             <TrendingUp size={20} />

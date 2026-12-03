@@ -4,8 +4,9 @@ import { PPNBM_RATES, PPN_RATE } from '../constants';
 import { formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
-import { Gem, ArrowRight, RefreshCw, Info, Save, Check, Printer } from './Icons';
+import { Gem, ArrowRight, RefreshCw, Save, Check, Printer } from './Icons';
 import PPnBMResultModal from './PPnBMResultModal';
+import CalculationDetails from './CalculationDetails';
 
 interface Props {
   onContextUpdate: (ctx: string) => void;
@@ -90,8 +91,8 @@ Total Harga Jual: ${formatCurrency(totalAmount)}
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
-      <div className="bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden flex flex-col md:flex-row">
+    <div className="max-w-5xl mx-auto space-y-6">
+      <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row">
         <div className="p-8 md:p-10 md:w-7/12 bg-white relative">
           <div className="absolute top-8 right-8 z-10 no-print">
             <button onClick={handleReset} title="Reset" className="p-2 text-slate-300 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all group">
@@ -101,7 +102,7 @@ Total Harga Jual: ${formatCurrency(totalAmount)}
 
           <div className="mb-8 pr-10">
             <h2 className="text-xl md:text-2xl font-bold text-slate-900 mb-2 tracking-tight">PPnBM</h2>
-            <p className="text-slate-500">Pajak Penjualan atas Barang Mewah.</p>
+            <p className="text-sm text-slate-500">Pajak Penjualan atas Barang Mewah.</p>
           </div>
 
           <div className="space-y-6">
@@ -198,19 +199,14 @@ Total Harga Jual: ${formatCurrency(totalAmount)}
         </div>
       </div>
 
-      {/* Explanation */}
-      <div className="bg-white rounded-[2.5rem] p-8 shadow-lg shadow-slate-200/50 border border-slate-100">
-        <div className="flex items-center gap-2 mb-6">
-          <div className="p-1.5 bg-blue-100 text-blue-600 rounded-lg no-print"><Info size={16} /></div>
-          <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider">METODE HITUNG</h4>
-        </div>
+      <CalculationDetails>
         <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
           <p>
             PPnBM adalah pajak tambahan khusus untuk barang mewah (mobil sport, apartemen, dll) agar tercipta keadilan. Pajak ini dikenakan bersamaan dengan PPN.
           </p>
 
-          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-            <h5 className="text-xs font-bold text-slate-500 uppercase mb-3">Langkah Perhitungan:</h5>
+          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+            <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Langkah Perhitungan:</h5>
             <ol className="list-decimal list-inside space-y-2 marker:font-bold marker:text-blue-500">
               <li>Hitung <strong>PPnBM</strong>: Kalikan Harga Barang dengan Tarif Barang Mewah (misal 20% atau 50%).</li>
               <li>Hitung <strong>PPN</strong>: Kalikan Harga Barang dengan 11%. (Ingat: PPN dihitung dari harga asli, bukan harga + PPnBM).</li>
@@ -220,7 +216,7 @@ Total Harga Jual: ${formatCurrency(totalAmount)}
 
           <div className="flex flex-col gap-2 pt-2">
             <span className="text-slate-400 text-xs uppercase font-bold">Rumus Matematika</span>
-            <div className="flex flex-col gap-1 font-bold text-blue-600 text-right border-t border-slate-100 pt-2 text-lg">
+            <div className="flex flex-col gap-1 font-bold text-blue-600 text-right border-t border-slate-200/60 pt-2 text-lg">
               <div className="flex justify-between">
                 <span className="text-slate-500 font-sans font-normal text-xs">PPnBM:</span>
                 <span>{formatCurrency(amount)} × {(ppnbmRate * 100).toFixed(0)}% = {formatCurrency(ppnbmAmount)}</span>
@@ -234,7 +230,7 @@ Total Harga Jual: ${formatCurrency(totalAmount)}
             </div>
           </div>
         </div>
-      </div>
+      </CalculationDetails>
 
       <PPnBMResultModal
         isOpen={isModalOpen}

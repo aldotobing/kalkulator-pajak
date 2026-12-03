@@ -4,8 +4,9 @@ import { PPH23_RATES } from '../constants';
 import { formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
-import { Building2, ArrowRight, RefreshCw, Info, Save, Check, Printer } from './Icons';
+import { Building2, ArrowRight, RefreshCw, Save, Check, Printer } from './Icons';
 import PPh23ResultModal from './PPh23ResultModal';
+import CalculationDetails from './CalculationDetails';
 
 interface Props {
   onContextUpdate: (ctx: string) => void;
@@ -86,8 +87,8 @@ Diterima Bersih: ${formatCurrency(netReceived)}
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
-      <div className="bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden flex flex-col md:flex-row">
+    <div className="max-w-5xl mx-auto space-y-6">
+      <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row">
         <div className="p-8 md:p-10 md:w-7/12 bg-white relative">
           <div className="absolute top-8 right-8 z-10 no-print">
             <button onClick={handleReset} title="Reset" className="p-2 text-slate-300 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all group">
@@ -97,7 +98,7 @@ Diterima Bersih: ${formatCurrency(netReceived)}
 
           <div className="mb-8 pr-10">
             <h2 className="text-xl md:text-2xl font-bold text-slate-900 mb-2 tracking-tight">PPh Pasal 23</h2>
-            <p className="text-slate-500">Pajak atas dividen, bunga, royalti, hadiah, dan jasa.</p>
+            <p className="text-sm text-slate-500">Pajak atas dividen, bunga, royalti, hadiah, dan jasa.</p>
           </div>
 
           <div className="space-y-6">
@@ -199,19 +200,14 @@ Diterima Bersih: ${formatCurrency(netReceived)}
         </div>
       </div>
 
-      {/* Explanation */}
-      <div className="bg-white rounded-[2.5rem] p-8 shadow-lg shadow-slate-200/50 border border-slate-100">
-        <div className="flex items-center gap-2 mb-6">
-          <div className="p-1.5 bg-blue-100 text-blue-600 rounded-lg no-print"><Info size={16} /></div>
-          <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider">METODE HITUNG</h4>
-        </div>
+      <CalculationDetails>
         <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
           <p>
             PPh 23 adalah pajak yang dipotong langsung saat pembayaran jasa, dividen, atau sewa. Uang yang diterima sudah "bersih" karena pajaknya langsung disetorkan oleh pihak pembayar ke negara.
           </p>
 
-          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-            <h5 className="text-xs font-bold text-slate-500 uppercase mb-3">Langkah Perhitungan:</h5>
+          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+            <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Langkah Perhitungan:</h5>
             <ol className="list-decimal list-inside space-y-2 marker:font-bold marker:text-blue-500">
               <li>Tentukan jenis penghasilan (Sewa/Jasa = 2%, Dividen/Hadiah = 15%).</li>
               <li>Cek apakah penerima penghasilan punya NPWP. Jika <strong>TIDAK</strong>, tarif naik 100% (jadi 2x lipat).</li>
@@ -231,7 +227,7 @@ Diterima Bersih: ${formatCurrency(netReceived)}
             </span>
           </div>
         </div>
-      </div>
+      </CalculationDetails>
 
       <PPh23ResultModal
         isOpen={isModalOpen}

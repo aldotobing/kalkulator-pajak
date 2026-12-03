@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Menu,
   X,
@@ -59,8 +59,164 @@ import { SplashScreen } from './components/SplashScreen';
 import TaxPlanner from './components/TaxPlanner';
 import TaxReconciliation from './components/TaxReconciliation';
 
+const APP_VERSION = '3.5.0';
+
 // Type for Active Tab
 type Tab = 'PPH21' | 'PPH23' | 'FINAL' | 'PPN' | 'PPNBM' | 'BEACUKAI' | 'NPPN' | 'SANKSI' | 'SIMULATION' | 'TAX_CODES' | 'PKB' | 'BPHTB' | 'INVESTMENT' | 'PPH_BADAN' | 'TAX_HEALTH' | 'COMPARISON' | 'INVOICE' | 'CALENDAR' | 'FAQ' | 'HISTORY' | 'PESANGON' | 'LETTER_DRAFTER' | 'PLANNING' | 'RECONCILIATION';
+
+type TabDef = {
+  id: Tab;
+  label: string;
+  fullLabel: string;
+  shortLabel?: string;
+  icon: React.ReactNode;
+};
+
+const MAIN_TABS: TabDef[] = [
+  { id: 'PPH21', label: 'PPh 21', fullLabel: 'Karyawan & Pribadi', icon: <Briefcase size={18} /> },
+  { id: 'NPPN', label: 'Freelancer', fullLabel: 'Pekerja Bebas (Norma)', icon: <PenTool size={18} /> },
+  { id: 'SANKSI', label: 'Sanksi', fullLabel: 'Hitung Denda Telat', icon: <Siren size={18} /> },
+  { id: 'PPH23', label: 'PPh 23', fullLabel: 'Jasa, Dividen, Royalti', icon: <Building2 size={18} /> },
+  { id: 'FINAL', label: 'PPh Final', fullLabel: 'Sewa Tanah & UMKM', icon: <Banknote size={18} /> },
+  { id: 'PPNBM', label: 'PPnBM', fullLabel: 'Pajak Barang Mewah', icon: <Gem size={18} /> },
+  { id: 'BEACUKAI', label: 'Bea Cukai', fullLabel: 'Impor & Barang Kiriman', icon: <Ship size={18} /> },
+];
+
+const MENU_GROUPS: { title: string; items: TabDef[] }[] = [
+  {
+    title: 'Kalkulator Lainnya',
+    items: [
+      { id: 'PLANNING', label: 'Perencanaan Pajak', shortLabel: 'Perencanaan', fullLabel: 'Proyeksi & Strategi', icon: <Target size={18} /> },
+      { id: 'RECONCILIATION', label: 'Rekonsiliasi PPh 21', shortLabel: 'Rekonsiliasi', fullLabel: 'Tracking Pajak Bulanan', icon: <Activity size={18} /> },
+      { id: 'PPH_BADAN', label: 'PPh Badan', fullLabel: 'Pajak Perusahaan (PT/CV)', icon: <Factory size={18} /> },
+      { id: 'INVESTMENT', label: 'Pajak Investasi', fullLabel: 'Kripto, Saham, Emas', icon: <Bitcoin size={18} /> },
+      { id: 'PPN', label: 'Kalkulator PPN', fullLabel: 'Pajak Pertambahan Nilai', icon: <Percent size={18} /> },
+      { id: 'SIMULATION', label: 'Simulasi Gaji', fullLabel: 'Negosiasi Net ke Gross', icon: <TrendingUp size={18} /> },
+      { id: 'PKB', label: 'Pajak Kendaraan', fullLabel: 'PKB & SWDKLLJ (STNK)', icon: <Car size={18} /> },
+      { id: 'BPHTB', label: 'Pajak Rumah', fullLabel: 'BPHTB & PPh Jual Beli', icon: <Home size={18} /> },
+      { id: 'PESANGON', label: 'Pesangon & Pensiun', shortLabel: 'Pesangon', fullLabel: 'Pajak PHK / JHT', icon: <UserMinus size={18} /> },
+      { id: 'COMPARISON', label: 'Komparasi Pajak', fullLabel: 'Karyawan vs UMKM', icon: <Scale size={18} /> },
+    ],
+  },
+  {
+    title: 'Alat Bantu',
+    items: [
+      { id: 'LETTER_DRAFTER', label: 'Pembuat Surat', fullLabel: 'AI Drafter SP2DK', icon: <FileSignature size={18} /> },
+      { id: 'INVOICE', label: 'Buat Invoice', fullLabel: 'Faktur Pajak Sederhana', icon: <FileText size={18} /> },
+      { id: 'TAX_HEALTH', label: 'Cek Risiko Pajak', fullLabel: 'Deteksi SP2DK & Audit', icon: <Activity size={18} /> },
+    ],
+  },
+  {
+    title: 'Referensi',
+    items: [
+      { id: 'TAX_CODES', label: 'Kode Pajak', fullLabel: 'Direktori KAP & KJS', icon: <Hash size={18} /> },
+      { id: 'CALENDAR', label: 'Kalender Pajak', fullLabel: 'Deadline & Agenda', icon: <CalendarDays size={18} /> },
+      { id: 'HISTORY', label: 'Riwayat', fullLabel: 'Daftar Perhitungan', icon: <History size={18} /> },
+      { id: 'FAQ', label: 'Panduan', fullLabel: 'Pusat Edukasi', icon: <BookOpen size={18} /> },
+    ],
+  },
+];
+
+const ALL_TABS = [...MAIN_TABS, ...MENU_GROUPS.flatMap((group) => group.items)];
+
+const PAGE_HEADERS: Record<Tab, { title: string; description: string }> = {
+  PPH21: {
+    title: 'Kalkulator PPh 21 Karyawan',
+    description: 'Hitung estimasi pajak penghasilan (PPh 21) karyawan tetap dengan metode terbaru TER 2024 dan tarif progresif UU HPP.'
+  },
+  PPH23: {
+    title: 'Kalkulator PPh 23',
+    description: 'Hitung potongan pajak atas jasa, sewa harta, dividen, royalti, dan hadiah sesuai tarif Pasal 23.'
+  },
+  FINAL: {
+    title: 'Kalkulator PPh Final',
+    description: 'Hitung pajak bersifat final untuk sewa tanah/bangunan, jasa konstruksi, dan UMKM (PP 23).'
+  },
+  PPN: {
+    title: 'Kalkulator PPN',
+    description: 'Hitung Pajak Pertambahan Nilai (PPN) 11% dari Dasar Pengenaan Pajak (DPP).'
+  },
+  PPNBM: {
+    title: 'Kalkulator PPnBM',
+    description: 'Hitung Pajak Penjualan atas Barang Mewah untuk kendaraan, hunian, dan barang eksklusif lainnya.'
+  },
+  BEACUKAI: {
+    title: 'Kalkulator Bea Cukai & Impor',
+    description: 'Estimasi Bea Masuk, PPN, dan PPh Impor untuk barang kiriman luar negeri sesuai PMK 199/2019.'
+  },
+  NPPN: {
+    title: 'Kalkulator Pajak Freelancer',
+    description: 'Hitung pajak untuk Dokter, Notaris, Freelancer dan Pekerjaan Bebas menggunakan Norma Penghitungan (NPPN).'
+  },
+  SANKSI: {
+    title: 'Kalkulator Sanksi Pajak',
+    description: 'Cek estimasi denda bunga dan sanksi administrasi akibat keterlambatan setor atau lapor pajak.'
+  },
+  PKB: {
+    title: 'Kalkulator Pajak Kendaraan (PKB)',
+    description: 'Estimasi pajak kendaraan bermotor (PKB) tahunan, termasuk SWDKLLJ dan Biaya Admin STNK berdasarkan tarif progresif.'
+  },
+  BPHTB: {
+    title: 'Kalkulator Pajak Jual Beli Rumah',
+    description: 'Hitung BPHTB untuk pembeli dan PPh Final untuk penjual dalam transaksi properti sesuai nilai NPOPTKP daerah.'
+  },
+  INVESTMENT: {
+    title: 'Kalkulator Pajak Investasi & Aset',
+    description: 'Hitung pajak untuk aset Kripto (Bappebti/Non), Saham, Emas Batangan, Obligasi/SBN, dan P2P Lending.'
+  },
+  PPH_BADAN: {
+    title: 'Kalkulator PPh Badan',
+    description: 'Hitung PPh Perusahaan (PT/CV) menggunakan skema Final UMKM 0.5% atau Tarif Umum 22% dengan Fasilitas Pasal 31E.'
+  },
+  TAX_HEALTH: {
+    title: 'Cek Risiko Pajak',
+    description: 'Simulasi deteksi risiko pemeriksaan pajak (SP2DK) berdasarkan rasio keuangan dan benchmark industri DJP.'
+  },
+  COMPARISON: {
+    title: 'Komparasi Pajak',
+    description: 'Bandingkan beban pajak antara Karyawan, Freelancer, dan UMKM untuk menentukan strategi perencanaan pajak terbaik.'
+  },
+  SIMULATION: {
+    title: 'Simulasi Gaji Net ke Gross',
+    description: 'Bingung nego gaji? Hitung berapa Gaji Kotor (Gross) yang harus diminta untuk mendapatkan Gaji Bersih (Net) idaman.'
+  },
+  TAX_CODES: {
+    title: 'Direktori Kode Pajak (KAP/KJS)',
+    description: 'Cari Kode Akun Pajak (KAP) dan Kode Jenis Setoran (KJS) yang tepat untuk pembuatan ID Billing.'
+  },
+  CALENDAR: {
+    title: 'Kalender Pajak Indonesia',
+    description: 'Jangan sampai telat lapor! Cek jadwal jatuh tempo penyetoran dan pelaporan pajak bulan ini.'
+  },
+  FAQ: {
+    title: 'Panduan & FAQ Pajak',
+    description: 'Pelajari istilah perpajakan, cara perhitungan, dan dasar hukum dengan bahasa yang mudah dimengerti.'
+  },
+  HISTORY: {
+    title: 'Riwayat Perhitungan',
+    description: 'Akses kembali hasil perhitungan yang telah Anda simpan sebelumnya.'
+  },
+  INVOICE: {
+    title: 'Buat Invoice & Faktur',
+    description: 'Buat invoice profesional secara instan dengan perhitungan otomatis PPN 11% dan PPh 23. Download sebagai PDF siap cetak.'
+  },
+  PESANGON: {
+    title: 'Kalkulator Pajak Pesangon & Pensiun',
+    description: 'Hitung PPh Final atas Uang Pesangon, UPMK, UPH dan Manfaat Pensiun/JHT yang dibayarkan sekaligus.'
+  },
+  LETTER_DRAFTER: {
+    title: 'Pembuat Surat Pajak (AI)',
+    description: 'Buat surat resmi perpajakan (Tanggapan SP2DK, Permohonan Angsuran, dll) secara otomatis dengan bahasa birokrasi yang tepat.'
+  },
+  PLANNING: {
+    title: 'Perencanaan Pajak Strategis',
+    description: 'Simulasikan proyeksi keuangan 5 tahun ke depan, bandingkan skema pajak, dan dapatkan rekomendasi strategi penghematan pajak.'
+  },
+  RECONCILIATION: {
+    title: 'Rekonsiliasi PPh 21 Bulanan',
+    description: 'Pantau pemotongan PPh 21 sepanjang tahun, bandingkan TER vs kewajiban Pasal 17, dan proyeksikan penyesuaian Desember untuk menghindari kejutan akhir tahun.'
+  },
+};
 
 const App: React.FC = () => {
   // Check if user has already seen the splash screen in this session
@@ -75,6 +231,36 @@ const App: React.FC = () => {
   const [contextData, setContextData] = useState<string>('');
   const [showNav, setShowNav] = useState(true);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  const activeTabDef = ALL_TABS.find((tab) => tab.id === activeTab);
+  const isMoreTabActive = !MAIN_TABS.some((tab) => tab.id === activeTab);
+
+  // Reset page position and close menus when switching pages
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setMoreMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }, [activeTab]);
+
+  // Close the overflow menu on outside click or Escape
+  useEffect(() => {
+    if (!moreMenuOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!moreMenuRef.current?.contains(event.target as Node)) setMoreMenuOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreMenuOpen(false);
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [moreMenuOpen]);
 
   // Map URL params to Tab IDs
   const paramToTab: Record<string, Tab> = {
@@ -339,25 +525,14 @@ const App: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [mobileMenuOpen]);
 
-  const tabs = [
-    { id: 'PPH21', label: 'PPh 21', fullLabel: 'Karyawan & Pribadi', icon: <Briefcase size={18} /> },
-    { id: 'NPPN', label: 'Freelancer', fullLabel: 'Pekerja Bebas (Norma)', icon: <PenTool size={18} /> },
-    { id: 'SANKSI', label: 'Sanksi', fullLabel: 'Hitung Denda Telat', icon: <Siren size={18} /> },
-    { id: 'PPH23', label: 'PPh 23', fullLabel: 'Jasa, Dividen, Royalti', icon: <Building2 size={18} /> },
-    { id: 'FINAL', label: 'PPh Final', fullLabel: 'Sewa Tanah & UMKM', icon: <Banknote size={18} /> },
-    { id: 'PPNBM', label: 'PPNBM', fullLabel: 'Pajak Barang Mewah', icon: <Gem size={18} /> },
-    { id: 'BEACUKAI', label: 'Bea Cukai', fullLabel: 'Impor & Barang Kiriman', icon: <Ship size={18} /> },
-  ];
-
-  const renderMobileMenuItem = (id: Tab, label: string, subLabel: string, icon: React.ReactNode, delayIndex: number) => {
-    const isActive = activeTab === id;
+  const renderMobileMenuItem = (tab: TabDef, delayIndex: number) => {
+    const isActive = activeTab === tab.id;
     return (
       <button
-        key={id}
+        key={tab.id}
         onClick={() => {
-          setActiveTab(id);
+          setActiveTab(tab.id);
           setMobileMenuOpen(false);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         style={{ transitionDelay: `${delayIndex * 30}ms` }}
         className={`w-full flex items-center gap-4 p-3 rounded-2xl text-left transition-all duration-500 transform ${mobileMenuOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'
@@ -369,15 +544,40 @@ const App: React.FC = () => {
         {isActive && <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-500"></div>}
 
         <div className={`p-2.5 rounded-xl shrink-0 transition-colors ${isActive ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-blue-500 group-hover:shadow-sm'}`}>
-          {icon}
+          {tab.icon}
         </div>
 
         <div className="flex flex-col">
-          <span className={`font-bold text-sm ${isActive ? 'text-blue-900' : 'text-slate-700'}`}>{label}</span>
-          <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wide">{subLabel}</span>
+          <span className={`font-bold text-sm ${isActive ? 'text-blue-900' : 'text-slate-700'}`}>{tab.label}</span>
+          <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wide">{tab.fullLabel}</span>
         </div>
 
         {isActive && <ChevronRight size={16} className="ml-auto text-blue-500" />}
+      </button>
+    );
+  };
+
+  const renderMoreMenuItem = (tab: TabDef) => {
+    const isActive = activeTab === tab.id;
+    return (
+      <button
+        key={tab.id}
+        onClick={() => {
+          setActiveTab(tab.id);
+          setMoreMenuOpen(false);
+        }}
+        className={`flex items-center gap-2.5 w-full p-2.5 rounded-xl text-left transition-colors ${isActive
+          ? 'bg-blue-600 text-white'
+          : 'text-slate-700 hover:bg-slate-50'
+          }`}
+      >
+        <div className={`p-2 rounded-lg shrink-0 ${isActive ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
+          {tab.icon}
+        </div>
+        <div className="min-w-0">
+          <div className="font-bold text-xs leading-tight truncate">{tab.label}</div>
+          <div className={`text-[10px] leading-tight mt-0.5 truncate ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>{tab.fullLabel}</div>
+        </div>
       </button>
     );
   };
@@ -398,40 +598,38 @@ const App: React.FC = () => {
           <div className="absolute bottom-[-20%] left-[20%] w-96 h-96 bg-slate-200/40 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000"></div>
         </div>
 
-        {/* Floating Navigation (Liquid Glass Design) */}
+        {/* Floating Navigation */}
         <div className={`fixed top-6 left-0 right-0 z-50 flex justify-center px-4 no-print transition-all duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${showNav ? 'translate-y-0' : '-translate-y-32'}`}>
 
-          {/* The Crystal Bar */}
-          <nav className="relative flex items-center justify-between p-1.5 gap-3 md:gap-6 max-w-6xl w-full rounded-[2rem] border border-white/40 bg-white/30 backdrop-blur-3xl backdrop-saturate-150 shadow-2xl shadow-blue-900/10 ring-1 ring-white/40 ring-inset">
+          {/* Navigation Bar */}
+          <nav className="relative flex items-center justify-between p-1.5 gap-3 md:gap-5 max-w-6xl w-full rounded-2xl border border-slate-200/70 bg-white/90 backdrop-blur-xl shadow-lg shadow-slate-900/5">
 
             {/* Brand - Left */}
-            <div className="flex-shrink-0 cursor-pointer select-none group pl-4 relative z-10" onClick={() => setActiveTab('PPH21')}>
-              <div className="flex items-center gap-2">
-                <span className="text-base md:text-lg font-black tracking-tight text-slate-800 group-hover:opacity-80 transition-opacity">
-                  Pajakku Pro
-                </span>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('PPH21')}
+              aria-label="PajakKu Pro — Kalkulator PPh 21"
+              className="flex md:hidden lg:block flex-shrink-0 cursor-pointer select-none group pl-4 relative z-10"
+            >
+              <span className="text-sm md:text-lg font-black tracking-tight text-slate-800 group-hover:opacity-80 transition-opacity">
+                PajakKu Pro
+              </span>
+            </button>
 
-            {/* Desktop Tabs - The Liquid Channel */}
+            {/* Desktop Tabs - Segmented Control */}
             <div className="hidden md:flex flex-1 justify-center min-w-0 px-2 relative z-10">
-              <div className="flex items-center bg-slate-400/10 rounded-full p-1.5 border border-white/10 shadow-[inset_0_2px_6px_rgba(0,0,0,0.06)] overflow-x-auto slim-scrollbar max-w-full gap-1 backdrop-blur-md">
-                {tabs.map((tab) => (
+              <div className="flex items-center bg-slate-100 rounded-full p-1.5 border border-slate-200/70 overflow-x-auto slim-scrollbar max-w-full gap-1">
+                {MAIN_TABS.map((tab) => (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id as Tab)}
-                    className={`relative h-10 px-4 rounded-full text-xs md:text-sm font-bold transition-all duration-500 flex items-center justify-center gap-2 whitespace-nowrap shrink-0 leading-none ${activeTab === tab.id
-                      ? 'text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.4)] shadow-[0_4px_12px_rgba(59,130,246,0.4)]'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/40 shadow-[inset_0_1px_0_0_transparent]'
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`relative h-10 px-3 rounded-full text-xs lg:text-sm font-bold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 leading-none ${activeTab === tab.id
+                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white'
                       }`}
                   >
-                    {/* Active Tab Liquid Background */}
-                    {activeTab === tab.id && (
-                      <div className="absolute inset-0 bg-gradient-to-b from-blue-500 to-blue-600 rounded-full -z-10 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"></div>
-                    )}
-
-                    <span className="shrink-0 relative z-10 drop-shadow-sm">{tab.icon}</span>
-                    <span className="relative z-10 drop-shadow-sm pt-0.5">{tab.label}</span>
+                    <span className="shrink-0 hidden lg:block">{tab.icon}</span>
+                    <span className="pt-0.5">{tab.label}</span>
                   </button>
                 ))}
               </div>
@@ -439,256 +637,43 @@ const App: React.FC = () => {
 
             {/* Mobile Menu Toggle */}
             <div className="md:hidden flex items-center gap-3 ml-auto pr-2">
-              <span className="text-xs font-bold text-blue-600 bg-blue-50/80 backdrop-blur px-3 py-1.5 rounded-full border border-blue-100 shadow-sm truncate max-w-[120px]">
-                {tabs.find(t => t.id === activeTab)?.label || (activeTab === 'RECONCILIATION' ? 'Rekonsiliasi' : activeTab === 'LETTER_DRAFTER' ? 'Pembuat Surat' : activeTab === 'INVOICE' ? 'Buat Invoice' : activeTab === 'PESANGON' ? 'Pesangon' : activeTab === 'TAX_HEALTH' ? 'Cek Risiko' : activeTab === 'COMPARISON' ? 'Komparasi Pajak' : activeTab === 'INVESTMENT' ? 'Pajak Investasi' : activeTab === 'PPH_BADAN' ? 'PPh Badan' : activeTab === 'PPN' ? 'Kalkulator PPN' : activeTab === 'HISTORY' ? 'Riwayat' : activeTab === 'CALENDAR' ? 'Kalender' : activeTab === 'SIMULATION' ? 'Simulasi Gaji' : activeTab === 'TAX_CODES' ? 'Kode Pajak' : activeTab === 'PKB' ? 'Pajak Kendaraan' : activeTab === 'BPHTB' ? 'Pajak Rumah' : activeTab === 'NPPN' ? 'Freelancer' : activeTab === 'SANKSI' ? 'Sanksi' : activeTab === 'PLANNING' ? 'Perencanaan' : 'Info')}
+              <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-100 truncate max-w-[120px]">
+                {activeTabDef?.shortLabel ?? activeTabDef?.label ?? 'Menu'}
               </span>
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className={`p-3 rounded-full transition-all duration-300 shadow-lg border border-white/20 ${mobileMenuOpen ? 'bg-slate-100 text-slate-900 rotate-90' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+                aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+                className={`p-3 rounded-full transition-all duration-300 shadow-lg ${mobileMenuOpen ? 'bg-slate-100 text-slate-900 rotate-90' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
               >
                 {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
             </div>
 
-            {/* Right Action (Menu Lain) - Glass Button */}
-            <div className="hidden md:flex items-center shrink-0 ml-auto md:ml-0 relative pr-1">
+            {/* Right Action (Menu Lain) */}
+            <div ref={moreMenuRef} className="hidden md:flex items-center shrink-0 ml-auto md:ml-0 relative pr-1">
               <button
                 onClick={() => setMoreMenuOpen(!moreMenuOpen)}
-                className={`w-11 h-11 rounded-full transition-all duration-300 flex items-center justify-center border backdrop-blur-sm ${moreMenuOpen || ['RECONCILIATION', 'LETTER_DRAFTER', 'INVOICE', 'PPN', 'CALENDAR', 'HISTORY', 'FAQ', 'SIMULATION', 'TAX_CODES', 'PKB', 'BPHTB', 'INVESTMENT', 'PPH_BADAN', 'TAX_HEALTH', 'COMPARISON', 'PESANGON'].includes(activeTab)
-                  ? 'bg-slate-900 text-white border-slate-700 shadow-lg shadow-slate-900/30'
-                  : 'bg-white/60 text-slate-600 border-white/60 hover:bg-white hover:scale-105 shadow-sm'
+                aria-label="Menu lainnya"
+                aria-expanded={moreMenuOpen}
+                className={`w-11 h-11 rounded-full transition-colors flex items-center justify-center border ${moreMenuOpen || isMoreTabActive
+                  ? 'bg-slate-900 text-white border-slate-700 shadow-md shadow-slate-900/20'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 shadow-sm'
                   }`}
               >
                 <ChevronDown size={20} className={`transition-transform duration-300 ${moreMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
-              {/* Dropdown - Glassmorphism */}
+              {/* Dropdown - Grouped Menu */}
               {moreMenuOpen && (
-                <div className="absolute top-full right-0 mt-4 w-64 bg-white/95 backdrop-blur-3xl rounded-[2rem] shadow-2xl shadow-blue-900/20 border border-white/60 p-3 flex flex-col gap-2 animate-enter origin-top-right z-50 ring-1 ring-white/50 max-h-[80vh] overflow-y-auto slim-scrollbar">
-                  <div className="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Menu Lainnya</div>
-
-                  <button
-                    onClick={() => { setActiveTab('PLANNING'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'PLANNING' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'PLANNING' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <Target size={18} />
+                <div className="absolute top-full right-0 mt-4 w-[30rem] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/70 p-2 animate-enter origin-top-right z-50 max-h-[80vh] overflow-y-auto slim-scrollbar">
+                  {MENU_GROUPS.map((group, index) => (
+                    <div key={group.title} className={index > 0 ? 'mt-2 border-t border-slate-100 pt-2' : ''}>
+                      <div className="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">{group.title}</div>
+                      <div className="grid grid-cols-2 gap-1">
+                        {group.items.map(renderMoreMenuItem)}
+                      </div>
                     </div>
-                    <div>
-                      <div className="font-bold text-sm">Perencanaan Pajak</div>
-                      <div className={`text-[10px] ${activeTab === 'PLANNING' ? 'text-blue-100' : 'text-slate-400'}`}>Proyeksi & Strategi</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('RECONCILIATION'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'RECONCILIATION' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'RECONCILIATION' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <Activity size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Rekonsiliasi PPh 21</div>
-                      <div className={`text-[10px] ${activeTab === 'RECONCILIATION' ? 'text-blue-100' : 'text-slate-400'}`}>Tracking Pajak Bulanan</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('LETTER_DRAFTER'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'LETTER_DRAFTER' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'LETTER_DRAFTER' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <FileSignature size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Pembuat Surat (AI)</div>
-                      <div className={`text-[10px] ${activeTab === 'LETTER_DRAFTER' ? 'text-blue-100' : 'text-slate-400'}`}>SP2DK, Permohonan, dll</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('INVOICE'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'INVOICE' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'INVOICE' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <FileText size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Buat Invoice</div>
-                      <div className={`text-[10px] ${activeTab === 'INVOICE' ? 'text-blue-100' : 'text-slate-400'}`}>Faktur Pajak Sederhana</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('PESANGON'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'PESANGON' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'PESANGON' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <UserMinus size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Pesangon & Pensiun</div>
-                      <div className={`text-[10px] ${activeTab === 'PESANGON' ? 'text-blue-100' : 'text-slate-400'}`}>Pajak PHK / JHT</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('TAX_HEALTH'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'TAX_HEALTH' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'TAX_HEALTH' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <Activity size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Cek Risiko Pajak</div>
-                      <div className={`text-[10px] ${activeTab === 'TAX_HEALTH' ? 'text-blue-100' : 'text-slate-400'}`}>Deteksi SP2DK & Audit</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('COMPARISON'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'COMPARISON' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'COMPARISON' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <Scale size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Komparasi Pajak</div>
-                      <div className={`text-[10px] ${activeTab === 'COMPARISON' ? 'text-blue-100' : 'text-slate-400'}`}>Karyawan vs UMKM</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('PPH_BADAN'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'PPH_BADAN' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'PPH_BADAN' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <Factory size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">PPh Badan</div>
-                      <div className={`text-[10px] ${activeTab === 'PPH_BADAN' ? 'text-blue-100' : 'text-slate-400'}`}>Pajak Perusahaan (PT/CV)</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('INVESTMENT'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'INVESTMENT' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'INVESTMENT' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <Bitcoin size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Investasi</div>
-                      <div className={`text-[10px] ${activeTab === 'INVESTMENT' ? 'text-blue-100' : 'text-slate-400'}`}>Kripto, Saham, Emas</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('PPN'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'PPN' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'PPN' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <Percent size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Kalkulator PPN</div>
-                      <div className={`text-[10px] ${activeTab === 'PPN' ? 'text-blue-100' : 'text-slate-400'}`}>Pajak Pertambahan Nilai</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('PKB'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'PKB' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'PKB' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <Car size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Pajak Kendaraan</div>
-                      <div className={`text-[10px] ${activeTab === 'PKB' ? 'text-blue-100' : 'text-slate-400'}`}>PKB & SWDKLLJ (STNK)</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('BPHTB'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'BPHTB' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'BPHTB' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <Home size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Pajak Rumah</div>
-                      <div className={`text-[10px] ${activeTab === 'BPHTB' ? 'text-blue-100' : 'text-slate-400'}`}>BPHTB & PPh Jual Beli</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('SIMULATION'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'SIMULATION' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'SIMULATION' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <TrendingUp size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Simulasi Gaji</div>
-                      <div className={`text-[10px] ${activeTab === 'SIMULATION' ? 'text-blue-100' : 'text-slate-400'}`}>Negosiasi Net ke Gross</div>
-                    </div>
-                  </button>
-
-                  <div className="h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent my-1"></div>
-
-                  <button
-                    onClick={() => { setActiveTab('TAX_CODES'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'TAX_CODES' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'TAX_CODES' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <Hash size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Kode Pajak</div>
-                      <div className={`text-[10px] ${activeTab === 'TAX_CODES' ? 'text-blue-100' : 'text-slate-400'}`}>Direktori KAP & KJS</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('CALENDAR'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'CALENDAR' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'CALENDAR' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <CalendarDays size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Kalender Pajak</div>
-                      <div className={`text-[10px] ${activeTab === 'CALENDAR' ? 'text-blue-100' : 'text-slate-400'}`}>Deadline & Agenda</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('HISTORY'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'HISTORY' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'HISTORY' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <History size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Riwayat</div>
-                      <div className={`text-[10px] ${activeTab === 'HISTORY' ? 'text-blue-100' : 'text-slate-400'}`}>Daftar Perhitungan</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('FAQ'); setMoreMenuOpen(false); }}
-                    className={`flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-all ${activeTab === 'FAQ' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' : 'hover:bg-white hover:shadow-sm text-slate-700'}`}
-                  >
-                    <div className={`p-2 rounded-xl ${activeTab === 'FAQ' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
-                      <BookOpen size={18} />
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm">Panduan</div>
-                      <div className={`text-[10px] ${activeTab === 'FAQ' ? 'text-blue-100' : 'text-slate-400'}`}>Pusat Edukasi</div>
-                    </div>
-                  </button>
+                  ))}
                 </div>
               )}
             </div>
@@ -700,99 +685,33 @@ const App: React.FC = () => {
           {/* Inner scroll container - Pt-32 ensures content starts below floating nav */}
           <div className="h-[100dvh] overflow-y-auto pt-32 pb-40 px-6 overscroll-contain">
             <div className="max-w-md mx-auto space-y-6">
-              <div>
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 pl-1">Kalkulator Utama</h3>
-                <div className="space-y-2">
-                  {tabs.map((tab, idx) => renderMobileMenuItem(tab.id as Tab, tab.label, tab.fullLabel, tab.icon, idx))}
-                  {renderMobileMenuItem('PLANNING', 'Perencanaan Pajak', 'Proyeksi & Strategi 5 Tahun', <Target size={18} />, 1)}
+              {[{ title: 'Kalkulator Utama', items: MAIN_TABS }, ...MENU_GROUPS].map((group) => (
+                <div key={group.title}>
+                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 pl-1">{group.title}</h3>
+                  <div className="space-y-2">
+                    {group.items.map((tab, idx) => renderMobileMenuItem(tab, idx))}
+                  </div>
                 </div>
-              </div>
-
-              <div>
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 pl-1">Alat Bantu</h3>
-                <div className="space-y-2">
-                  {renderMobileMenuItem('LETTER_DRAFTER', 'Pembuat Surat', 'AI Drafter SP2DK & Permohonan', <FileSignature size={18} />, 2)}
-                  {renderMobileMenuItem('INVOICE', 'Buat Invoice', 'Generator Faktur Sederhana', <FileText size={18} />, 3)}
-                  {renderMobileMenuItem('TAX_HEALTH', 'Cek Risiko Pajak', 'Deteksi Audit SP2DK', <Activity size={18} />, 4)}
-                  {renderMobileMenuItem('COMPARISON', 'Komparasi Pajak', 'Karyawan vs UMKM', <Scale size={18} />, 5)}
-                  {renderMobileMenuItem('PPH_BADAN', 'PPh Badan', 'Pajak Perusahaan', <Factory size={18} />, 6)}
-                  {renderMobileMenuItem('INVESTMENT', 'Pajak Investasi', 'Kripto, Saham, Emas', <Bitcoin size={18} />, 7)}
-                  {renderMobileMenuItem('PESANGON', 'Pajak Pesangon', 'PHK & Pensiun', <UserMinus size={18} />, 8)}
-                  {renderMobileMenuItem('PKB', 'Pajak Kendaraan', 'Estimasi PKB Tahunan', <Car size={18} />, 9)}
-                  {renderMobileMenuItem('BPHTB', 'Pajak Rumah', 'Jual Beli Properti', <Home size={18} />, 10)}
-                  {renderMobileMenuItem('PPN', 'Kalkulator PPN', 'Pajak Pertambahan Nilai', <Percent size={18} />, 11)}
-                  {renderMobileMenuItem('SIMULATION', 'Simulasi Gaji', 'Negosiasi Net ke Gross', <TrendingUp size={18} />, 12)}
-                  {renderMobileMenuItem('TAX_CODES', 'Direktori Kode Pajak', 'Cari KAP & KJS', <Hash size={18} />, 13)}
-                  {renderMobileMenuItem('CALENDAR', 'Kalender Pajak', 'Deadline & Agenda', <CalendarDays size={18} />, 14)}
-                  {renderMobileMenuItem('HISTORY', 'Riwayat', 'Daftar Perhitungan', <History size={18} />, 15)}
-                  {renderMobileMenuItem('FAQ', 'Panduan & Edukasi', 'Pusat Informasi', <BookOpen size={18} />, 16)}
-                </div>
-              </div>
+              ))}
 
               <div className="pt-6 text-center">
-                <p className="text-xs text-slate-400 font-medium">Versi 3.5.0 &bull; PajakKu Pro</p>
+                <p className="text-xs text-slate-400 font-medium">Versi {APP_VERSION} &bull; PajakKu Pro</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Main Content */}
-        <main className="pt-32 px-4 pb-32 relative z-10">
+        <main className="pt-32 px-4 pb-16 relative z-10">
           <div key={activeTab} className="max-w-6xl mx-auto animate-apple-enter will-change-transform">
 
             {/* Hero Header (Dynamic based on active tab) */}
             <div className="text-center mb-8 md:mb-12 no-print">
               <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2 tracking-tight">
-                {activeTab === 'PPH21' && 'Kalkulator PPh 21 Karyawan'}
-                {activeTab === 'PPH23' && 'Kalkulator PPh 23'}
-                {activeTab === 'FINAL' && 'Kalkulator PPh Final'}
-                {activeTab === 'PPN' && 'Kalkulator PPN'}
-                {activeTab === 'PPNBM' && 'Kalkulator PPnBM'}
-                {activeTab === 'BEACUKAI' && 'Kalkulator Bea Cukai & Impor'}
-                {activeTab === 'NPPN' && 'Kalkulator Pajak Freelancer'}
-                {activeTab === 'SANKSI' && 'Kalkulator Sanksi Pajak'}
-                {activeTab === 'PKB' && 'Kalkulator Pajak Kendaraan (PKB)'}
-                {activeTab === 'BPHTB' && 'Kalkulator Pajak Jual Beli Rumah'}
-                {activeTab === 'INVESTMENT' && 'Kalkulator Pajak Investasi & Aset'}
-                {activeTab === 'PPH_BADAN' && 'Kalkulator PPh Badan (Corporate Tax)'}
-                {activeTab === 'TAX_HEALTH' && 'Cek Kesehatan Pajak (Risk Meter)'}
-                {activeTab === 'COMPARISON' && 'Komparasi Skema Pajak (Tax Planning)'}
-                {activeTab === 'SIMULATION' && 'Simulasi Gaji Net ke Gross'}
-                {activeTab === 'TAX_CODES' && 'Direktori Kode Pajak (KAP/KJS)'}
-                {activeTab === 'CALENDAR' && 'Kalender Pajak Indonesia'}
-                {activeTab === 'FAQ' && 'Pusat Bantuan & Informasi'}
-                {activeTab === 'HISTORY' && 'Riwayat Perhitungan'}
-                {activeTab === 'INVOICE' && 'Invoice Generator & Faktur'}
-                {activeTab === 'PESANGON' && 'Kalkulator Pajak Pesangon & Pensiun'}
-                {activeTab === 'LETTER_DRAFTER' && 'AI Tax Letter Drafter'}
-                {activeTab === 'PLANNING' && 'Perencanaan Pajak Strategis (Tax Planning)'}
-                {activeTab === 'RECONCILIATION' && 'Rekonsiliasi PPh 21 Bulanan'}
+                {PAGE_HEADERS[activeTab].title}
               </h1>
               <p className="text-base text-slate-500 max-w-2xl mx-auto leading-relaxed">
-                {activeTab === 'PPH21' && 'Hitung estimasi pajak penghasilan (PPh 21) karyawan tetap dengan metode terbaru TER 2024 dan tarif progresif UU HPP.'}
-                {activeTab === 'PPH23' && 'Hitung potongan pajak atas jasa, sewa harta, dividen, royalti, dan hadiah sesuai tarif Pasal 23.'}
-                {activeTab === 'FINAL' && 'Hitung pajak bersifat final untuk sewa tanah/bangunan, jasa konstruksi, dan UMKM (PP 23).'}
-                {activeTab === 'PPN' && 'Hitung Pajak Pertambahan Nilai (PPN) 11% dari Dasar Pengenaan Pajak (DPP).'}
-                {activeTab === 'PPNBM' && 'Hitung Pajak Penjualan atas Barang Mewah untuk kendaraan, hunian, dan barang eksklusif lainnya.'}
-                {activeTab === 'BEACUKAI' && 'Estimasi Bea Masuk, PPN, dan PPh Impor untuk barang kiriman luar negeri sesuai PMK 199/2019.'}
-                {activeTab === 'NPPN' && 'Hitung pajak untuk Dokter, Notaris, Freelancer dan Pekerjaan Bebas menggunakan Norma Penghitungan (NPPN).'}
-                {activeTab === 'SANKSI' && 'Cek estimasi denda bunga dan sanksi administrasi akibat keterlambatan setor atau lapor pajak.'}
-                {activeTab === 'PKB' && 'Estimasi pajak kendaraan bermotor (PKB) tahunan, termasuk SWDKLLJ dan Biaya Admin STNK berdasarkan tarif progresif.'}
-                {activeTab === 'BPHTB' && 'Hitung BPHTB untuk pembeli dan PPh Final untuk penjual dalam transaksi properti sesuai nilai NPOPTKP daerah.'}
-                {activeTab === 'INVESTMENT' && 'Hitung pajak untuk aset Kripto (Bappebti/Non), Saham, Emas Batangan, Obligasi/SBN, dan P2P Lending.'}
-                {activeTab === 'PPH_BADAN' && 'Hitung PPh Perusahaan (PT/CV) menggunakan skema Final UMKM 0.5% atau Tarif Umum 22% dengan Fasilitas Pasal 31E.'}
-                {activeTab === 'TAX_HEALTH' && 'Simulasi deteksi risiko pemeriksaan pajak (SP2DK) berdasarkan rasio keuangan dan benchmark industri DJP.'}
-                {activeTab === 'COMPARISON' && 'Bandingkan beban pajak antara Karyawan, Freelancer, dan UMKM untuk menentukan strategi perencanaan pajak (Tax Planning) terbaik.'}
-                {activeTab === 'SIMULATION' && 'Bingung nego gaji? Hitung berapa Gaji Kotor (Gross) yang harus diminta untuk mendapatkan Gaji Bersih (Net) idaman.'}
-                {activeTab === 'TAX_CODES' && 'Cari Kode Akun Pajak (KAP) dan Kode Jenis Setoran (KJS) yang tepat untuk pembuatan ID Billing.'}
-                {activeTab === 'CALENDAR' && 'Jangan sampai telat lapor! Cek jadwal jatuh tempo penyetoran dan pelaporan pajak bulan ini.'}
-                {activeTab === 'FAQ' && 'Pelajari istilah perpajakan, cara perhitungan, dan dasar hukum dengan bahasa yang mudah dimengerti.'}
-                {activeTab === 'HISTORY' && 'Akses kembali hasil perhitungan yang telah Anda simpan sebelumnya.'}
-                {activeTab === 'INVOICE' && 'Buat invoice profesional secara instan dengan perhitungan otomatis PPN 11% dan PPh 23. Download sebagai PDF siap cetak.'}
-                {activeTab === 'PESANGON' && 'Hitung PPh Final atas Uang Pesangon, UPMK, UPH dan Manfaat Pensiun/JHT yang dibayarkan sekaligus.'}
-                {activeTab === 'LETTER_DRAFTER' && 'Buat surat resmi perpajakan (Tanggapan SP2DK, Permohonan Angsuran, dll) secara otomatis dengan bahasa birokrasi yang tepat.'}
-                {activeTab === 'PLANNING' && 'Simulasikan proyeksi keuangan 5 tahun ke depan, bandingkan skema pajak (Karyawan vs Freelancer vs UMKM), dan dapatkan rekomendasi strategi penghematan pajak.'}
-                {activeTab === 'RECONCILIATION' && 'Pantau pemotongan PPh 21 sepanjang tahun, bandingkan TER vs kewajiban Pasal 17, dan proyeksikan penyesuaian Desember untuk menghindari kejutan akhir tahun.'}
+                {PAGE_HEADERS[activeTab].description}
               </p>
             </div>
 
@@ -828,72 +747,49 @@ const App: React.FC = () => {
         <AIWidget contextData={contextData} />
 
         {/* Footer */}
-        <footer className="relative z-10 mt-8 pb-8 px-4 no-print">
-          <div className="max-w-6xl mx-auto">
-            <div className="relative overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-br from-white/40 via-white/30 to-white/20 backdrop-blur-3xl backdrop-saturate-150 shadow-xl shadow-blue-900/10 ring-1 ring-white/40 ring-inset p-6">
+        <footer className="relative z-10 mt-4 pb-24 px-4 no-print">
+          <div className="max-w-6xl mx-auto border-t border-slate-200/70 pt-6">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
 
-              {/* Decorative gradient orbs */}
-              <div className="absolute top-0 right-0 w-24 h-24 bg-blue-400/20 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-0 left-0 w-24 h-24 bg-cyan-400/20 rounded-full blur-3xl"></div>
-
-              <div className="relative flex flex-col md:flex-row items-center justify-between gap-4">
-
-                {/* Left section - Branding & Copyright */}
-                <div className="flex flex-col items-center md:items-start gap-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg font-black tracking-tight bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
-                      Pajakku Pro
-                    </span>
-                    <span className="px-2 py-0.5 text-[10px] font-bold bg-blue-500/10 text-blue-600 rounded-full border border-blue-200/50">
-                      v3.5.0
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 text-center md:text-left">
-                    © {new Date().getFullYear()} Kalkulator Pajak Indonesia
-                  </p>
-                </div>
-
-                {/* Center section - Creator */}
-                <div className="flex items-center gap-2 px-3 py-2 bg-white/60 backdrop-blur-sm rounded-xl border border-white/60 shadow-sm">
-                  <Heart size={12} className="text-red-500 fill-red-500 animate-pulse" />
-                  <span className="text-[11px] text-slate-600 font-medium">
-                    Dibuat oleh
-                  </span>
-                  <span className="text-xs font-bold text-slate-800">
-                    Aldo Tobing
-                  </span>
-                </div>
-
-                {/* Right section - Social Links */}
-                <div className="flex items-center gap-2">
-                  <a
-                    href="https://twitter.com/aldo_tobing"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Twitter @aldo_tobing"
-                    className="group flex items-center justify-center w-9 h-9 bg-white/80 hover:bg-blue-50 backdrop-blur-sm rounded-xl border border-white/80 hover:border-blue-200 shadow-sm hover:shadow-md transition-all duration-300"
-                  >
-                    <Twitter size={16} className="text-blue-500 group-hover:scale-110 transition-transform" />
-                  </a>
-
-                  <a
-                    href="https://github.com/aldotobing"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="GitHub aldotobing"
-                    className="group flex items-center justify-center w-9 h-9 bg-white/80 hover:bg-slate-50 backdrop-blur-sm rounded-xl border border-white/80 hover:border-slate-300 shadow-sm hover:shadow-md transition-all duration-300"
-                  >
-                    <Github size={16} className="text-slate-700 group-hover:scale-110 transition-transform" />
-                  </a>
-                </div>
-
+              {/* Branding & Copyright */}
+              <div className="flex items-center gap-2.5">
+                <span className="text-sm font-black tracking-tight text-slate-800">PajakKu Pro</span>
+                <span className="px-2 py-0.5 text-[10px] font-bold bg-slate-100 text-slate-500 rounded-full">v{APP_VERSION}</span>
+                <span className="text-[11px] text-slate-400">© {new Date().getFullYear()} PajakKu Pro</span>
               </div>
 
               {/* Disclaimer */}
-              <div className="mt-4 pt-4 border-t border-slate-200/50">
-                <p className="text-[10px] text-center text-slate-400 leading-relaxed">
-                  <strong className="text-slate-500">Disclaimer:</strong> Perhitungan bersifat estimasi. Konsultasikan dengan konsultan pajak atau DJP untuk keputusan resmi.
-                </p>
+              <p className="text-[11px] text-slate-400 text-center max-w-md leading-relaxed">
+                Perhitungan bersifat estimasi. Konsultasikan dengan konsultan pajak atau DJP untuk keputusan resmi.
+              </p>
+
+              {/* Creator & Social Links */}
+              <div className="flex items-center gap-3">
+                <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                  <Heart size={11} className="text-red-400 fill-red-400" />
+                  Dibuat oleh <span className="font-semibold text-slate-700">Aldo Tobing</span>
+                </span>
+                <span className="h-4 w-px bg-slate-200" aria-hidden="true" />
+                <a
+                  href="https://twitter.com/aldo_tobing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Twitter @aldo_tobing"
+                  aria-label="Twitter @aldo_tobing"
+                  className="text-slate-400 hover:text-blue-600 transition-colors"
+                >
+                  <Twitter size={15} />
+                </a>
+                <a
+                  href="https://github.com/aldotobing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="GitHub aldotobing"
+                  aria-label="GitHub aldotobing"
+                  className="text-slate-400 hover:text-slate-800 transition-colors"
+                >
+                  <Github size={15} />
+                </a>
               </div>
 
             </div>

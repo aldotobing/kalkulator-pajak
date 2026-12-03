@@ -6,6 +6,7 @@ import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
 import { Car, Bike, RefreshCw, Info, Save, Check, Printer, Copy, Check as CheckIcon, ChevronDown, MapPin } from './Icons';
 import PKBResultModal from './PKBResultModal';
+import CalculationDetails from './CalculationDetails';
 
 interface Props {
    onContextUpdate: (ctx: string) => void;
@@ -26,7 +27,6 @@ const CalculatorPKB: React.FC<Props> = ({ onContextUpdate }) => {
 
    const [isSaved, setIsSaved] = useState(false);
    const [isCopied, setIsCopied] = useState(false);
-   const [showDetail, setShowDetail] = useState(false);
    const [isModalOpen, setIsModalOpen] = useState(false);
 
    // Logic
@@ -128,9 +128,9 @@ Total: ${formatCurrency(totalEstimate)}
    const INPUT_ICON_STYLE = "absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm no-print group-focus-within:text-blue-500 transition-colors";
 
    return (
-      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900 pb-12">
+      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
 
-         <div className="rounded-[2rem] bg-white shadow-2xl shadow-slate-200/50 border border-slate-200 overflow-hidden flex flex-col md:flex-row relative">
+         <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
 
             {/* Inputs */}
             <div className="p-8 md:p-10 md:w-7/12 relative">
@@ -314,28 +314,10 @@ Total: ${formatCurrency(totalEstimate)}
             </div>
          </div>
 
-         {/* Breakdown Accordion */}
-         <div className="rounded-[2rem] bg-white shadow-lg shadow-slate-200/50 border border-slate-200 overflow-hidden mt-6">
-            <button
-               onClick={() => setShowDetail(!showDetail)}
-               className="w-full p-6 md:p-8 flex items-center justify-between text-left hover:bg-slate-50 transition-colors group"
-            >
-               <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-50 text-blue-600 rounded-lg border border-blue-100">
-                     <Info size={18} />
-                  </div>
-                  <h4 className="text-xl md:text-2xl font-bold text-slate-900">Rincian Perhitungan</h4>
-               </div>
-               <div className={`p-2 rounded-full border transition-all duration-300 ${showDetail ? 'rotate-180 bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-400'}`}>
-                  <ChevronDown size={16} />
-               </div>
-            </button>
-
-            {showDetail && (
-               <div className="px-6 md:px-8 pb-8 space-y-6 animate-enter">
+         <CalculationDetails>
 
                   {/* Logic Explanation Block */}
-                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 mb-6">
+                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
                      <h5 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
                         <Info size={16} className="text-blue-600" />
                         Metode Perhitungan PKB ({province.label})
@@ -409,9 +391,7 @@ Total: ${formatCurrency(totalEstimate)}
                      </div>
                   </div>
 
-               </div>
-            )}
-         </div>
+         </CalculationDetails>
          <PKBResultModal
             isOpen={isModalOpen}
             onClose={() => setIsModalOpen(false)}

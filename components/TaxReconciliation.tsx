@@ -203,7 +203,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
     const overpaymentPercentage = ytd.ytdActualTax > 0 ? ((ytd.difference / ytd.ytdActualTax) * 100) : 0;
 
     return (
-        <div className="max-w-7xl mx-auto space-y-8 pb-12 font-sans">
+        <div className="max-w-6xl mx-auto space-y-6 font-sans">
             {/* Educational Info Card */}
             <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6">
                 <div className="flex items-start gap-4">
@@ -225,7 +225,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
             {/* Status Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* YTD Position */}
-                <div className="bg-white rounded-[2rem] p-6 border border-slate-200 shadow-lg shadow-slate-200/50">
+                <div className="bg-white rounded-3xl p-6 border border-slate-200/60 shadow-sm">
                     <div className="flex items-center gap-3 mb-4">
                         <div className={`p-3 rounded-xl ${ytd.difference > 0 ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`}>
                             {ytd.difference > 0 ? <TrendingUp size={24} /> : <AlertCircle size={24} />}
@@ -262,7 +262,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                 </div>
 
                 {/* December Projection */}
-                <div className="bg-white rounded-[2rem] p-6 border border-slate-200 shadow-lg shadow-slate-200/50">
+                <div className="bg-white rounded-3xl p-6 border border-slate-200/60 shadow-sm">
                     <div className="flex items-center gap-3 mb-4">
                         <div className="p-3 bg-blue-100 text-blue-600 rounded-xl">
                             <Calendar size={24} />
@@ -302,7 +302,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                 </div>
 
                 {/* Status */}
-                <div className="bg-white rounded-[2rem] p-6 border border-slate-200 shadow-lg shadow-slate-200/50">
+                <div className="bg-white rounded-3xl p-6 border border-slate-200/60 shadow-sm">
                     <div className="flex items-center gap-3 mb-4">
                         <div className="p-3 bg-purple-100 text-purple-600 rounded-xl">
                             <BarChart3 size={24} />
@@ -354,7 +354,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
             </div>
 
             {/* Settings */}
-            <div className="bg-white rounded-[2rem] p-8 border border-slate-200 shadow-lg shadow-slate-200/50">
+            <div className="bg-white rounded-3xl p-8 border border-slate-200/60 shadow-sm">
                 <h3 className="text-lg font-bold text-slate-900 mb-6">Pengaturan Dasar</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
@@ -392,7 +392,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
             </div>
 
             {/* Monthly Data Grid */}
-            <div className="bg-white rounded-[2rem] p-8 border border-slate-200 shadow-lg shadow-slate-200/50 overflow-x-auto">
+            <div className="bg-white rounded-3xl p-8 border border-slate-200/60 shadow-sm overflow-x-auto">
                 <div className="flex items-center justify-between mb-6">
                     <h3 className="text-lg font-bold text-slate-900">Data Bulanan {currentYear}</h3>
                     <div className="flex items-center gap-2">
@@ -401,7 +401,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                             className="px-4 py-2 rounded-xl text-xs font-bold text-blue-600 hover:text-blue-700 hover:bg-blue-50 border border-blue-200 hover:border-blue-300 transition-all flex items-center gap-2"
                         >
                             <Download size={14} />
-                            Load Dummy
+                            Isi Contoh Data
                         </button>
                         <button
                             onClick={handleReset}

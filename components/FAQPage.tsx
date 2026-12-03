@@ -203,7 +203,7 @@ const FAQPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-7 pb-12">
+    <div className="max-w-4xl mx-auto space-y-6">
       {/* Privacy note */}
       <div className="flex items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50/60 px-4 py-3.5 md:px-5">
         <ShieldCheck size={18} className="mt-0.5 shrink-0 text-blue-600" />

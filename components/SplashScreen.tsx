@@ -67,7 +67,7 @@ export const SplashScreen: React.FC<Props> = ({ onFinish }) => {
           <div className="flex flex-col items-center gap-3">
             <div className="h-px w-32 bg-gradient-to-r from-transparent via-slate-600 to-transparent"></div>
             <span className="text-xs md:text-sm font-medium text-slate-400 uppercase tracking-[0.2em]">
-              Smart Tax Calculator
+Kalkulator Pajak Cerdas
             </span>
           </div>
         </div>

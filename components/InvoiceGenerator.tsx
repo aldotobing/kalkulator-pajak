@@ -67,7 +67,7 @@ const InvoiceGenerator: React.FC = () => {
    };
 
    return (
-      <div className="max-w-5xl mx-auto pb-12 font-sans text-slate-900">
+      <div className="max-w-5xl mx-auto font-sans text-slate-900">
 
          {/* TOOLBAR (Hidden on Print) */}
          <div className="no-print mb-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-900 p-4 rounded-2xl text-white shadow-lg">
@@ -76,7 +76,7 @@ const InvoiceGenerator: React.FC = () => {
                   <FileText size={20} />
                </div>
                <div>
-                  <h2 className="font-bold text-lg">Invoice Generator</h2>
+                  <h2 className="font-bold text-lg">Buat Invoice & Faktur</h2>
                   <p className="text-xs text-slate-400">Buat Faktur & Invoice profesional PDF siap cetak.</p>
                </div>
             </div>

@@ -102,24 +102,36 @@ const HistoryPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 md:space-y-8 pb-12">
+    <div className="max-w-5xl mx-auto space-y-6">
       
       {/* Toolbar Actions */}
       {history.length > 0 && (
-        <div className="flex justify-end no-print">
-           <button 
+        <div className="flex flex-wrap items-center justify-between gap-3 no-print">
+          <p className="text-sm text-slate-500">
+            <span className="font-bold text-slate-800">{history.length}</span> perhitungan tersimpan
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => window.print()}
+              className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 rounded-xl transition-colors text-sm font-bold"
+            >
+              <Printer size={16} />
+              Cetak Laporan
+            </button>
+            <button
               onClick={handleClearAll}
-              className="hidden md:flex items-center gap-2 px-4 py-2 bg-red-50 hover:bg-red-100 text-red-500 border border-red-200 rounded-xl transition-colors text-sm font-bold"
+              className="flex items-center gap-2 px-4 py-2 bg-red-50 hover:bg-red-100 text-red-500 border border-red-200 rounded-xl transition-colors text-sm font-bold"
             >
               <Trash2 size={16} />
               Hapus Semua
             </button>
+          </div>
         </div>
       )}
 
       {/* Empty State */}
       {history.length === 0 ? (
-        <div className="text-center py-16 md:py-20 bg-white rounded-[2rem] md:rounded-[2.5rem] border border-slate-100 shadow-sm px-4">
+        <div className="text-center py-16 md:py-20 bg-white rounded-3xl border border-slate-200/60 shadow-sm px-4">
           <div className="w-16 h-16 md:w-20 md:h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 text-slate-300">
             <Clock size={32} className="md:w-10 md:h-10" />
           </div>
@@ -133,7 +145,7 @@ const HistoryPage: React.FC = () => {
               <div 
                 key={item.id}
                 onClick={() => setSelectedItem(item)}
-                className="bg-white p-4 md:p-6 rounded-2xl md:rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition-all group relative overflow-hidden cursor-pointer active:scale-[0.98]"
+                className="bg-white p-4 md:p-6 rounded-2xl md:rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-md hover:border-blue-200 transition-all group relative overflow-hidden cursor-pointer active:scale-[0.98]"
               >
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-4 relative z-10">
                   <div className="flex items-start gap-3 md:gap-5 w-full md:w-auto">
@@ -172,28 +184,6 @@ const HistoryPage: React.FC = () => {
         </>
       )}
        
-       {/* Mobile Delete All */}
-       {history.length > 0 && (
-         <div className="md:hidden flex justify-center mt-6 no-print">
-            <button 
-              onClick={handleClearAll}
-              className="flex items-center gap-2 px-6 py-3.5 bg-red-50 text-red-600 rounded-xl font-bold w-full justify-center text-sm border border-red-100"
-            >
-              <Trash2 size={16} />
-              Hapus Semua Riwayat
-            </button>
-         </div>
-       )}
-
-       {/* Print All Button */}
-       {history.length > 0 && (
-          <div className="flex justify-center mt-6 md:mt-8 no-print">
-             <button onClick={() => window.print()} className="flex items-center gap-2 text-slate-400 hover:text-slate-900 font-bold text-xs md:text-sm transition-colors">
-                <Printer size={16} /> Cetak Laporan Lengkap
-             </button>
-          </div>
-       )}
-
        {/* PRINTABLE TABLE VIEW (Main Page Print) */}
        <div className="print-only hidden">
           <h2 className="text-2xl font-bold mb-4">Laporan Riwayat Perhitungan</h2>
@@ -230,7 +220,7 @@ const HistoryPage: React.FC = () => {
              ></div>
              
              {/* Document Card */}
-             <div className="relative w-full max-w-3xl bg-white rounded-2xl md:rounded-xl shadow-2xl flex flex-col animate-fade-up receipt-modal my-auto">
+             <div className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl flex flex-col animate-fade-up receipt-modal my-auto">
                 
                 {/* Document Content */}
                 <div className="flex-1 p-6 md:p-12 bg-white text-slate-900 overflow-y-auto custom-scrollbar max-h-[75vh] md:max-h-[80vh]">

@@ -3,9 +3,10 @@ import React, { useState, useEffect } from 'react';
 import { PPh21State, MaritalStatus, TaxType, PPh21Method } from '../types';
 import { calculatePPh21, formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
-import { Banknote, User, Calculator, RefreshCw, Info, Save, Check, Printer, Copy, ChevronDown, Check as CheckIcon, CalendarDays, ShieldCheck, Wallet, Heart } from './Icons';
+import { Banknote, User, Calculator, RefreshCw, Info, Save, Check, Printer, Copy, Check as CheckIcon, CalendarDays, ShieldCheck, Wallet, Heart } from './Icons';
 import TaxResultModal from './TaxResultModal';
 import PayslipModal from './PayslipModal';
+import CalculationDetails from './CalculationDetails';
 
 interface Props {
    onContextUpdate: (ctx: string) => void;
@@ -36,7 +37,6 @@ const CalculatorPPH21: React.FC<Props> = ({ onContextUpdate }) => {
    const [formState, setFormState] = useState<PPh21State>(DEFAULT_FORM_STATE);
    const [result, setResult] = useState<ReturnType<typeof calculatePPh21> | null>(null);
    const [isSaved, setIsSaved] = useState(false);
-   const [showDetail, setShowDetail] = useState(false); // Collapsed by default
    const [isCopied, setIsCopied] = useState(false);
    const [isModalOpen, setIsModalOpen] = useState(false);
    const [isPayslipModalOpen, setIsPayslipModalOpen] = useState(false);
@@ -180,7 +180,7 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
    const TOGGLE_STYLE = (isActive: boolean) => `p-4 rounded-xl border text-left transition-all duration-200 flex flex-col justify-center gap-1 h-[50px] ${isActive ? 'bg-blue-50/50 border-blue-300 ring-1 ring-blue-200' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`;
 
    return (
-      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900 pb-12">
+      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
 
          {/* PRINT HEADER */}
          <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
@@ -197,7 +197,7 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
          </div>
 
          {/* MAIN CARD */}
-         <div className="rounded-[2rem] bg-white shadow-2xl shadow-slate-200/50 border border-slate-200 overflow-hidden flex flex-col md:flex-row relative">
+         <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
 
             {/* Left Side: Inputs */}
             <div className="p-8 md:p-10 md:w-7/12 relative">
@@ -477,27 +477,9 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
             </div>
          </div>
 
-         {/* Breakdown Accordion */}
-         <div className="rounded-[2rem] bg-white shadow-lg shadow-slate-200/50 border border-slate-200 overflow-hidden mt-6">
-            <button
-               onClick={() => setShowDetail(!showDetail)}
-               className="w-full p-6 md:p-8 flex items-center justify-between text-left hover:bg-slate-50 transition-colors group"
-            >
-               <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-50 text-blue-600 rounded-lg border border-blue-100">
-                     <Info size={18} />
-                  </div>
-                  <h4 className="text-xl md:text-2xl font-bold text-slate-900">Rincian Perhitungan (PP 58/2023)</h4>
-               </div>
-               <div className={`p-2 rounded-full border transition-all duration-300 ${showDetail ? 'rotate-180 bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-400'}`}>
-                  <ChevronDown size={16} />
-               </div>
-            </button>
+         <CalculationDetails>
 
-            {showDetail && (
-               <div className="px-6 md:px-8 pb-8 space-y-6 animate-enter">
-
-                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 mb-6">
+                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
                      <h5 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
                         <Info size={16} className="text-blue-600" />
                         Skema Pemotongan
@@ -640,9 +622,7 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
                      </div>
                   </div>
 
-               </div>
-            )}
-         </div>
+         </CalculationDetails>
 
          <TaxResultModal
             isOpen={isModalOpen}
