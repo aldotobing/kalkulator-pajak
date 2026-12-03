@@ -57,7 +57,7 @@ export const SplashScreen: React.FC<Props> = ({ onFinish }) => {
           </div>
           <div className={`transform transition-all duration-1000 delay-100 cubic-bezier(0.2, 1, 0.3, 1) ${showText ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'}`}>
             <h1 className="text-4xl md:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">
-              Piro
+              Pro
             </h1>
           </div>
         </div>
