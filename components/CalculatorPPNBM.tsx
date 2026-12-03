@@ -200,12 +200,12 @@ Total Harga Jual: ${formatCurrency(totalAmount)}
       </div>
 
       <CalculationDetails>
-        <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+        <div className="space-y-6">
           <p>
             PPnBM adalah pajak tambahan khusus untuk barang mewah (mobil sport, apartemen, dll) agar tercipta keadilan. Pajak ini dikenakan bersamaan dengan PPN.
           </p>
 
-          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+          <div className="bg-slate-50 p-5 rounded-xl border border-slate-200/60">
             <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Langkah Perhitungan:</h5>
             <ol className="list-decimal list-inside space-y-2 marker:font-bold marker:text-blue-500">
               <li>Hitung <strong>PPnBM</strong>: Kalikan Harga Barang dengan Tarif Barang Mewah (misal 20% atau 50%).</li>
@@ -216,7 +216,7 @@ Total Harga Jual: ${formatCurrency(totalAmount)}
 
           <div className="flex flex-col gap-2 pt-2">
             <span className="text-slate-400 text-xs uppercase font-bold">Rumus Matematika</span>
-            <div className="flex flex-col gap-1 font-bold text-blue-600 text-right border-t border-slate-200/60 pt-2 text-lg">
+            <div className="flex flex-col gap-1 font-bold text-blue-700 text-right border-t border-slate-200/60 pt-2 text-lg">
               <div className="flex justify-between">
                 <span className="text-slate-500 font-sans font-normal text-xs">PPnBM:</span>
                 <span>{formatCurrency(amount)} × {(ppnbmRate * 100).toFixed(0)}% = {formatCurrency(ppnbmAmount)}</span>

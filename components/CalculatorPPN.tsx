@@ -169,12 +169,12 @@ Total Tagihan: ${formatCurrency(totalAmount)}
       </div>
 
       <CalculationDetails>
-        <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+        <div className="space-y-6">
            <p>
              PPN adalah pajak yang dikenakan pada setiap pertambahan nilai barang atau jasa. Sederhananya, jika Anda membeli barang seharga Rp10.000, pemerintah meminta tambahan 11% sebagai pajak negara.
            </p>
            
-           <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+           <div className="bg-slate-50 p-5 rounded-xl border border-slate-200/60">
              <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Langkah Perhitungan:</h5>
              <ol className="list-decimal list-inside space-y-2 marker:font-bold marker:text-blue-500">
                <li>Ambil <strong>Dasar Pengenaan Pajak (DPP)</strong> atau harga awal barang.</li>
@@ -186,7 +186,7 @@ Total Tagihan: ${formatCurrency(totalAmount)}
 
            <div className="flex flex-col gap-1 pt-2">
              <span className="text-slate-400 text-xs uppercase font-bold">Rumus Matematika</span>
-             <span className="font-bold text-blue-600 text-lg">
+             <span className="font-bold text-blue-700 text-lg">
                {formatCurrency(amount)} × 11% = {formatCurrency(taxAmount)}
              </span>
            </div>

@@ -291,13 +291,13 @@ Total Pajak: ${formatCurrency(totalPajak)}
       </div>
 
       <CalculationDetails>
-        <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+        <div className="space-y-6">
           <p>
             Perhitungan ini didasarkan pada Peraturan Menteri Keuangan <strong>PMK 199/PMK.010/2019</strong> dan <strong>PMK 96/2023</strong> tentang Ketentuan Kepabeanan, Cukai, dan Pajak atas Impor Barang Kiriman.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+            <div className="bg-slate-50 p-5 rounded-xl border border-slate-200/60">
               <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Ketentuan Umum (De Minimis)</h5>
               <ul className="space-y-2 list-disc list-inside marker:text-blue-500">
                 <li>Jika Harga Barang (FOB) <strong>≤ USD 3.00</strong>: Bebas Bea Masuk, hanya bayar PPN 11%.</li>
@@ -305,7 +305,7 @@ Total Pajak: ${formatCurrency(totalPajak)}
                 <li>Barang Umum tidak dikenakan PPh (Pajak Penghasilan).</li>
               </ul>
             </div>
-            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+            <div className="bg-slate-50 p-5 rounded-xl border border-slate-200/60">
               <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Barang Khusus (MFN)</h5>
               <p className="mb-2">Untuk Tas, Sepatu, dan Tekstil, aturan De Minimis USD 3 tidak berlaku penuh. Tarif Bea Masuk lebih tinggi:</p>
               <ul className="space-y-1 text-xs font-bold text-slate-700">
@@ -318,7 +318,7 @@ Total Pajak: ${formatCurrency(totalPajak)}
 
           <div className="flex flex-col gap-1 pt-2">
             <span className="text-slate-400 text-xs uppercase font-bold">Rumus Nilai Pabean</span>
-            <span className="font-bold text-blue-600 text-lg">
+            <span className="font-bold text-blue-700 text-lg">
               (FOB + Asuransi + Ongkir) × Kurs Pajak
             </span>
             <p className="text-[10px] text-slate-400 italic">

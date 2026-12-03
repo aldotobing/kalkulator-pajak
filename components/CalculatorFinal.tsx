@@ -175,12 +175,12 @@ Sisa Setelah Pajak: ${formatCurrency(netReceived)}
       </div>
 
       <CalculationDetails>
-        <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+        <div className="space-y-6">
           <p>
             Sesuai namanya, PPh Final berarti kewajiban pajaknya sudah "selesai" saat itu juga. Anda tidak perlu menghitung ulang pajak ini dalam SPT Tahunan nanti (tidak bisa dikreditkan), cukup dilaporkan saja kalau sudah bayar.
           </p>
 
-          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+          <div className="bg-slate-50 p-5 rounded-xl border border-slate-200/60">
             <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Langkah Perhitungan:</h5>
             <ol className="list-decimal list-inside space-y-2 marker:font-bold marker:text-blue-500">
               <li>Ambil <strong>Nilai Transaksi</strong> (seperti nilai sewa bulanan/tahunan) atau <strong>Omzet Bruto</strong> (untuk UMKM).</li>
@@ -194,7 +194,7 @@ Sisa Setelah Pajak: ${formatCurrency(netReceived)}
             <div className="flex justify-between items-baseline">
               <span className="text-slate-600">Nilai Transaksi × Tarif Tertentu</span>
             </div>
-            <span className="font-bold text-blue-600 text-right mt-1 block text-lg">
+            <span className="font-bold text-blue-700 text-right mt-1 block text-lg">
               {formatCurrency(amount)} × {(taxRate * 100).toFixed(2)}% = {formatCurrency(taxAmount)}
             </span>
           </div>

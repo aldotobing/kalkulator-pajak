@@ -399,21 +399,21 @@ Total Tagihan: ${formatCurrency(totalBill)}
       <CalculationDetails>
                
                {/* Logic Explanation Block */}
-               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
                   <h5 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
                      <Info size={16} className="text-blue-600"/>
                      Metode Hitung Sanksi (UU HPP)
                   </h5>
-                  <p className="text-sm text-slate-600 leading-relaxed mb-3">
+                  <p className="leading-relaxed mb-3">
                      Sanksi administrasi bunga dihitung berdasarkan tarif bunga per bulan yang mengacu pada Suku Bunga Acuan (KMK) ditambah Uplift Factor.
                   </p>
-                  <div className="bg-white p-3 rounded-xl border border-slate-200 mb-3">
+                  <div className="bg-white p-3 rounded-xl border border-slate-200/60 mb-3">
                      <p className="text-xs font-bold text-slate-500 uppercase mb-1">Rumus Tarif Bunga:</p>
                      <code className="text-sm font-bold text-blue-700">
                         (Suku Bunga Acuan + Uplift Factor) / 12
                      </code>
                   </div>
-                  <div className="bg-white p-3 rounded-xl border border-slate-200">
+                  <div className="bg-white p-3 rounded-xl border border-slate-200/60">
                      <p className="text-xs font-bold text-slate-500 uppercase mb-1">Rumus Sanksi:</p>
                      <code className="text-sm font-bold text-blue-700">
                         Pokok Pajak x Tarif Bunga x Bulan Terlambat
@@ -422,10 +422,10 @@ Total Tagihan: ${formatCurrency(totalBill)}
                </div>
 
                {/* Step 1: Tarif */}
-               <div className="relative pl-6 border-l-2 border-slate-100">
+               <div className="relative pl-6 border-l-2 border-slate-200">
                   <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                   <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">1. Penentuan Tarif Sanksi</h5>
-                  <div className="bg-slate-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-slate-200">
+                  <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                      <div className="flex justify-between items-center">
                         <span>Suku Bunga Acuan (KMK)</span>
                         <span className="font-bold text-slate-700">{kmkRate}%</span>
@@ -434,7 +434,7 @@ Total Tagihan: ${formatCurrency(totalBill)}
                         <span>Uplift Factor ({sanksiType.label})</span>
                         <span className="font-bold text-slate-700">+ {(uplift * 100)}%</span>
                      </div>
-                     <div className="flex justify-between font-bold text-slate-900 text-base border-t border-slate-200 pt-2 mt-1">
+                     <div className="flex justify-between font-bold text-slate-900 text-base border-t border-slate-200/60 pt-2 mt-1">
                         <span>Tarif Bunga Per Bulan</span>
                         <span>{(effectiveMonthlyRate * 100).toFixed(4)}%</span>
                      </div>
@@ -442,10 +442,10 @@ Total Tagihan: ${formatCurrency(totalBill)}
                </div>
 
                {/* Step 2: Durasi */}
-               <div className="relative pl-6 border-l-2 border-slate-100">
+               <div className="relative pl-6 border-l-2 border-slate-200">
                   <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                   <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">2. Durasi Keterlambatan</h5>
-                  <div className="bg-slate-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-slate-200">
+                  <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                      <div className="flex justify-between items-center">
                         <span>Tanggal Jatuh Tempo</span>
                         <span className="font-bold text-slate-700">{dueDate}</span>
@@ -454,7 +454,7 @@ Total Tagihan: ${formatCurrency(totalBill)}
                         <span>Tanggal Bayar</span>
                         <span className="font-bold text-slate-700">{payDate}</span>
                      </div>
-                     <div className="flex justify-between font-bold text-slate-900 text-base border-t border-slate-200 pt-2 mt-1">
+                     <div className="flex justify-between font-bold text-slate-900 text-base border-t border-slate-200/60 pt-2 mt-1">
                         <span>Total Bulan (Dibulatkan Keatas)</span>
                         <span className="text-red-500">{monthsLate} Bulan</span>
                      </div>
@@ -462,10 +462,10 @@ Total Tagihan: ${formatCurrency(totalBill)}
                </div>
 
                {/* Step 3: Final */}
-               <div className="relative pl-6 border-l-2 border-slate-100 pt-2">
+               <div className="relative pl-6 border-l-2 border-slate-200 pt-2">
                   <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                   <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">3. Total Sanksi</h5>
-                  <div className="bg-blue-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-blue-100">
+                  <div className="bg-blue-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-blue-100">
                      <div className="flex justify-between items-center">
                         <span>Sanksi Bunga ({formatCurrency(amount)} x {(effectiveMonthlyRate * 100).toFixed(2)}% x {monthsLate})</span>
                         <span className="font-bold text-slate-700">{formatCurrency(interestFine)}</span>

@@ -412,7 +412,7 @@ Tingkat Risiko: ${riskLevel}
                      </div>
                      <div>
                         <h5 className="font-bold text-slate-900 text-base mb-1">Analisis Margin Laba (NPM)</h5>
-                        <p className="text-sm text-slate-600 leading-relaxed">
+                        <p className="leading-relaxed">
                            Margin laba bersih Anda adalah <strong>{(npm * 100).toFixed(2)}%</strong>.
                            {npm < industry.safeMin ? (
                               ` Angka ini DIBAWAH rata-rata industri ${industry.label} (${(industry.safeMin * 100)}% - ${(industry.safeMax * 100)}%). Hal ini dapat memicu kecurigaan bahwa omzet tidak dilaporkan sepenuhnya atau biaya digelembungkan.`
@@ -426,11 +426,11 @@ Tingkat Risiko: ${riskLevel}
                   </div>
 
                   {/* Recommendations */}
-                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
                      <h5 className="font-bold text-slate-900 mb-3 flex items-center gap-2 text-sm uppercase tracking-wider">
                         Tips Kepatuhan (CRM DJP)
                      </h5>
-                     <ul className="list-disc list-inside text-sm text-slate-600 space-y-2 font-medium">
+                     <ul className="list-disc list-inside space-y-2 font-medium">
                         <li>Pastikan rasio pajak terhadap omzet (CTTOR) minimal setara dengan tarif UMKM (0.5%) atau wajar sesuai PPh Badan.</li>
                         <li>Jika NPM terlalu rendah karena kerugian riil, siapkan bukti pendukung (Faktur, Bon) yang valid jika diperiksa (SP2DK).</li>
                         <li>Pastikan PPN Keluaran dan PPN Masukan seimbang dengan omzet yang dilaporkan di SPT PPh Badan (Ekualisasi).</li>

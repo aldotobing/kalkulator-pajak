@@ -201,12 +201,12 @@ Diterima Bersih: ${formatCurrency(netReceived)}
       </div>
 
       <CalculationDetails>
-        <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+        <div className="space-y-6">
           <p>
             PPh 23 adalah pajak yang dipotong langsung saat pembayaran jasa, dividen, atau sewa. Uang yang diterima sudah "bersih" karena pajaknya langsung disetorkan oleh pihak pembayar ke negara.
           </p>
 
-          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+          <div className="bg-slate-50 p-5 rounded-xl border border-slate-200/60">
             <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Langkah Perhitungan:</h5>
             <ol className="list-decimal list-inside space-y-2 marker:font-bold marker:text-blue-500">
               <li>Tentukan jenis penghasilan (Sewa/Jasa = 2%, Dividen/Hadiah = 15%).</li>
@@ -222,7 +222,7 @@ Diterima Bersih: ${formatCurrency(netReceived)}
               <span className="text-slate-600">Nilai Bruto × Tarif Pajak</span>
               {!hasNPWP && <span className="text-red-500 text-xs font-bold">(+100% Sanksi Non-NPWP)</span>}
             </div>
-            <span className="font-bold text-blue-600 text-right mt-1 block text-lg">
+            <span className="font-bold text-blue-700 text-right mt-1 block text-lg">
               {formatCurrency(amount)} × {(taxRate * 100).toFixed(2)}% = {formatCurrency(taxAmount)}
             </span>
           </div>

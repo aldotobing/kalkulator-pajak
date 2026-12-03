@@ -353,13 +353,13 @@ Income: ${formatCurrency(annualIncome)}
          </div>
 
          <CalculationDetails>
-            <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+            <div className="space-y-6">
                <p>
                   Komparasi ini menghitung estimasi PPh terutang untuk tiga skema penghasilan dengan nominal bruto yang sama:
                   <strong> Karyawan (PPh 21)</strong>, <strong>Freelancer (NPPN)</strong>, dan <strong>UMKM (PPh Final)</strong>.
                </p>
 
-               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+               <div className="bg-slate-50 p-5 rounded-xl border border-slate-200/60">
                   <h5 className="text-xs font-bold text-slate-500 uppercase mb-3">Dasar Perhitungan</h5>
                   <ul className="list-disc list-inside space-y-2 marker:text-blue-500">
                      <li><strong>Karyawan:</strong> penghasilan bruto dikurangi biaya jabatan, PTKP, dan pengurang lain, lalu dikenakan tarif progresif Pasal 17.</li>

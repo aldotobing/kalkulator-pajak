@@ -484,17 +484,17 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
                         <Info size={16} className="text-blue-600" />
                         Skema Pemotongan
                      </h5>
-                     <ul className="text-sm text-slate-600 leading-relaxed mb-3 list-disc list-inside space-y-1">
+                     <ul className="leading-relaxed mb-3 list-disc list-inside space-y-1">
                         <li><strong>Januari - November:</strong> Menggunakan Tarif Efektif Rata-Rata (TER) Bulanan. Cukup dikalikan Penghasilan Bruto sebulan.</li>
                         <li><strong>Desember:</strong> Menggunakan Tarif Pasal 17 Setahun (Dihitung ulang). Pajak Desember = Pajak Setahun dikurangi yang sudah dibayar Jan-Nov.</li>
                      </ul>
                   </div>
 
                   {/* Step 1: Bruto */}
-                  <div className="relative pl-6 border-l-2 border-slate-100">
+                  <div className="relative pl-6 border-l-2 border-slate-200">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">1. Penghasilan Bruto Sebulan</h5>
-                     <div className="bg-slate-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-slate-200">
+                     <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                         <div className="flex justify-between items-center">
                            <span>Gaji Pokok</span>
                            <span className="font-bold text-slate-700">{formatCurrency(formState.grossSalary)}</span>
@@ -512,7 +512,7 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
                         )}
 
                         {formState.method === PPh21Method.GROSS_UP && (
-                           <div className="flex justify-between items-center border-b border-slate-200 pb-2 mb-1 text-emerald-600">
+                           <div className="flex justify-between items-center border-b border-slate-200/60 pb-2 mb-1 text-emerald-600">
                               <span>+ Tunjangan PPh (Gross Up)</span>
                               <span className="font-bold">{formatCurrency(result.taxAllowance)}</span>
                            </div>
@@ -526,10 +526,10 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
                   </div>
 
                   {/* Step 2: Tarif TER */}
-                  <div className="relative pl-6 border-l-2 border-slate-100">
+                  <div className="relative pl-6 border-l-2 border-slate-200">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">2. Penentuan Tarif (Kategori {result.terCategory})</h5>
-                     <div className="bg-slate-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-slate-200">
+                     <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                         <div className="flex justify-between items-center">
                            <span>Status PTKP</span>
                            <span className="font-bold text-slate-700">{formState.maritalStatus}/{formState.children}</span>
@@ -538,7 +538,7 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
                            <span>Masuk Kategori</span>
                            <span className="font-bold text-blue-600">TER {result.terCategory}</span>
                         </div>
-                        <div className="flex justify-between font-bold text-slate-900 text-base border-t border-slate-200 pt-3 mt-1">
+                        <div className="flex justify-between font-bold text-slate-900 text-base border-t border-slate-200/60 pt-3 mt-1">
                            <span>Tarif Efektif (Jan-Nov)</span>
                            <span>{(result.terRate! * 100).toFixed(2)}%</span>
                         </div>
@@ -546,10 +546,10 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
                   </div>
 
                   {/* Step 3: Monthly Tax */}
-                  <div className="relative pl-6 border-l-2 border-slate-100 pt-2">
+                  <div className="relative pl-6 border-l-2 border-slate-200 pt-2">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">3. Pajak Bulan Ini (Bruto x TER)</h5>
-                     <div className="bg-blue-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-blue-100">
+                     <div className="bg-blue-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-blue-100">
                         <div className="flex justify-between items-center border-t border-blue-200 pt-3 mt-1">
                            <span className="text-blue-800 font-bold">PPh 21 Bulan Ini</span>
                            <span className="font-black text-blue-700 text-lg">{formatCurrency(result.monthlyTax)}</span>
@@ -558,18 +558,18 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
                   </div>
 
                   {/* Step 4: Annual Calculation */}
-                  <div className="relative pl-6 border-l-2 border-slate-100 pt-2">
-                     <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-amber-300 border-2 border-white"></div>
+                  <div className="relative pl-6 border-l-2 border-slate-200 pt-2">
+                     <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <CalendarDays size={12} />
                         4. Simulasi Akhir Tahun (Desember) - Pasal 17
                      </h5>
-                     <div className="bg-amber-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-amber-100">
+                     <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                         <p className="text-[10px] text-slate-500 italic mb-2">
                            Di bulan Desember, pajak dihitung ulang setahun penuh dikurangi yang sudah disetor Jan-Nov.
                         </p>
 
-                        <div className="flex justify-between items-center border-b border-amber-200 pb-2 mb-1">
+                        <div className="flex justify-between items-center border-b border-slate-200/60 pb-2 mb-1">
                            <span>Penghasilan Bruto Setahun</span>
                            <span className="font-bold text-slate-800">{formatCurrency(result.annualGross)}</span>
                         </div>
@@ -596,7 +596,7 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
                            <span>Penghasilan Neto</span>
                            <span className="font-bold text-slate-800">{formatCurrency(result.netIncome)}</span>
                         </div>
-                        <div className="flex justify-between items-center text-green-600">
+                        <div className="flex justify-between items-center text-emerald-600">
                            <span>PTKP ({formState.maritalStatus}/{formState.children})</span>
                            <span>- {formatCurrency(result.ptkp)}</span>
                         </div>
@@ -605,7 +605,7 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
                            <span>{formatCurrency(result.pkp)}</span>
                         </div>
 
-                        <div className="h-px bg-amber-200 my-2"></div>
+                        <div className="h-px bg-slate-200 my-2"></div>
 
                         <div className="flex justify-between items-center">
                            <span>Total Pajak Setahun (Pasal 17)</span>
@@ -615,9 +615,9 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
                            <span>Sudah Bayar (Jan-Nov)</span>
                            <span>- {formatCurrency(result.taxJanToNov)}</span>
                         </div>
-                        <div className="flex justify-between items-center border-t border-amber-200 pt-3 mt-1">
-                           <span className="text-amber-800 font-bold">Pajak Desember (Sisa)</span>
-                           <span className="font-black text-amber-700 text-lg">{formatCurrency(result.taxDecember)}</span>
+                        <div className="flex justify-between items-center border-t border-blue-200 pt-3 mt-1">
+                           <span className="text-blue-800 font-bold">Pajak Desember (Sisa)</span>
+                           <span className="font-black text-blue-700 text-lg">{formatCurrency(result.taxDecember)}</span>
                         </div>
                      </div>
                   </div>

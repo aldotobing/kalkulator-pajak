@@ -388,20 +388,20 @@ Pajak Terutang: ${formatCurrency(taxAmount)}
 
             <CalculationDetails>
 
-                     <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                     <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
                         <h5 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
                            <Info size={16} className="text-blue-600" />
                            Logika Perhitungan
                         </h5>
 
                         {useUMKM && isSmallBusiness ? (
-                           <ul className="list-disc list-inside text-sm text-slate-600 space-y-1 font-medium">
+                           <ul className="list-disc list-inside space-y-1 font-medium">
                               <li>Omzet Bruto &lt; 4.8 Miliar setahun.</li>
                               <li>Menggunakan skema <strong>PP 23 Tahun 2018</strong> (UMKM).</li>
                               <li>Pajak = 0.5% x Omzet Bruto.</li>
                            </ul>
                         ) : (
-                           <ul className="list-disc list-inside text-sm text-slate-600 space-y-1 font-medium">
+                           <ul className="list-disc list-inside space-y-1 font-medium">
                               <li>Menghitung Laba Fiskal (PKP) = Laba Komersial +/- Koreksi.</li>
                               {isSmallBusiness && <li>Karena Omzet &lt; 4.8M, seluruh PKP mendapat fasilitas diskon 50% (Tarif Efektif 11%).</li>}
                               {isMediumBusiness && <li>Karena Omzet 4.8M - 50M, fasilitas diberikan proporsional. Sebagian PKP kena 11%, sisanya 22%.</li>}
@@ -411,10 +411,10 @@ Pajak Terutang: ${formatCurrency(taxAmount)}
                      </div>
 
                      {!useUMKM && (
-                        <div className="relative pl-6 border-l-2 border-slate-100">
+                        <div className="relative pl-6 border-l-2 border-slate-200">
                            <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                            <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Detail Laba Fiskal</h5>
-                           <div className="bg-slate-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-slate-200">
+                           <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                               <div className="flex justify-between">
                                  <span>Laba Komersial (Omzet - HPP - Biaya)</span>
                                  <span className="font-bold text-slate-700">{formatCurrency(commercialProfit)}</span>
@@ -423,7 +423,7 @@ Pajak Terutang: ${formatCurrency(taxAmount)}
                                  <span>Koreksi Fiskal</span>
                                  <span className="font-bold text-slate-700">{formatCurrency(fiscalCorrection)}</span>
                               </div>
-                              <div className="flex justify-between border-t border-slate-200 pt-2 mt-1 font-bold text-slate-900">
+                              <div className="flex justify-between border-t border-slate-200/60 pt-2 mt-1 font-bold text-slate-900">
                                  <span>Penghasilan Kena Pajak (PKP)</span>
                                  <span>{formatCurrency(pkpFinal)}</span>
                               </div>

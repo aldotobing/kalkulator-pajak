@@ -346,24 +346,24 @@ ${includeLegalFees ? `Legal & Admin: ${formatCurrency(totalLegalFees)}\n` : ''}T
          <CalculationDetails>
 
                   {/* Logic Explanation Block */}
-                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
                      <h5 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
                         <Info size={16} className="text-blue-600" />
                         Metode Perhitungan (UU HKPD)
                      </h5>
-                     <p className="text-sm text-slate-600 leading-relaxed mb-3">
+                     <p className="leading-relaxed mb-3">
                         Transaksi properti dikenakan dua jenis pajak yang ditanggung masing-masing pihak.
                      </p>
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="bg-white p-3 rounded-xl border border-slate-200">
+                        <div className="bg-white p-3 rounded-xl border border-slate-200/60">
                            <p className="text-xs font-bold text-slate-500 uppercase mb-1">Untuk Penjual (PPh):</p>
-                           <code className="text-sm font-bold text-emerald-600">
+                           <code className="text-sm font-bold text-blue-700">
                               Harga x 2.5% (Final)
                            </code>
                         </div>
-                        <div className="bg-white p-3 rounded-xl border border-slate-200">
+                        <div className="bg-white p-3 rounded-xl border border-slate-200/60">
                            <p className="text-xs font-bold text-slate-500 uppercase mb-1">Untuk Pembeli (BPHTB):</p>
-                           <code className="text-sm font-bold text-blue-600">
+                           <code className="text-sm font-bold text-blue-700">
                               (Harga - NPOPTKP) x 5%
                            </code>
                         </div>
@@ -371,26 +371,26 @@ ${includeLegalFees ? `Legal & Admin: ${formatCurrency(totalLegalFees)}\n` : ''}T
                   </div>
 
                   {/* Step 1: PPh Penjual */}
-                  <div className="relative pl-6 border-l-2 border-slate-100">
+                  <div className="relative pl-6 border-l-2 border-slate-200">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">1. PPh Final (Tanggungan Penjual)</h5>
-                     <div className="bg-slate-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-slate-200">
+                     <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                         <div className="flex justify-between items-center">
                            <span>Harga Transaksi</span>
                            <span className="font-bold text-slate-700">{formatCurrency(price)}</span>
                         </div>
-                        <div className="flex justify-between items-center border-t border-slate-200 pt-2 mt-1">
-                           <span className="text-emerald-600 font-bold">PPh Final (2.5%)</span>
-                           <span className="font-bold text-emerald-600">{formatCurrency(pphAmount)}</span>
+                        <div className="flex justify-between items-center border-t border-slate-200/60 pt-2 mt-1">
+                           <span className="text-blue-700 font-bold">PPh Final (2.5%)</span>
+                           <span className="font-bold text-blue-700">{formatCurrency(pphAmount)}</span>
                         </div>
                      </div>
                   </div>
 
                   {/* Step 2: BPHTB Pembeli */}
-                  <div className="relative pl-6 border-l-2 border-slate-100">
+                  <div className="relative pl-6 border-l-2 border-slate-200">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">2. BPHTB (Tanggungan Pembeli)</h5>
-                     <div className="bg-slate-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-slate-200">
+                     <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                         <div className="flex justify-between items-center">
                            <span>Harga Transaksi</span>
                            <span className="font-bold text-slate-700">{formatCurrency(price)}</span>
@@ -399,11 +399,11 @@ ${includeLegalFees ? `Legal & Admin: ${formatCurrency(totalLegalFees)}\n` : ''}T
                            <span>NPOPTKP ({region})</span>
                            <span className="font-bold text-red-500">- {formatCurrency(npoptkp)}</span>
                         </div>
-                        <div className="flex justify-between items-center border-t border-slate-200 pt-2">
+                        <div className="flex justify-between items-center border-t border-slate-200/60 pt-2">
                            <span>NPOP Kena Pajak</span>
                            <span className="font-bold text-slate-900">{formatCurrency(npopKenaPajak)}</span>
                         </div>
-                        <div className="flex justify-between items-center bg-white p-2 rounded-lg border border-slate-100 mt-1">
+                        <div className="flex justify-between items-center bg-white p-2 rounded-lg border border-slate-200/60 mt-1">
                            <span className="text-blue-600 font-bold">BPHTB Terutang (5%)</span>
                            <span className="font-bold text-blue-600">{formatCurrency(bphtbAmount)}</span>
                         </div>
@@ -412,10 +412,10 @@ ${includeLegalFees ? `Legal & Admin: ${formatCurrency(totalLegalFees)}\n` : ''}T
 
                   {/* Step 3: Biaya Legal (Optional) */}
                   {includeLegalFees && (
-                     <div className="relative pl-6 border-l-2 border-slate-100">
+                     <div className="relative pl-6 border-l-2 border-slate-200">
                         <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                         <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">3. Biaya Legal & Administrasi</h5>
-                        <div className="bg-orange-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-orange-100">
+                        <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                            <div className="flex justify-between items-center">
                               <span>Jasa Notaris/PPAT ({(notaryRate * 100)}%)</span>
                               <span className="font-bold text-slate-700">{formatCurrency(notaryFee)}</span>
@@ -427,9 +427,9 @@ ${includeLegalFees ? `Legal & Admin: ${formatCurrency(totalLegalFees)}\n` : ''}T
                            <p className="text-[10px] text-slate-400 mt-1 italic">
                               *PNBP = ({formatCurrency(price)} / 1000) + Rp 50.000
                            </p>
-                           <div className="flex justify-between items-center border-t border-orange-200 pt-2 mt-1">
-                              <span className="text-orange-600 font-bold">Total Biaya Legal</span>
-                              <span className="font-bold text-orange-600">{formatCurrency(totalLegalFees)}</span>
+                           <div className="flex justify-between items-center border-t border-slate-200/60 pt-2 mt-1">
+                              <span className="text-blue-700 font-bold">Total Biaya Legal</span>
+                              <span className="font-bold text-blue-700">{formatCurrency(totalLegalFees)}</span>
                            </div>
                         </div>
                      </div>

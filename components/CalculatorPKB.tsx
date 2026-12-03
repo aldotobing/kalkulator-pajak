@@ -317,29 +317,29 @@ Total: ${formatCurrency(totalEstimate)}
          <CalculationDetails>
 
                   {/* Logic Explanation Block */}
-                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
                      <h5 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
                         <Info size={16} className="text-blue-600" />
                         Metode Perhitungan PKB ({province.label})
                      </h5>
-                     <p className="text-sm text-slate-600 leading-relaxed mb-3">
+                     <p className="leading-relaxed mb-3">
                         Pajak Kendaraan Bermotor dihitung berdasarkan Peraturan Daerah masing-masing provinsi.
                      </p>
-                     <ol className="list-decimal list-inside text-sm text-slate-600 space-y-1 font-medium">
+                     <ol className="list-decimal list-inside space-y-1 font-medium">
                         <li><strong>NJKB</strong> x Tarif Progresif ({vehicleType} Ke-{progressiveIdx}: <strong>{parseFloat((progressiveRate * 100).toFixed(2))}%</strong>).</li>
                         <li>Ditambah <strong>SWDKLLJ</strong> (Jasa Raharja).</li>
                         <li>Ditambah <strong>Biaya Admin STNK</strong> tahunan.</li>
                      </ol>
-                     <div className="mt-3 text-xs text-slate-500 bg-white p-3 rounded-lg border border-slate-200 italic">
+                     <div className="mt-3 text-xs text-slate-500 bg-white p-3 rounded-lg border border-slate-200/60 italic">
                         Acuan Hukum: {province.legal}
                      </div>
                   </div>
 
                   {/* Step 1: PKB Pokok */}
-                  <div className="relative pl-6 border-l-2 border-slate-100">
+                  <div className="relative pl-6 border-l-2 border-slate-200">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">1. Hitung PKB Pokok</h5>
-                     <div className="bg-slate-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-slate-200">
+                     <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                         <div className="flex justify-between items-center">
                            <span>Nilai Jual (NJKB)</span>
                            <span className="font-bold text-slate-700">{formatCurrency(njkb)}</span>
@@ -348,7 +348,7 @@ Total: ${formatCurrency(totalEstimate)}
                            <span>Tarif Progresif ({province.label} - Ke {progressiveIdx})</span>
                            <span className="font-bold text-slate-700">x {parseFloat((progressiveRate * 100).toFixed(2))}%</span>
                         </div>
-                        <div className="flex justify-between font-bold text-slate-900 text-base border-t border-slate-200 pt-2 mt-1">
+                        <div className="flex justify-between font-bold text-slate-900 text-base border-t border-slate-200/60 pt-2 mt-1">
                            <span>PKB Pokok</span>
                            <span>{formatCurrency(pkbPokok)}</span>
                         </div>
@@ -356,10 +356,10 @@ Total: ${formatCurrency(totalEstimate)}
                   </div>
 
                   {/* Step 2: SWDKLLJ & Admin */}
-                  <div className="relative pl-6 border-l-2 border-slate-100">
+                  <div className="relative pl-6 border-l-2 border-slate-200">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">2. Biaya Tambahan</h5>
-                     <div className="bg-slate-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-slate-200">
+                     <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                         <div className="flex justify-between items-center">
                            <span>SWDKLLJ ({vehicleType})</span>
                            <span className="font-bold text-slate-700">{formatCurrency(swdkllj)}</span>
@@ -372,10 +372,10 @@ Total: ${formatCurrency(totalEstimate)}
                   </div>
 
                   {/* Step 3: Total */}
-                  <div className="relative pl-6 border-l-2 border-slate-100 pt-2">
+                  <div className="relative pl-6 border-l-2 border-slate-200 pt-2">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">3. Total Pembayaran</h5>
-                     <div className="bg-indigo-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-indigo-100">
+                     <div className="bg-blue-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-blue-100">
                         <div className="flex justify-between items-center">
                            <span>PKB Pokok</span>
                            <span className="font-bold text-slate-700">{formatCurrency(pkbPokok)}</span>
@@ -384,9 +384,9 @@ Total: ${formatCurrency(totalEstimate)}
                            <span>Total Biaya Tambahan</span>
                            <span className="font-bold text-slate-700">+ {formatCurrency(swdkllj + adminStnk)}</span>
                         </div>
-                        <div className="flex justify-between items-center border-t border-indigo-200 pt-3 mt-1">
-                           <span className="text-indigo-800 font-bold">Total Estimasi Pajak</span>
-                           <span className="font-black text-indigo-700 text-lg">{formatCurrency(totalEstimate)}</span>
+                        <div className="flex justify-between items-center border-t border-blue-200 pt-3 mt-1">
+                           <span className="text-blue-800 font-bold">Total Estimasi Pajak</span>
+                           <span className="font-black text-blue-700 text-lg">{formatCurrency(totalEstimate)}</span>
                         </div>
                      </div>
                   </div>

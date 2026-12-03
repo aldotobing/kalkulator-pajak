@@ -363,14 +363,14 @@ Total Pajak: ${formatCurrency(taxAmount)}
 
          <CalculationDetails>
 
-                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
                      <h5 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
                         <Info size={16} className="text-blue-600" />
                         Cara Kerja Pajak Investasi
                      </h5>
 
                      {assetType === 'CRYPTO' && (
-                        <ul className="list-disc list-inside text-sm text-slate-600 space-y-1 font-medium">
+                        <ul className="list-disc list-inside space-y-1 font-medium">
                            <li>Pajak Kripto terdiri dari PPh Pasal 22 Final dan PPN.</li>
                            <li>Dipungut otomatis oleh Exchanger saat transaksi beli/jual/swap.</li>
                            <li>Jika exchange terdaftar di Bappebti, tarifnya setengah (0.21%) dibanding exchange ilegal/luar negeri (0.42%).</li>
@@ -378,7 +378,7 @@ Total Pajak: ${formatCurrency(taxAmount)}
                      )}
 
                      {assetType === 'STOCK' && (
-                        <ul className="list-disc list-inside text-sm text-slate-600 space-y-1 font-medium">
+                        <ul className="list-disc list-inside space-y-1 font-medium">
                            <li>Pajak Saham hanya dikenakan saat <strong>PENJUALAN</strong> (Selling).</li>
                            <li>Bersifat Final 0.1% dari nilai bruto transaksi.</li>
                            <li>Sudah dipotong otomatis oleh sekuritas/broker.</li>
@@ -386,7 +386,7 @@ Total Pajak: ${formatCurrency(taxAmount)}
                      )}
 
                      {assetType === 'GOLD' && (
-                        <ul className="list-disc list-inside text-sm text-slate-600 space-y-1 font-medium">
+                        <ul className="list-disc list-inside space-y-1 font-medium">
                            <li>Dikenakan PPh 22 saat pembelian emas batangan (Antam dsb).</li>
                            <li>Jika punya NPWP tarif 0.25%, jika tidak 0.5%.</li>
                            <li>Saat penjualan kembali (Buyback) ke badan usaha, kena PPh 22 sebesar 1.5% (jika nilai &gt; 10jt).</li>
@@ -394,7 +394,7 @@ Total Pajak: ${formatCurrency(taxAmount)}
                      )}
 
                      {assetType === 'BOND' && (
-                        <ul className="list-disc list-inside text-sm text-slate-600 space-y-1 font-medium">
+                        <ul className="list-disc list-inside space-y-1 font-medium">
                            <li>Pajak atas Bunga Obligasi (SBN, ORI, Sukuk Ritel) kini lebih rendah: 10% Final.</li>
                            <li>Sebelumnya tarifnya 15%, turun sejak PP 91 Tahun 2021.</li>
                            <li>Dipotong saat bunga cair ke rekening.</li>
@@ -402,7 +402,7 @@ Total Pajak: ${formatCurrency(taxAmount)}
                      )}
 
                      {assetType === 'P2P' && (
-                        <ul className="list-disc list-inside text-sm text-slate-600 space-y-1 font-medium">
+                        <ul className="list-disc list-inside space-y-1 font-medium">
                            <li>Sebagai Lender, bunga yang diterima adalah objek PPh Pasal 23.</li>
                            <li>Tarif 15% untuk pemilik NPWP, 30% untuk non-NPWP.</li>
                            <li>Platform P2P legal wajib memotong pajak ini dan memberikan bukti potong.</li>

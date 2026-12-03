@@ -283,14 +283,14 @@ Bersih Diterima: ${formatCurrency(netReceived)}
 
                   {/* Pesangon Layers */}
                   {pesangon > 0 && (
-                     <div className="relative pl-6 border-l-2 border-slate-100">
+                     <div className="relative pl-6 border-l-2 border-slate-200">
                         <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                         <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Pajak Pesangon (Progresif Final)</h5>
                         <div className="space-y-2">
                            {taxPesangon.layers.map((layer, idx) => (
-                              <div key={idx} className="bg-slate-50 p-4 rounded-lg border border-slate-200 flex justify-between items-center text-sm">
+                              <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200/60 flex justify-between items-center">
                                  <div className="flex flex-col">
-                                    <span className="font-bold text-blue-600">Lapisan {idx + 1} ({layer.layer})</span>
+                                    <span className="font-bold text-blue-700">Lapisan {idx + 1} ({layer.layer})</span>
                                     <span className="text-xs text-slate-500">Dari nilai: {formatCurrency(layer.taxable)}</span>
                                  </div>
                                  <span className="font-bold text-slate-800">{formatCurrency(layer.amount)}</span>
@@ -303,14 +303,14 @@ Bersih Diterima: ${formatCurrency(netReceived)}
 
                   {/* Pensiun Layers */}
                   {pensiun > 0 && (
-                     <div className="relative pl-6 border-l-2 border-slate-100 pt-2">
+                     <div className="relative pl-6 border-l-2 border-slate-200 pt-2">
                         <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                         <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Pajak Pensiun / JHT (Final)</h5>
                         <div className="space-y-2">
                            {taxPensiun.layers.map((layer, idx) => (
-                              <div key={idx} className="bg-slate-50 p-4 rounded-lg border border-slate-200 flex justify-between items-center text-sm">
+                              <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200/60 flex justify-between items-center">
                                  <div className="flex flex-col">
-                                    <span className="font-bold text-blue-600">Lapisan {idx + 1} ({layer.layer})</span>
+                                    <span className="font-bold text-blue-700">Lapisan {idx + 1} ({layer.layer})</span>
                                     <span className="text-xs text-slate-500">Dari nilai: {formatCurrency(layer.taxable)}</span>
                                  </div>
                                  <span className="font-bold text-slate-800">{formatCurrency(layer.amount)}</span>

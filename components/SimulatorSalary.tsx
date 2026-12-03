@@ -307,14 +307,14 @@ Rekomendasi Gaji Kotor (Gross): ${formatCurrency(result.gross)}
          </div>
 
          <CalculationDetails>
-            <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+            <div className="space-y-6">
                <p>
                   Simulasi ini menghitung <strong>gaji kotor (gross)</strong> yang diperlukan untuk mencapai
                   <strong> gaji bersih (net)</strong> yang Anda targetkan, dengan memperhitungkan PPh 21, iuran pensiun/BPJS,
                   PTKP, dan status NPWP.
                </p>
 
-               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
+               <div className="bg-slate-50 p-5 rounded-xl border border-slate-200/60">
                   <h5 className="text-xs font-bold text-slate-500 uppercase mb-3">Langkah Perhitungan</h5>
                   <ol className="list-decimal list-inside space-y-2 marker:text-blue-500">
                      <li>Tentukan target take home pay bulanan yang ingin diterima.</li>

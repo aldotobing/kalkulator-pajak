@@ -329,15 +329,15 @@ Pajak Terutang: ${formatCurrency(annualTax)}
          <CalculationDetails>
 
                   {/* Logic Explanation Block */}
-                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
                      <h5 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
                         <Info size={16} className="text-blue-600" />
                         Metode Perhitungan (Alur Logika)
                      </h5>
-                     <p className="text-sm text-slate-600 leading-relaxed mb-3">
+                     <p className="leading-relaxed mb-3">
                         Penggunaan Norma Penghitungan Penghasilan Neto (NPPN) menyederhanakan proses tanpa perlu pembukuan biaya detail.
                      </p>
-                     <ol className="list-decimal list-inside text-sm text-slate-600 space-y-1 font-medium">
+                     <ol className="list-decimal list-inside space-y-1 font-medium">
                         <li><strong>Omzet Bruto</strong> setahun dikalikan <strong>Tarif Norma</strong> (misal 50%) untuk dapat <strong>Neto</strong>.</li>
                         <li>Neto dikurangi <strong>PTKP</strong> sesuai status pernikahan.</li>
                         <li>Hasilnya (PKP) dikalikan tarif pajak progresif umum (Pasal 17).</li>
@@ -345,10 +345,10 @@ Pajak Terutang: ${formatCurrency(annualTax)}
                   </div>
 
                   {/* Step 1: Norma */}
-                  <div className="relative pl-6 border-l-2 border-slate-100">
+                  <div className="relative pl-6 border-l-2 border-slate-200">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">1. Hitung Penghasilan Neto</h5>
-                     <div className="bg-slate-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-slate-200">
+                     <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                         <div className="flex justify-between items-center">
                            <span>Omzet Bruto</span>
                            <span className="font-bold text-slate-700">{formatCurrency(grossIncome)}</span>
@@ -357,7 +357,7 @@ Pajak Terutang: ${formatCurrency(annualTax)}
                            <span>Tarif Norma ({profession.label})</span>
                            <span className="font-bold text-slate-700">x {(normaRate * 100)}%</span>
                         </div>
-                        <div className="flex justify-between font-bold text-slate-900 text-base border-t border-slate-200 pt-2 mt-1">
+                        <div className="flex justify-between font-bold text-slate-900 text-base border-t border-slate-200/60 pt-2 mt-1">
                            <span>Penghasilan Neto</span>
                            <span>{formatCurrency(netIncome)}</span>
                         </div>
@@ -365,19 +365,19 @@ Pajak Terutang: ${formatCurrency(annualTax)}
                   </div>
 
                   {/* Step 2: PKP */}
-                  <div className="relative pl-6 border-l-2 border-slate-100">
+                  <div className="relative pl-6 border-l-2 border-slate-200">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">2. Penghasilan Kena Pajak (PKP)</h5>
-                     <div className="bg-slate-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-slate-200">
+                     <div className="bg-slate-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-slate-200/60">
                         <div className="flex justify-between items-center">
                            <span>Penghasilan Neto</span>
                            <span className="font-bold text-slate-700">{formatCurrency(netIncome)}</span>
                         </div>
-                        <div className="flex justify-between text-green-600 font-medium">
+                        <div className="flex justify-between text-emerald-600 font-medium">
                            <span>PTKP ({maritalStatus}/{children})</span>
                            <span>- {formatCurrency(ptkp)}</span>
                         </div>
-                        <div className="flex justify-between font-bold text-slate-900 text-base mt-1 border-t border-slate-200 pt-3">
+                        <div className="flex justify-between font-bold text-slate-900 text-base mt-1 border-t border-slate-200/60 pt-3">
                            <span>PKP (Neto - PTKP)</span>
                            <span>{formatCurrency(pkp)}</span>
                         </div>
@@ -385,19 +385,19 @@ Pajak Terutang: ${formatCurrency(annualTax)}
                   </div>
 
                   {/* Step 3: Layers */}
-                  <div className="relative pl-6 border-l-2 border-slate-100 pb-2">
+                  <div className="relative pl-6 border-l-2 border-slate-200 pb-2">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">3. Perhitungan Pajak Progresif</h5>
                      <div className="space-y-2">
                         {taxLayers.length > 0 ? taxLayers.map((layer, idx) => (
-                           <div key={idx} className="bg-slate-50 p-4 rounded-lg border border-slate-200 flex justify-between items-center text-sm">
+                           <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200/60 flex justify-between items-center">
                               <div className="flex flex-col">
-                                 <span className="font-bold text-blue-600">Lapisan {idx + 1} ({layer.layer})</span>
+                                 <span className="font-bold text-blue-700">Lapisan {idx + 1} ({layer.layer})</span>
                               </div>
                               <span className="font-bold text-slate-800">{formatCurrency(layer.amount)}</span>
                            </div>
                         )) : (
-                           <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 text-sm text-slate-500 italic">
+                           <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/60 text-slate-500 italic">
                               Tidak ada pajak terutang (PKP Nol).
                            </div>
                         )}
@@ -405,10 +405,10 @@ Pajak Terutang: ${formatCurrency(annualTax)}
                   </div>
 
                   {/* Step 4: Summary (New) */}
-                  <div className="relative pl-6 border-l-2 border-slate-100 pt-2">
+                  <div className="relative pl-6 border-l-2 border-slate-200 pt-2">
                      <div className="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
                      <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">4. Ringkasan Akhir</h5>
-                     <div className="bg-blue-50 p-5 rounded-xl text-sm font-medium text-slate-600 flex flex-col gap-2 border border-blue-100">
+                     <div className="bg-blue-50 p-5 rounded-xl font-medium flex flex-col gap-2 border border-blue-100">
                         <div className="flex justify-between items-center">
                            <span>Penghasilan Bruto (Omzet)</span>
                            <span className="font-bold text-slate-700">{formatCurrency(grossIncome)}</span>
