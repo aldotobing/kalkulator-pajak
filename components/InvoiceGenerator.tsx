@@ -129,15 +129,17 @@ const InvoiceGenerator: React.FC = () => {
               aria-label="Nama perusahaan atau freelancer"
               onChange={(event) => setSenderName(event.target.value)}
               placeholder="Nama Perusahaan Anda"
-              className={`text-xl font-black text-slate-900 w-full bg-transparent pb-1 placeholder:text-slate-300 print:placeholder:hidden ${editField}`}
+              className={`text-xl font-black text-slate-900 w-full bg-transparent pb-1 placeholder:text-slate-300 no-print ${editField}`}
             />
+            <p className="print-only text-xl font-black text-slate-900 break-words">{senderName}</p>
             <textarea
               value={senderInfo}
               aria-label="Alamat, NPWP, dan email pengirim"
               onChange={(event) => setSenderInfo(event.target.value)}
               placeholder="Alamat, NPWP, Email..."
-              className="text-xs text-slate-500 w-full bg-transparent mt-2 border-l-2 border-slate-200 hover:border-slate-300 focus:border-blue-500 outline-none transition-colors resize-none h-16 pl-2 print:border-0 print:placeholder:hidden print:h-auto leading-relaxed"
+              className="text-xs text-slate-500 w-full bg-transparent mt-2 border-l-2 border-slate-200 hover:border-slate-300 focus:border-blue-500 outline-none transition-colors resize-none h-16 pl-2 leading-relaxed no-print"
             />
+            <p className="print-only whitespace-pre-wrap break-words text-xs text-slate-500 leading-relaxed mt-1">{senderInfo}</p>
           </div>
 
           <div className="w-full sm:w-1/3 sm:text-right">
@@ -176,20 +178,22 @@ const InvoiceGenerator: React.FC = () => {
             aria-label="Nama klien"
             onChange={(event) => setClientName(event.target.value)}
             placeholder="Nama Klien"
-            className={`text-lg font-bold text-slate-900 w-full bg-transparent pb-0.5 placeholder:text-slate-300 print:placeholder:hidden ${editField}`}
+            className={`text-lg font-bold text-slate-900 w-full bg-transparent pb-0.5 placeholder:text-slate-300 no-print ${editField}`}
           />
+          <p className="print-only text-lg font-bold text-slate-900 break-words">{clientName}</p>
           <textarea
             value={clientInfo}
             aria-label="Alamat dan NPWP klien"
             onChange={(event) => setClientInfo(event.target.value)}
             placeholder="Alamat Klien..."
-            className="text-xs text-slate-500 w-full bg-transparent mt-2 border-l-2 border-slate-200 hover:border-slate-300 focus:border-blue-500 outline-none transition-colors resize-none h-12 pl-2 print:border-0 print:placeholder:hidden print:h-auto leading-relaxed"
+            className="text-xs text-slate-500 w-full bg-transparent mt-2 border-l-2 border-slate-200 hover:border-slate-300 focus:border-blue-500 outline-none transition-colors resize-none h-12 pl-2 leading-relaxed no-print"
           />
+          <p className="print-only whitespace-pre-wrap break-words text-xs text-slate-500 leading-relaxed mt-1">{clientInfo}</p>
         </div>
 
         {/* Items */}
         <div className="mb-6">
-          <div className="hidden md:grid print:grid grid-cols-12 gap-4 border-b-2 border-slate-900 pb-2 mb-2">
+          <div className="invoice-table-head grid-cols-12 gap-4 border-b-2 border-slate-900 pb-2 mb-2">
             <div className="col-span-6 text-[10px] font-bold text-slate-900 uppercase tracking-wider">Deskripsi Item</div>
             <div className="col-span-2 text-[10px] font-bold text-slate-900 uppercase tracking-wider text-right">Qty</div>
             <div className="col-span-2 text-[10px] font-bold text-slate-900 uppercase tracking-wider text-right">Harga Satuan</div>
@@ -198,19 +202,22 @@ const InvoiceGenerator: React.FC = () => {
 
           <div className="space-y-2 md:space-y-1">
             {items.map((item) => (
-              <div key={item.id} className="relative grid grid-cols-12 gap-x-3 gap-y-2 md:gap-4 items-start group border-b border-slate-100 md:border-0 pb-3 md:pb-0 print:border-0 print:pb-0">
-                <div className="col-span-12 md:col-span-6">
-                  <span className="md:hidden print:hidden block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Deskripsi</span>
+              <div key={item.id} className="invoice-item-row relative grid grid-cols-12 gap-x-3 gap-y-2 md:gap-4 items-start group border-b border-slate-100 md:border-0 pb-3 md:pb-0 print:border-0 print:pb-0">
+                <div className="invoice-item-desc col-span-12 md:col-span-6">
+                  <span className="md:hidden no-print block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Deskripsi</span>
                   <AutoResizeTextarea
                     value={item.desc}
                     aria-label="Deskripsi item"
                     onChange={(event) => handleItemChange(item.id, 'desc', event.target.value)}
                     placeholder="Nama Barang/Jasa"
-                    className={`w-full resize-none overflow-hidden text-[13px] font-medium leading-snug text-slate-700 bg-transparent py-1 placeholder:text-slate-300 ${editField}`}
+                    className={`w-full resize-none overflow-hidden text-[13px] font-medium leading-snug text-slate-700 bg-transparent py-1 placeholder:text-slate-300 no-print ${editField}`}
                   />
+                  <div className="print-only whitespace-pre-wrap break-words text-[13px] font-medium leading-snug text-slate-700 py-1">
+                    {item.desc}
+                  </div>
                 </div>
-                <div className="col-span-4 md:col-span-2">
-                  <span className="md:hidden print:hidden block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Qty</span>
+                <div className="invoice-item-num col-span-4 md:col-span-2">
+                  <span className="md:hidden no-print block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Qty</span>
                   <input
                     type="number"
                     min={0}
@@ -220,8 +227,8 @@ const InvoiceGenerator: React.FC = () => {
                     className={`w-full text-right text-xs font-medium text-slate-700 bg-transparent py-1 ${editField}`}
                   />
                 </div>
-                <div className="col-span-4 md:col-span-2">
-                  <span className="md:hidden print:hidden block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Harga</span>
+                <div className="invoice-item-num col-span-4 md:col-span-2">
+                  <span className="md:hidden no-print block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Harga</span>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -234,8 +241,8 @@ const InvoiceGenerator: React.FC = () => {
                     className={`w-full text-right text-[10px] md:text-xs font-medium text-slate-700 bg-transparent py-1 ${editField}`}
                   />
                 </div>
-                <div className="col-span-4 md:col-span-2">
-                  <span className="md:hidden print:hidden block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Total</span>
+                <div className="invoice-item-num col-span-4 md:col-span-2">
+                  <span className="md:hidden no-print block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Total</span>
                   <div className="text-right text-[10px] md:text-xs font-bold text-slate-900 py-1">
                     {formatCurrency(item.qty * item.price)}
                   </div>
@@ -290,7 +297,7 @@ const InvoiceGenerator: React.FC = () => {
                     <span>PPh 23 (2%) — dipotong klien</span>
                     <span>({formatCurrency(pph23Amount)})</span>
                   </div>
-                  <div className="flex justify-between text-[10px] font-bold text-emerald-600 mt-1 print:hidden">
+                  <div className="flex justify-between text-[10px] font-bold text-emerald-600 mt-1 no-print">
                     <span>Estimasi Diterima Bersih</span>
                     <span>{formatCurrency(netReceived)}</span>
                   </div>
@@ -309,8 +316,9 @@ const InvoiceGenerator: React.FC = () => {
               aria-label="Info pembayaran"
               onChange={(event) => setPaymentInfo(event.target.value)}
               placeholder="Bank BCA 123456789 a.n Nama..."
-              className="text-xs font-medium text-slate-700 w-full bg-slate-50/50 border-l-2 border-blue-500 hover:bg-blue-50 focus:bg-white outline-none transition-colors resize-none h-16 pl-2 py-1 rounded-r-md print:bg-transparent print:border-l-2 print:border-blue-500 print:pl-2 print:placeholder:hidden print:h-auto leading-relaxed"
+              className="text-xs font-medium text-slate-700 w-full bg-slate-50/50 border-l-2 border-blue-500 hover:bg-blue-50 focus:bg-white outline-none transition-colors resize-none h-16 pl-2 py-1 rounded-r-md leading-relaxed no-print"
             />
+            <p className="print-only whitespace-pre-wrap break-words text-xs font-medium text-slate-700 border-l-2 border-blue-500 pl-2 leading-relaxed">{paymentInfo}</p>
           </div>
 
           <div className="text-center">
@@ -322,8 +330,8 @@ const InvoiceGenerator: React.FC = () => {
         </div>
 
         {/* Print Footer */}
-        <div className="absolute bottom-6 left-0 right-0 text-center hidden print:block">
-          <p className="text-[8px] text-slate-300">Generated by PajakKu Pro</p>
+        <div className="invoice-print-footer">
+          <p className="text-[9px] text-slate-400">Generated by PajakKu Pro</p>
         </div>
       </div>
     </div>
