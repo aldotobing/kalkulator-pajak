@@ -371,6 +371,13 @@ Income: ${formatCurrency(annualIncome)}
            title="Perbandingan skema pajak"
            subtitle="Simulasi penghasilan tahunan yang sama pada tiga skema"
          >
+           <ReportTotal
+             label={`Pajak terendah: ${taxes
+               .filter((t) => t.val === minTax)
+               .map((t) => t.label)
+               .join(', ')}`}
+             value={formatCurrency(minTax)}
+           />
            <ReportSection title="Asumsi bersama">
              <ReportRows
                rows={[
@@ -408,13 +415,7 @@ Income: ${formatCurrency(annualIncome)}
                </tbody>
              </table>
            </ReportSection>
-           <ReportTotal
-             label={`Pajak terendah: ${taxes
-               .filter((t) => t.val === minTax)
-               .map((t) => t.label)
-               .join(', ')}`}
-             value={formatCurrency(minTax)}
-           />
+           
            <ReportNotes>
              <p>
                Perbandingan bersifat ilustratif. Skema yang dapat digunakan bergantung pada jenis

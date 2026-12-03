@@ -625,3 +625,32 @@
     font-size: 11pt;
   }
 }
+
+.report-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+.report-columns .report-rows > div {
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  column-gap: 14px;
+}
+.payroll-statement .report-rows > div:last-child {
+  border-top: 1px solid #94a3b8;
+  border-bottom: 0;
+}
+.payroll-statement .report-rows > div:last-child dt { color: #1e293b; font-weight: 600; }
+.report-content .report-total {
+  border: 0;
+  border-left: 3px solid #334155;
+  border-radius: 0;
+  background: #f4f6f8;
+}
+.payroll-note { font-size: 12px; color: #475569; line-height: 1.55; }
+@media screen and (max-width: 699px) {
+  .report-columns { grid-template-columns: 1fr; gap: 0; }
+}
+@media print {
+  .report-columns { gap: 7mm; }
+  .payroll-note { font-size: 9pt; }
+}

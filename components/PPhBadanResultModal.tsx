@@ -1,7 +1,7 @@
 import React from 'react';
 import ReportModal from './ReportModal';
 import { formatCurrency } from '../services/taxLogic';
-import { Calculator } from './Icons';
+import { ReportRows, ReportSection, ReportTotal, ReportNotes } from './ReportContent';
 
 interface PPhBadanResultData {
     omzet: number;
@@ -27,171 +27,26 @@ const PPhBadanResultModal: React.FC<Props> = ({ isOpen, onClose, data }) => {
     if (!isOpen) return null;
 
     return (
-        <ReportModal
-            isOpen={isOpen}
-            onClose={onClose}
-            title="Laporan PPh Badan"
-            subtitle={<>Perhitungan Pajak Penghasilan Korporasi</>}
-        >
-            {/* Main Info Section */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 print:gap-8 print:mb-6">
-                <div className="space-y-4 print:space-y-2">
-                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-100 pb-2 mb-3 print:text-slate-600 print:border-slate-200">
-                        Data Keuangan
-                    </h3>
-                    <div className="grid grid-cols-2 gap-y-3 text-sm print:gap-y-1">
-                        <span className="text-slate-500 print:text-slate-600">Peredaran Bruto</span>
-                        <span className="font-bold text-slate-900 text-right">
-                            {formatCurrency(data.omzet)}
-                        </span>
-
-                        {!data.useUMKM && (
-                            <>
-                                <span className="text-slate-500 print:text-slate-600">HPP</span>
-                                <span className="font-bold text-slate-900 text-right">
-                                    {formatCurrency(data.hpp)}
-                                </span>
-
-                                <span className="text-slate-500 print:text-slate-600">Biaya Operasional</span>
-                                <span className="font-bold text-slate-900 text-right">
-                                    {formatCurrency(data.expenses)}
-                                </span>
-
-                                <div className="col-span-2 h-px bg-slate-100 my-1 print:bg-slate-200"></div>
-
-                                <span className="font-bold text-slate-900">Laba Komersial</span>
-                                <span className="font-bold text-slate-900 text-right">
-                                    {formatCurrency(data.commercialProfit)}
-                                </span>
-                            </>
-                        )}
-                    </div>
-                </div>
-
-                <div className="space-y-4 print:space-y-2">
-                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-100 pb-2 mb-3 print:text-slate-600 print:border-slate-200">
-                        Metode Perhitungan
-                    </h3>
-                    <div className="grid grid-cols-2 gap-y-3 text-sm print:gap-y-1">
-                        <span className="text-slate-500 print:text-slate-600">Skema Pajak</span>
-                        <span className="font-bold text-slate-900 text-right">
-                            {data.useUMKM ? 'UMKM (0.5%)' : 'Tarif Umum'}
-                        </span>
-
-                        {!data.useUMKM && (
-                            <>
-                                <span className="text-slate-500 print:text-slate-600">Koreksi Fiskal</span>
-                                <span className="font-bold text-slate-900 text-right">
-                                    {formatCurrency(data.fiscalCorrection)}
-                                </span>
-
-                                <div className="col-span-2 h-px bg-slate-100 my-1 print:bg-slate-200"></div>
-
-                                <span className="font-bold text-slate-900">PKP (Fiskal)</span>
-                                <span className="font-bold text-emerald-600 text-right print:text-slate-900">
-                                    {formatCurrency(data.pkpFinal)}
-                                </span>
-                            </>
-                        )}
-                    </div>
-                </div>
+        <ReportModal isOpen onClose={onClose} title="Laporan penghitungan PPh badan" subtitle={data.taxMethod}>
+            <ReportTotal label="Estimasi PPh badan setahun" value={formatCurrency(data.taxAmount)} />
+            <div className="report-columns">
+                <ReportSection title="Dasar penghitungan tahunan">
+                    <ReportRows rows={[
+                        { label: 'Peredaran bruto', value: formatCurrency(data.omzet) },
+                        ...(!data.useUMKM ? [{ label: 'Harga pokok penjualan', value: formatCurrency(data.hpp) }] : []),
+                        ...(!data.useUMKM ? [{ label: 'Biaya operasional', value: formatCurrency(data.expenses) }] : []),
+                        ...(!data.useUMKM ? [{ label: 'Laba komersial', value: formatCurrency(data.commercialProfit) }] : []),
+                    ]} />
+                </ReportSection>
+                {!data.useUMKM && (<ReportSection title="Rekonsiliasi fiskal">
+                    <ReportRows rows={[
+                        { label: 'Laba komersial', value: formatCurrency(data.commercialProfit) },
+                        { label: 'Koreksi fiskal', value: formatCurrency(data.fiscalCorrection) },
+                        { label: 'Penghasilan kena pajak', value: formatCurrency(data.pkpFinal) },
+                    ]} />
+                </ReportSection>)}
             </div>
-
-            {/* Calculation Result Box */}
-            <div className="bg-slate-50 rounded-xl border border-slate-200 p-6 mb-8 print:bg-transparent print:border-none print:p-0 print:mb-6">
-                {/* Screen Header */}
-                <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <Calculator aria-hidden="true" size={16} className="text-blue-600" />
-                    Hasil Perhitungan
-                </h3>
-
-                <div className="space-y-4 print:space-y-2">
-                    {/* Tax Amount */}
-                    <div className="flex justify-between items-center p-4 bg-white rounded-lg border border-slate-100 shadow-sm print:border-none print:shadow-none print:p-0 print:items-end print:border-t print:border-slate-200 print:pt-2">
-                        <div>
-                            <p className="text-xs text-slate-500 uppercase font-bold mb-1 print:text-slate-900 print:text-sm print:mb-0">
-                                Pajak Terutang (Tahunan)
-                            </p>
-                            <p className="text-xs text-blue-600 font-medium print:text-slate-500">
-                                {data.taxMethod}
-                            </p>
-                        </div>
-                        <p className="text-2xl font-bold text-slate-900 print:text-lg">
-                            {formatCurrency(data.taxAmount)}
-                        </p>
-                    </div>
-
-                    {/* Method Info */}
-                    <div className="bg-blue-50 border border-blue-100 p-4 rounded-lg print:border-none print:bg-transparent print:p-0">
-                        <p className="text-xs text-blue-800 leading-relaxed print:text-slate-600">
-                            {data.useUMKM ? (
-                                <>
-                                    <strong>Perhitungan UMKM:</strong> Pajak = 0.5% × Omzet Bruto. Skema ini
-                                    berlaku untuk peredaran bruto &lt; 4.8 Miliar per tahun (PP 23/2018).
-                                </>
-                            ) : (
-                                <>
-                                    <strong>Perhitungan Tarif Umum:</strong>{' '}
-                                    {data.isSmallBusiness
-                                        ? 'Seluruh PKP mendapat fasilitas diskon 50% (tarif efektif 11%) karena omzet < 4.8M (Pasal 31E).'
-                                        : data.isMediumBusiness
-                                          ? 'Fasilitas diskon 50% diberikan secara proporsional. Sebagian PKP kena 11%, sisanya 22%.'
-                                          : 'Seluruh PKP dikenakan tarif normal 22% karena omzet > 50M.'}
-                                </>
-                            )}
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            {/* Detailed Breakdown (Only for Non-UMKM) */}
-            {!data.useUMKM && (
-                <div className="mb-8 print:mb-6">
-                    <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200 pb-2 mb-3">
-                        Rincian Laba Fiskal
-                    </h3>
-                    <div className="space-y-2 text-sm">
-                        <div className="flex justify-between items-center">
-                            <span className="text-slate-600">Laba Komersial</span>
-                            <span className="font-bold text-slate-900">
-                                {formatCurrency(data.commercialProfit)}
-                            </span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                            <span className="text-slate-600">Koreksi Fiskal</span>
-                            <span className="font-bold text-slate-900">
-                                {formatCurrency(data.fiscalCorrection)}
-                            </span>
-                        </div>
-                        <div className="flex justify-between items-center border-t border-slate-200 pt-2">
-                            <span className="font-bold text-slate-900">Penghasilan Kena Pajak (PKP)</span>
-                            <span className="font-bold text-emerald-600 print:text-slate-900">
-                                {formatCurrency(data.pkpFinal)}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Disclaimer */}
-            <div className="text-[10px] text-slate-400 leading-relaxed border-t border-slate-100 pt-4">
-                <p className="font-bold mb-1">Catatan:</p>
-                <ul className="list-disc list-inside space-y-0.5">
-                    <li>Perhitungan berdasarkan UU PPh Pasal 17 dan PP 23/2018.</li>
-                    {data.useUMKM && (
-                        <li>PPh Final UMKM memiliki batas waktu: 3 tahun untuk PT, 4 tahun untuk CV.</li>
-                    )}
-                    {!data.useUMKM && (
-                        <li>
-                            Koreksi fiskal mencakup biaya yang tidak dapat dibebankan untuk pajak (natura,
-                            dll).
-                        </li>
-                    )}
-                    <li>
-                        Hasil ini merupakan estimasi. Konsultasikan dengan konsultan pajak untuk keakuratan.
-                    </li>
-                </ul>
-            </div>
+            <ReportNotes><p>{data.useUMKM ? 'PPh final dihitung sebesar 0,5% dari peredaran bruto setahun.' : data.isSmallBusiness ? 'Fasilitas Pasal 31E diperhitungkan atas seluruh penghasilan kena pajak.' : data.isMediumBusiness ? 'Fasilitas Pasal 31E diperhitungkan secara proporsional atas bagian penghasilan kena pajak yang memenuhi batas peredaran bruto.' : 'Tarif umum diterapkan atas penghasilan kena pajak setelah koreksi fiskal.'}</p></ReportNotes>
         </ReportModal>
     );
 };

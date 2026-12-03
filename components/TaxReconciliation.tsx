@@ -487,6 +487,10 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
               title="Rekonsiliasi PPh 21"
               subtitle={`Tahun ${state.year} · Data berjalan s.d. ${MONTHS[currentMonth]}`}
             >
+              <ReportTotal
+                label={december.decemberTax >= 0 ? 'Estimasi potongan Desember' : 'Estimasi kelebihan potong'}
+                value={formatCurrency(Math.abs(december.decemberTax))}
+              />
               <ReportSection title="Status wajib pajak">
                 <ReportRows
                   rows={[
@@ -542,10 +546,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                   ]}
                 />
               </ReportSection>
-              <ReportTotal
-                label={december.decemberTax >= 0 ? 'Estimasi potongan Desember' : 'Estimasi kelebihan potong'}
-                value={formatCurrency(Math.abs(december.decemberTax))}
-              />
+              
               <ReportNotes>
                 <p>
                   Hasil mengikuti data bulanan dan metode rekonsiliasi pada kalkulator. Proyeksi Desember

@@ -319,6 +319,7 @@ Bersih Diterima: ${formatCurrency(netReceived)}
            title="Pajak pesangon & pensiun"
            subtitle="Rincian pemotongan PPh 21 final"
          >
+           <ReportTotal label="Penghasilan bersih diterima" value={formatCurrency(netReceived)} />
            <ReportSection title="Penghasilan bruto">
              <ReportRows
                rows={[
@@ -358,7 +359,7 @@ Bersih Diterima: ${formatCurrency(netReceived)}
              </ReportSection>
            ))}
            <ReportRows rows={[{ label: 'Total pajak final', value: formatCurrency(totalTax) }]} />
-           <ReportTotal label="Penghasilan bersih diterima" value={formatCurrency(netReceived)} />
+           
            <ReportNotes>
              <p>
                Simulasi mengikuti tarif berlapis pada kalkulator untuk pesangon dan manfaat pensiun / JHT

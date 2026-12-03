@@ -322,6 +322,7 @@ Rekomendasi Gaji Kotor (Gross): ${formatCurrency(result.gross)}
            title="Laporan simulasi gaji"
            subtitle="Estimasi gaji bruto untuk mencapai target penerimaan bersih"
          >
+           <ReportTotal label="Estimasi gaji bruto per bulan" value={formatCurrency(result.gross)} />
            <ReportSection title="Target dan status pajak">
              <ReportRows
                rows={[
@@ -331,7 +332,7 @@ Rekomendasi Gaji Kotor (Gross): ${formatCurrency(result.gross)}
                ]}
              />
            </ReportSection>
-           <ReportTotal label="Estimasi gaji bruto per bulan" value={formatCurrency(result.gross)} />
+           
            <ReportSection title="Estimasi potongan bulanan">
              <ReportRows
                rows={[

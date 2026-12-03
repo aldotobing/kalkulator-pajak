@@ -189,6 +189,7 @@ Total Tagihan: ${formatCurrency(totalAmount)}
           title="Laporan perhitungan PPN"
           subtitle="Dasar pengenaan pajak dan total pembayaran"
         >
+          <ReportTotal label="Total pembayaran termasuk PPN" value={formatCurrency(totalAmount)} />
           <ReportSection title="Data perhitungan">
             <ReportRows
               rows={[
@@ -198,7 +199,7 @@ Total Tagihan: ${formatCurrency(totalAmount)}
               ]}
             />
           </ReportSection>
-          <ReportTotal label="Total pembayaran termasuk PPN" value={formatCurrency(totalAmount)} />
+          
           <ReportNotes>
             <p>
               Total pembayaran = DPP + PPN. Hasil mengikuti nilai dan tarif yang digunakan kalkulator.

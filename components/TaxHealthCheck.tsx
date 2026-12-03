@@ -441,6 +441,11 @@ Tingkat Risiko: ${riskLevel}
            title="Laporan cek risiko pajak"
            subtitle="Analisis rasio berdasarkan data usaha dan benchmark kalkulator"
          >
+           <ReportTotal
+             label="Skor simulasi"
+             value={`${healthScore} / 100`}
+             detail={`Tingkat risiko: ${riskLevel}`}
+           />
            <ReportSection title="Profil dan data usaha">
              <ReportRows
                rows={[
@@ -451,11 +456,7 @@ Tingkat Risiko: ${riskLevel}
                ]}
              />
            </ReportSection>
-           <ReportTotal
-             label="Skor simulasi"
-             value={`${healthScore} / 100`}
-             detail={`Tingkat risiko: ${riskLevel}`}
-           />
+           
            <ReportSection title="Analisis rasio">
              <ReportRows
                rows={[

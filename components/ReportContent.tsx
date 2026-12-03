@@ -1,5 +1,8 @@
 import React from 'react';
 
+const percent = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 3 });
+export const formatReportRate = (rate: number) => percent.format(rate);
+
 export const ReportSection: React.FC<{ title: string; children: React.ReactNode }> = ({
   title,
   children,

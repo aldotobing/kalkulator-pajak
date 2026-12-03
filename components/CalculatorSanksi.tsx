@@ -478,6 +478,7 @@ Total Tagihan: ${formatCurrency(totalBill)}
            title="Laporan sanksi pajak"
            subtitle={sanksiType.label}
          >
+           <ReportTotal label="Total pokok dan sanksi" value={formatCurrency(totalBill)} />
            <ReportSection title="Dasar perhitungan">
              <ReportRows
                rows={[
@@ -500,7 +501,7 @@ Total Tagihan: ${formatCurrency(totalBill)}
                ]}
              />
            </ReportSection>
-           <ReportTotal label="Total pokok dan sanksi" value={formatCurrency(totalBill)} />
+           
            <ReportNotes>
              <p>
                Bunga = pokok kurang bayar × tarif bulanan × bulan keterlambatan. Tarif mengikuti input suku

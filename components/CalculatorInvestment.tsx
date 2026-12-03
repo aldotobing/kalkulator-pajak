@@ -408,10 +408,10 @@ Total Pajak: ${formatCurrency(taxAmount)}
            title="Laporan pajak investasi"
            subtitle={tabs.find((tab) => tab.id === assetType)?.label}
          >
+           <ReportTotal label="Total estimasi pajak" value={formatCurrency(taxAmount)} />
            <ReportSection title="Data transaksi">
              <ReportRows
                rows={[
-                 { label: 'Jenis aset', value: tabs.find((tab) => tab.id === assetType)?.label },
                  {
                    label:
                      assetType === 'BOND' || assetType === 'P2P'
@@ -420,7 +420,7 @@ Total Pajak: ${formatCurrency(taxAmount)}
                    value: formatCurrency(amount),
                  },
                  ...(assetType === 'CRYPTO'
-                   ? [{ label: 'Status exchange', value: isRegistered ? 'Terdaftar' : 'Non-terdaftar' }]
+                   ? [{ label: 'Status penyelenggara', value: isRegistered ? 'Terdaftar' : 'Non-terdaftar' }]
                    : []),
                  ...(assetType === 'GOLD' || assetType === 'P2P'
                    ? [{ label: 'Status NPWP', value: hasNPWP ? 'Memiliki NPWP' : 'Tidak memiliki NPWP' }]
@@ -434,7 +434,7 @@ Total Pajak: ${formatCurrency(taxAmount)}
                rows={resultDetails.map((item) => ({ label: item.label, value: formatCurrency(item.val) }))}
              />
            </ReportSection>
-           <ReportTotal label="Total estimasi pajak" value={formatCurrency(taxAmount)} />
+           
            <ReportNotes>
              <p>Acuan pada kalkulator: {legalBasis}.</p>
              <p>

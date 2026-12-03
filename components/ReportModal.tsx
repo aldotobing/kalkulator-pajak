@@ -43,15 +43,11 @@ const OpenReport: React.FC<Omit<Props, 'isOpen'>> = ({
     };
   }, []);
 
-  const handlePrint = () => {
-    const previousTitle = document.title;
-    document.title = `${title} — PajakKu Pro`;
-    try {
-      window.print();
-    } finally {
-      document.title = previousTitle;
-    }
-  };
+  useLayoutEffect(() => {
+    const pageTitle = document.title;
+    document.title = title;
+    return () => { document.title = pageTitle; };
+  }, [title]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDialogElement>) => {
     if (event.key !== 'Tab') return;
@@ -107,7 +103,7 @@ const OpenReport: React.FC<Omit<Props, 'isOpen'>> = ({
           <article className={`report-paper report-${kind}`}>
             {kind !== 'letter' && (
               <header className="report-document-header">
-                <div className="report-brand">
+                <div className="report-brand no-print">
                   PajakKu <strong>Pro</strong>
                   <span>{kind === 'payslip' ? 'Simulasi slip gaji' : 'Laporan perhitungan'}</span>
                 </div>
@@ -129,16 +125,9 @@ const OpenReport: React.FC<Omit<Props, 'isOpen'>> = ({
               </h1>
             )}
             <div className="report-content">{children}</div>
-            {kind !== 'letter' && (
-              <footer className="report-document-footer">
-                <span>PajakKu Pro</span>
-                <span>
-                  {kind === 'payslip'
-                    ? 'Simulasi • Bukan slip gaji resmi'
-                    : 'Simulasi • Bukan dokumen pajak resmi'}
-                </span>
-              </footer>
-            )}
+            {kind === 'payslip' && <footer className="report-document-footer">
+              <span>Simulasi • Bukan slip gaji resmi</span>
+            </footer>}
           </article>
         </div>
         <footer className="report-actions no-print">
@@ -159,7 +148,7 @@ const OpenReport: React.FC<Omit<Props, 'isOpen'>> = ({
             <button
               type="button"
               className="report-button report-button-primary"
-              onClick={handlePrint}
+              onClick={() => window.print()}
             >
               <Printer size={17} aria-hidden="true" />
               Cetak / Simpan PDF
