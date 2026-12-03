@@ -159,8 +159,8 @@ Sisa Setelah Pajak: ${formatCurrency(netReceived)}
           </div>
 
           <div className="relative z-10 mt-8 pt-8 border-t border-white/10 flex items-center gap-4 no-print">
-            <button onClick={() => setIsModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-              Cetak <Printer size={16} className="group-hover:scale-110 transition-transform" />
+            <button data-report-trigger onClick={() => setIsModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
+              Pratinjau <Printer size={16} className="group-hover:scale-110 transition-transform" />
             </button>
             <button
               onClick={handleSave}

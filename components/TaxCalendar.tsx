@@ -1,3 +1,5 @@
+import ReportModal from './ReportModal';
+import { ReportSection, ReportRows, ReportNotes } from './ReportContent';
 
 import React, { useState, useEffect } from 'react';
 import { CalendarDays, Bell, CheckCircle2, AlertCircle, Clock, CalendarCheck, Banknote, FileText, ArrowRight, ChevronRight } from './Icons';
@@ -17,6 +19,7 @@ const DEADLINES: Deadline[] = [
 ];
 
 const TaxCalendar: React.FC = () => {
+  const [isReportOpen, setIsReportOpen] = useState(false);
   const [currentDate, setCurrentDate] = useState(new Date());
   
   // Annual SPT Logic
@@ -44,21 +47,9 @@ const TaxCalendar: React.FC = () => {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 font-sans">
-      
-      {/* PRINT HEADER */}
-      <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
-         <div className="flex justify-between items-end">
-            <div>
-               <h1 className="text-2xl font-bold text-slate-900">Kalender Pajak Indonesia</h1>
-               <p className="text-sm text-slate-500">Jadwal Kepatuhan {monthName} {currentYear}</p>
-            </div>
-            <div className="text-right">
-               <p className="text-xs font-bold text-slate-400 uppercase">Tanggal Cetak</p>
-               <p className="text-sm font-medium text-slate-900">{new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
-            </div>
-         </div>
-      </div>
 
+
+      <div className="flex justify-end no-print"><button type="button" data-report-trigger onClick={() => setIsReportOpen(true)} className="report-button report-button-secondary"><FileText size={16} aria-hidden="true" />Pratinjau jadwal</button></div>
       {/* HERO SECTION: Annual SPT Tracker */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* SPT Countdown Card */}
@@ -236,34 +227,53 @@ const TaxCalendar: React.FC = () => {
          </div>
       </div>
 
-      {/* PRINTABLE TABLE VIEW (Only visible when printing) */}
-      <div className="print-only hidden mt-8">
-          <h2 className="text-xl font-bold mb-4 border-b-2 border-black pb-2">Jadwal Lengkap</h2>
-          <table className="w-full text-left border-collapse text-xs">
-             <thead>
-                <tr className="border-b border-black">
-                   <th className="py-2 w-16">Tanggal</th>
-                   <th className="py-2 w-20">Jenis</th>
-                   <th className="py-2">Kegiatan</th>
-                   <th className="py-2">Keterangan</th>
-                </tr>
-             </thead>
-             <tbody>
-                {DEADLINES.map((item, idx) => (
-                   <tr key={idx} className="border-b border-slate-300">
-                      <td className="py-2 font-bold">{item.day} {monthName}</td>
-                      <td className="py-2 font-bold uppercase">{item.type === 'PAYMENT' ? 'Setor' : 'Lapor'}</td>
-                      <td className="py-2 font-bold">{item.title}</td>
-                      <td className="py-2">{item.description}</td>
-                   </tr>
-                ))}
-             </tbody>
-          </table>
-          <div className="mt-8 text-center italic">
-             *Dokumen ini dicetak otomatis dari PajakKu Pro.
-          </div>
-       </div>
 
+      <ReportModal
+        isOpen={isReportOpen}
+        onClose={() => setIsReportOpen(false)}
+        title="Kalender pajak"
+        subtitle={`Jadwal kepatuhan ${monthName} ${currentYear}`}
+      >
+        <ReportSection title="Jadwal bulanan">
+          <table className="report-table">
+            <thead>
+              <tr>
+                <th>Tanggal acuan</th>
+                <th>Kegiatan</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DEADLINES.map((item) => (
+                <tr key={item.title}>
+                  <td>
+                    {Math.min(item.day, new Date(currentYear, currentDate.getMonth() + 1, 0).getDate())}{' '}
+                    {monthName}
+                  </td>
+                  <td>
+                    <strong>{item.title}</strong>
+                  </td>
+                  <td>{item.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ReportSection>
+        <ReportSection title="SPT tahunan">
+          <ReportRows
+            rows={[
+              { label: 'Orang pribadi', value: `31 Maret ${currentYear}` },
+              { label: 'Badan (tahun buku kalender)', value: `30 April ${currentYear}` },
+            ]}
+          />
+        </ReportSection>
+        <ReportNotes>
+          <p>
+            Jadwal mengikuti acuan yang ditampilkan aplikasi. Jika jatuh tempo bertepatan dengan hari
+            libur, periksa penyesuaian ke hari kerja berikutnya dan ketentuan periode terkait.
+          </p>
+        </ReportNotes>
+      </ReportModal>
     </div>
   );
 };

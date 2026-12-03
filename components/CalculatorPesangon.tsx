@@ -1,3 +1,5 @@
+import ReportModal from './ReportModal';
+import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 
 import React, { useState, useEffect } from 'react';
 import { PESANGON_BRACKETS, PENSIUN_BRACKETS } from '../constants';
@@ -18,6 +20,7 @@ const formatNumberInput = (value: number) => {
 };
 
 const CalculatorPesangon: React.FC<Props> = ({ onContextUpdate }) => {
+   const [isReportOpen, setIsReportOpen] = useState(false);
    const [pesangon, setPesangon] = useState(120000000); // 120jt
    const [displayPesangon, setDisplayPesangon] = useState(formatNumberInput(120000000));
 
@@ -140,19 +143,6 @@ Bersih Diterima: ${formatCurrency(netReceived)}
    return (
       <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
 
-         {/* PRINT HEADER */}
-         <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
-            <div className="flex justify-between items-end">
-               <div>
-                  <h1 className="text-2xl font-bold text-slate-900">Laporan Pajak Pesangon & Pensiun</h1>
-                  <p className="text-sm text-slate-500">Dihasilkan oleh PajakKu Pro</p>
-               </div>
-               <div className="text-right">
-                  <p className="text-xs font-bold text-slate-400 uppercase">Tanggal Cetak</p>
-                  <p className="text-sm font-medium text-slate-900">{new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
-               </div>
-            </div>
-         </div>
 
          <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
 
@@ -263,8 +253,8 @@ Bersih Diterima: ${formatCurrency(netReceived)}
                </div>
 
                <div className="relative z-10 mt-8 pt-8 border-t border-slate-800 flex items-center gap-4 no-print">
-                  <button onClick={() => window.print()} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                     Cetak
+                  <button data-report-trigger onClick={() => setIsReportOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
+                     Pratinjau
                      <Printer size={16} className="group-hover:scale-110 transition-transform" />
                   </button>
                   <button
@@ -322,6 +312,60 @@ Bersih Diterima: ${formatCurrency(netReceived)}
                   )}
 
          </CalculationDetails>
+
+         <ReportModal
+           isOpen={isReportOpen}
+           onClose={() => setIsReportOpen(false)}
+           title="Pajak pesangon & pensiun"
+           subtitle="Rincian pemotongan PPh 21 final"
+         >
+           <ReportSection title="Penghasilan bruto">
+             <ReportRows
+               rows={[
+                 { label: 'Uang pesangon', value: formatCurrency(pesangon) },
+                 { label: 'Manfaat pensiun / JHT', value: formatCurrency(pensiun) },
+                 { label: 'Total bruto', value: formatCurrency(totalGross) },
+               ]}
+             />
+           </ReportSection>
+           {[
+             { title: 'Lapisan pajak pesangon', data: taxPesangon },
+             { title: 'Lapisan pajak pensiun / JHT', data: taxPensiun },
+           ].map((group) => (
+             <ReportSection key={group.title} title={group.title}>
+               {group.data.layers.length > 0 ? (
+                 <table className="report-table">
+                   <thead>
+                     <tr>
+                       <th>Tarif</th>
+                       <th className="numeric">Dasar per lapisan</th>
+                       <th className="numeric">Pajak</th>
+                     </tr>
+                   </thead>
+                   <tbody>
+                     {group.data.layers.map((layer, i) => (
+                       <tr key={i}>
+                         <td>{layer.layer}</td>
+                         <td className="numeric">{formatCurrency(layer.taxable)}</td>
+                         <td className="numeric">{formatCurrency(layer.amount)}</td>
+                       </tr>
+                     ))}
+                   </tbody>
+                 </table>
+               ) : (
+                 <p>Tidak ada penghasilan pada komponen ini.</p>
+               )}
+             </ReportSection>
+           ))}
+           <ReportRows rows={[{ label: 'Total pajak final', value: formatCurrency(totalTax) }]} />
+           <ReportTotal label="Penghasilan bersih diterima" value={formatCurrency(netReceived)} />
+           <ReportNotes>
+             <p>
+               Simulasi mengikuti tarif berlapis pada kalkulator untuk pesangon dan manfaat pensiun / JHT
+               yang dibayarkan sekaligus.
+             </p>
+           </ReportNotes>
+         </ReportModal>
       </div>
    );
 };

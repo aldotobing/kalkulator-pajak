@@ -1,3 +1,5 @@
+import ReportModal from './ReportModal';
+import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 
 import React, { useState, useEffect } from 'react';
 import { PPN_RATE } from '../constants';
@@ -18,6 +20,7 @@ const formatNumberInput = (value: number) => {
 };
 
 const CalculatorPPN: React.FC<Props> = ({ onContextUpdate }) => {
+   const [isReportOpen, setIsReportOpen] = useState(false);
   const [amount, setAmount] = useState(10000000); // DPP
   const [displayAmount, setDisplayAmount] = useState(formatNumberInput(10000000));
   const [isSaved, setIsSaved] = useState(false);
@@ -76,19 +79,6 @@ Total Tagihan: ${formatCurrency(totalAmount)}
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      {/* PRINT HEADER */}
-      <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
-         <div className="flex justify-between items-end">
-            <div>
-               <h1 className="text-2xl font-bold text-slate-900">Laporan Perhitungan PPN</h1>
-               <p className="text-sm text-slate-500">Dihasilkan oleh PajakKu Pro</p>
-            </div>
-            <div className="text-right">
-               <p className="text-xs font-bold text-slate-400 uppercase">Tanggal Cetak</p>
-               <p className="text-sm font-medium text-slate-900">{new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
-            </div>
-         </div>
-      </div>
 
       <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row">
         {/* Inputs */}
@@ -153,8 +143,8 @@ Total Tagihan: ${formatCurrency(totalAmount)}
             </div>
 
             <div className="relative z-10 mt-8 pt-8 border-t border-white/10 flex items-center gap-4 no-print">
-               <button onClick={() => window.print()} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                  Cetak <Printer size={16} className="group-hover:scale-110 transition-transform" />
+               <button data-report-trigger onClick={() => setIsReportOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
+                  Pratinjau <Printer size={16} className="group-hover:scale-110 transition-transform" />
                </button>
                <button 
                   onClick={handleSave}
@@ -190,8 +180,31 @@ Total Tagihan: ${formatCurrency(totalAmount)}
                {formatCurrency(amount)} × 11% = {formatCurrency(taxAmount)}
              </span>
            </div>
-        </div>
+
+      </div>
       </CalculationDetails>
+        <ReportModal
+          isOpen={isReportOpen}
+          onClose={() => setIsReportOpen(false)}
+          title="Laporan perhitungan PPN"
+          subtitle="Dasar pengenaan pajak dan total pembayaran"
+        >
+          <ReportSection title="Data perhitungan">
+            <ReportRows
+              rows={[
+                { label: 'Dasar pengenaan pajak (DPP)', value: formatCurrency(amount) },
+                { label: 'Tarif PPN', value: `${(taxRate * 100).toLocaleString('id-ID')}%` },
+                { label: 'Nominal PPN', value: formatCurrency(taxAmount) },
+              ]}
+            />
+          </ReportSection>
+          <ReportTotal label="Total pembayaran termasuk PPN" value={formatCurrency(totalAmount)} />
+          <ReportNotes>
+            <p>
+              Total pembayaran = DPP + PPN. Hasil mengikuti nilai dan tarif yang digunakan kalkulator.
+            </p>
+          </ReportNotes>
+        </ReportModal>
     </div>
   );
 };

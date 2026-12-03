@@ -182,19 +182,6 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
    return (
       <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
 
-         {/* PRINT HEADER */}
-         <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
-            <div className="flex justify-between items-end">
-               <div>
-                  <h1 className="text-2xl font-bold text-slate-900">Laporan PPh 21 (TER 2024)</h1>
-                  <p className="text-sm text-slate-500">Dihasilkan oleh PajakKu Pro</p>
-               </div>
-               <div className="text-right">
-                  <p className="text-xs font-bold text-slate-400 uppercase">Tanggal Cetak</p>
-                  <p className="text-sm font-medium text-slate-900">{new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
-               </div>
-            </div>
-         </div>
 
          {/* MAIN CARD */}
          <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
@@ -457,8 +444,8 @@ Estimasi Setahun: ${formatCurrency(result.annualTax)}
                </div>
 
                <div className="relative z-10 mt-8 pt-8 border-t border-slate-800 flex items-center gap-4 no-print">
-                  <button onClick={() => setIsModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                     Cetak
+                  <button data-report-trigger onClick={() => setIsModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
+                     Pratinjau
                      <Printer size={16} className="group-hover:scale-110 transition-transform" />
                   </button>
                   <button onClick={() => setIsPayslipModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">

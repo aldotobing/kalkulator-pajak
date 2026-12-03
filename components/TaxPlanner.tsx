@@ -1,3 +1,5 @@
+import ReportModal from './ReportModal';
+import { ReportSection, ReportRows, ReportNotes } from './ReportContent';
 import React, { useState } from 'react';
 import {
     TrendingUp,
@@ -303,6 +305,7 @@ const FormSelect = ({ label, value, onChange, name, options }: any) => (
 );
 
 const TaxPlanner: React.FC = () => {
+    const [isReportOpen, setIsReportOpen] = useState(false);
     const [activeTab, setActiveTab] = useState<PlanTab>('PROJECTION');
 
     // Advanced Projection State
@@ -748,6 +751,7 @@ const TaxPlanner: React.FC = () => {
 
     return (
         <div className="max-w-6xl mx-auto">
+            {activeTab !== 'RECOMMENDATION' && <div className="flex justify-end mb-4 no-print"><button type="button" data-report-trigger onClick={() => setIsReportOpen(true)} className="report-button report-button-secondary">Pratinjau laporan</button></div>}
             {/* Navigation Tabs */}
             <div className="flex justify-center mb-8">
                 <div className="bg-slate-100 p-1.5 rounded-2xl border border-slate-200/70 inline-flex gap-1 max-w-full overflow-x-auto slim-scrollbar">
@@ -793,6 +797,119 @@ const TaxPlanner: React.FC = () => {
 
             {/* Methodology Explanation */}
             <TaxPlannerMethodology />
+            <ReportModal
+              isOpen={isReportOpen}
+              onClose={() => setIsReportOpen(false)}
+              title={
+                activeTab === 'SCENARIO'
+                  ? 'Perbandingan skenario penghasilan'
+                  : 'Proyeksi penghasilan 10 tahun'
+              }
+              subtitle="Perencanaan pajak berdasarkan asumsi yang dimasukkan"
+            >
+              {activeTab === 'SCENARIO' ? (
+                <>
+                  {scenarios.map((scenario, index) => {
+                    const result = calculateScenario(scenario);
+                    return (
+                      <ReportSection key={index} title={scenario.name}>
+                        <ReportRows
+                          rows={[
+                            {
+                              label: 'Jenis penghasilan',
+                              value:
+                                scenario.type === 'EMPLOYEE'
+                                  ? 'Karyawan'
+                                  : scenario.type === 'FREELANCER'
+                                    ? 'Freelancer'
+                                    : 'UMKM',
+                            },
+                            {
+                              label: 'Penghasilan bruto setahun',
+                              value: formatCurrency(scenario.grossIncome),
+                            },
+                            { label: 'Pengeluaran setahun', value: formatCurrency(scenario.expenses) },
+                            { label: 'Status PTKP', value: scenario.ptkpStatus },
+                            {
+                              label: 'BPJS',
+                              value: scenario.useBPJS ? 'Diperhitungkan' : 'Tidak diperhitungkan',
+                            },
+                            { label: 'Estimasi pajak setahun', value: formatCurrency(result.tax) },
+                            { label: 'Estimasi BPJS setahun', value: formatCurrency(result.bpjs) },
+                            { label: 'Penghasilan bersih setahun', value: formatCurrency(result.net) },
+                          ]}
+                        />
+                      </ReportSection>
+                    );
+                  })}
+                </>
+              ) : (
+                <>
+                  <ReportSection title="Asumsi proyeksi">
+                    <ReportRows
+                      rows={[
+                        {
+                          label: 'Gaji pokok per bulan (tahun pertama)',
+                          value: formatCurrency(advInput.monthlySalary),
+                        },
+                        { label: 'Tunjangan per bulan', value: formatCurrency(advInput.monthlyAllowance) },
+                        {
+                          label: 'THR / bonus per tahun',
+                          value: formatCurrency(advInput.annualTHR + advInput.annualBonus),
+                        },
+                        {
+                          label: 'Pertumbuhan gaji / inflasi per tahun',
+                          value: `${advInput.salaryGrowthRate}% / ${advInput.inflationRate}%`,
+                        },
+                        {
+                          label: 'Status PTKP / NPWP',
+                          value: `${advInput.ptkpStatus} / ${advInput.hasNPWP ? 'Ada NPWP' : 'Tanpa NPWP'}`,
+                        },
+                        {
+                          label: 'BPJS',
+                          value: advInput.useBPJS ? 'Diperhitungkan' : 'Tidak diperhitungkan',
+                        },
+                        { label: 'Zakat / sumbangan per tahun', value: formatCurrency(advInput.zakat) },
+                      ]}
+                    />
+                  </ReportSection>
+                  <ReportSection title="Proyeksi tahunan">
+                    <table className="report-table">
+                      <thead>
+                        <tr>
+                          <th>Tahun</th>
+                          <th className="numeric">Bruto</th>
+                          <th className="numeric">Pajak</th>
+                          <th className="numeric">Bersih</th>
+                          <th className="numeric">Nilai riil bersih</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Array.from({ length: 10 }, (_, i) => {
+                          const result = calculateAdvancedTax(advInput, i);
+                          return (
+                            <tr key={i}>
+                              <td>{i + 1}</td>
+                              <td className="numeric">{formatCurrency(result.gross)}</td>
+                              <td className="numeric">{formatCurrency(result.tax)}</td>
+                              <td className="numeric">{formatCurrency(result.takeHome)}</td>
+                              <td className="numeric">{formatCurrency(result.realTakeHome)}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </ReportSection>
+                </>
+              )}
+              <ReportNotes>
+                <p>
+                  Seluruh angka hasil merupakan nilai tahunan. Nilai riil memperhitungkan asumsi inflasi.
+                  Proyeksi menggunakan metode dan tarif tetap pada kalkulator, sehingga hasil aktual dapat
+                  berubah.
+                </p>
+              </ReportNotes>
+            </ReportModal>
         </div>
     );
 };

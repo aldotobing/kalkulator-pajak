@@ -1,3 +1,5 @@
+import ReportModal from './ReportModal';
+import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 
 import React, { useState, useEffect } from 'react';
 import { INVESTMENT_RATES } from '../constants';
@@ -20,6 +22,7 @@ const formatNumberInput = (value: number) => {
 type AssetType = 'CRYPTO' | 'STOCK' | 'GOLD' | 'BOND' | 'P2P';
 
 const CalculatorInvestment: React.FC<Props> = ({ onContextUpdate }) => {
+   const [isReportOpen, setIsReportOpen] = useState(false);
    const [amount, setAmount] = useState(10000000);
    const [displayAmount, setDisplayAmount] = useState(formatNumberInput(10000000));
    const [assetType, setAssetType] = useState<AssetType>('CRYPTO');
@@ -173,19 +176,6 @@ Total Pajak: ${formatCurrency(taxAmount)}
    return (
       <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
 
-         {/* PRINT HEADER */}
-         <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
-            <div className="flex justify-between items-end">
-               <div>
-                  <h1 className="text-2xl font-bold text-slate-900">Laporan Pajak Investasi</h1>
-                  <p className="text-sm text-slate-500">Dihasilkan oleh PajakKu Pro</p>
-               </div>
-               <div className="text-right">
-                  <p className="text-xs font-bold text-slate-400 uppercase">Tanggal Cetak</p>
-                  <p className="text-sm font-medium text-slate-900">{new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
-               </div>
-            </div>
-         </div>
 
          <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
 
@@ -345,8 +335,8 @@ Total Pajak: ${formatCurrency(taxAmount)}
                </div>
 
                <div className="relative z-10 mt-8 pt-8 border-t border-slate-800 flex items-center gap-4 no-print">
-                  <button onClick={() => window.print()} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                     Cetak
+                  <button data-report-trigger onClick={() => setIsReportOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
+                     Pratinjau
                      <Printer size={16} className="group-hover:scale-110 transition-transform" />
                   </button>
                   <button
@@ -411,6 +401,48 @@ Total Pajak: ${formatCurrency(taxAmount)}
                   </div>
 
          </CalculationDetails>
+
+         <ReportModal
+           isOpen={isReportOpen}
+           onClose={() => setIsReportOpen(false)}
+           title="Laporan pajak investasi"
+           subtitle={tabs.find((tab) => tab.id === assetType)?.label}
+         >
+           <ReportSection title="Data transaksi">
+             <ReportRows
+               rows={[
+                 { label: 'Jenis aset', value: tabs.find((tab) => tab.id === assetType)?.label },
+                 {
+                   label:
+                     assetType === 'BOND' || assetType === 'P2P'
+                       ? 'Bunga / kupon bruto'
+                       : 'Nilai transaksi',
+                   value: formatCurrency(amount),
+                 },
+                 ...(assetType === 'CRYPTO'
+                   ? [{ label: 'Status exchange', value: isRegistered ? 'Terdaftar' : 'Non-terdaftar' }]
+                   : []),
+                 ...(assetType === 'GOLD' || assetType === 'P2P'
+                   ? [{ label: 'Status NPWP', value: hasNPWP ? 'Memiliki NPWP' : 'Tidak memiliki NPWP' }]
+                   : []),
+                 { label: 'Tarif perhitungan', value: rateDescription },
+               ]}
+             />
+           </ReportSection>
+           <ReportSection title="Rincian pajak">
+             <ReportRows
+               rows={resultDetails.map((item) => ({ label: item.label, value: formatCurrency(item.val) }))}
+             />
+           </ReportSection>
+           <ReportTotal label="Total estimasi pajak" value={formatCurrency(taxAmount)} />
+           <ReportNotes>
+             <p>Acuan pada kalkulator: {legalBasis}.</p>
+             <p>
+               Nilai di atas mengikuti skenario yang dipilih dan belum mencakup biaya layanan atau
+               transaksi.
+             </p>
+           </ReportNotes>
+         </ReportModal>
       </div>
    );
 };

@@ -370,8 +370,8 @@ Pajak Terutang: ${formatCurrency(taxAmount)}
                   </div>
 
                   <div className="relative z-10 mt-8 pt-8 border-t border-slate-800 flex items-center gap-4 no-print">
-                     <button onClick={() => setIsModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                        Cetak
+                     <button data-report-trigger onClick={() => setIsModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
+                        Pratinjau
                         <Printer size={16} className="group-hover:scale-110 transition-transform" />
                      </button>
                      <button

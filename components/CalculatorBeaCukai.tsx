@@ -133,7 +133,6 @@ Total Pajak: ${formatCurrency(totalPajak)}
   return (
     <div className="max-w-5xl mx-auto space-y-6">
 
-
       <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row">
         <div className="p-8 md:p-10 md:w-7/12 bg-white relative">
           <div className="absolute top-8 right-8 z-10 no-print">
@@ -275,8 +274,8 @@ Total Pajak: ${formatCurrency(totalPajak)}
           </div>
 
           <div className="relative z-10 mt-8 pt-8 border-t border-white/10 flex items-center gap-4 no-print">
-            <button onClick={() => setIsModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-              Cetak <Printer size={16} className="group-hover:scale-110 transition-transform" />
+            <button data-report-trigger onClick={() => setIsModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
+              Pratinjau <Printer size={16} className="group-hover:scale-110 transition-transform" />
             </button>
             <button
               onClick={handleSave}

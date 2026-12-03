@@ -1,3 +1,5 @@
+import ReportModal from './ReportModal';
+import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 
 import React, { useState, useEffect } from 'react';
 import { MaritalStatus, TaxType } from '../types';
@@ -17,6 +19,7 @@ const formatNumberInput = (value: number) => {
 };
 
 const SimulatorSalary: React.FC<Props> = ({ onContextUpdate }) => {
+   const [isReportOpen, setIsReportOpen] = useState(false);
    const [targetNet, setTargetNet] = useState(10000000);
    const [displayTarget, setDisplayTarget] = useState(formatNumberInput(10000000));
    const [maritalStatus, setMaritalStatus] = useState(MaritalStatus.TK);
@@ -114,19 +117,6 @@ Rekomendasi Gaji Kotor (Gross): ${formatCurrency(result.gross)}
    return (
       <div className="max-w-5xl mx-auto space-y-6 font-sans">
 
-         {/* PRINT HEADER */}
-         <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
-            <div className="flex justify-between items-end">
-               <div>
-                  <h1 className="text-2xl font-bold text-slate-900">Laporan Simulasi Gaji</h1>
-                  <p className="text-sm text-slate-500">Dihasilkan oleh PajakKu Pro</p>
-               </div>
-               <div className="text-right">
-                  <p className="text-xs font-bold text-slate-400 uppercase">Tanggal Cetak</p>
-                  <p className="text-sm font-medium text-slate-900">{new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
-               </div>
-            </div>
-         </div>
 
          <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
 
@@ -290,8 +280,8 @@ Rekomendasi Gaji Kotor (Gross): ${formatCurrency(result.gross)}
                </div>
 
                <div className="relative z-10 mt-8 pt-8 border-t border-slate-800 flex items-center gap-4 no-print">
-                  <button onClick={() => window.print()} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                     Cetak
+                  <button data-report-trigger onClick={() => setIsReportOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
+                     Pratinjau
                      <Printer size={16} className="group-hover:scale-110 transition-transform" />
                   </button>
                   <button
@@ -325,6 +315,38 @@ Rekomendasi Gaji Kotor (Gross): ${formatCurrency(result.gross)}
                </div>
             </div>
          </CalculationDetails>
+
+         <ReportModal
+           isOpen={isReportOpen}
+           onClose={() => setIsReportOpen(false)}
+           title="Laporan simulasi gaji"
+           subtitle="Estimasi gaji bruto untuk mencapai target penerimaan bersih"
+         >
+           <ReportSection title="Target dan status pajak">
+             <ReportRows
+               rows={[
+                 { label: 'Target gaji bersih per bulan', value: formatCurrency(targetNet) },
+                 { label: 'Status PTKP', value: `${maritalStatus}/${children}` },
+                 { label: 'Status NPWP', value: hasNPWP ? 'Memiliki NPWP' : 'Tidak memiliki NPWP' },
+               ]}
+             />
+           </ReportSection>
+           <ReportTotal label="Estimasi gaji bruto per bulan" value={formatCurrency(result.gross)} />
+           <ReportSection title="Estimasi potongan bulanan">
+             <ReportRows
+               rows={[
+                 { label: 'PPh 21', value: formatCurrency(result.tax) },
+                 { label: 'BPJS karyawan', value: formatCurrency(result.bpjs) },
+               ]}
+             />
+           </ReportSection>
+           <ReportNotes>
+             <p>
+               Hasil dihitung mundur dari target gaji bersih dengan estimasi PPh 21 dan BPJS karyawan.
+               Komponen penggajian perusahaan dapat memengaruhi penerimaan sebenarnya.
+             </p>
+           </ReportNotes>
+         </ReportModal>
       </div>
    );
 };

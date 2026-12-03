@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Menu,
   X,
@@ -219,6 +220,16 @@ const PAGE_HEADERS: Record<Tab, { title: string; description: string }> = {
 };
 
 const App: React.FC = () => {
+  useEffect(() => {
+    // Browser print (including Ctrl+P) uses the same document as the preview.
+    const previewBeforePrint = () => {
+      if (document.querySelector('.report-dialog[open], .modal-container')) return;
+      const trigger = document.querySelector<HTMLButtonElement>('main [data-report-trigger]:not(:disabled)');
+      if (trigger) flushSync(() => trigger.click());
+    };
+    window.addEventListener('beforeprint', previewBeforePrint);
+    return () => window.removeEventListener('beforeprint', previewBeforePrint);
+  }, []);
   // Check if user has already seen the splash screen in this session
   const [isLoading, setIsLoading] = useState(() => {
     // Only show splash screen on first visit in this browser session

@@ -1,3 +1,4 @@
+import ReportModal from './ReportModal';
 
 import React, { useState, useEffect } from 'react';
 import { generateTaxLetter } from '../services/geminiService';
@@ -26,6 +27,7 @@ const REASON_TEMPLATES = [
 ];
 
 const TaxLetterDrafter: React.FC<Props> = ({ onContextUpdate }) => {
+  const [isReportOpen, setIsReportOpen] = useState(false);
   // Form State
   const [letterType, setLetterType] = useState(LETTER_TYPES[0].id);
   const [name, setName] = useState('');
@@ -275,12 +277,12 @@ const TaxLetterDrafter: React.FC<Props> = ({ onContextUpdate }) => {
                      Salin
                   </button>
                   <button 
-                     onClick={() => window.print()}
+                     data-report-trigger onClick={() => setIsReportOpen(true)}
                      disabled={!generatedLetter}
                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg transition-colors text-xs font-bold shadow-md shadow-blue-200 disabled:opacity-50 disabled:shadow-none"
                   >
                      <Printer size={16} />
-                     Cetak / PDF
+                     Pratinjau / Pratinjau
                   </button>
                </div>
             </div>
@@ -300,7 +302,7 @@ const TaxLetterDrafter: React.FC<Props> = ({ onContextUpdate }) => {
                      
                      {/* Print Version (Hidden normally, visible on print) */}
                      {/* Use div for print to ensure auto-height and no scrollbars */}
-                     <div className="print-only absolute inset-0 p-0 m-0 whitespace-pre-wrap font-serif text-sm leading-relaxed text-black bg-white z-50">
+                     <div className="print-only relative p-0 m-0 whitespace-pre-wrap font-serif text-sm leading-relaxed text-black bg-white z-50">
                         {generatedLetter}
                      </div>
                   </>
@@ -325,6 +327,14 @@ const TaxLetterDrafter: React.FC<Props> = ({ onContextUpdate }) => {
          </div>
 
       </div>
+      <ReportModal
+        isOpen={isReportOpen}
+        onClose={() => setIsReportOpen(false)}
+        title="Pratinjau surat pajak"
+        kind="letter"
+      >
+        {generatedLetter}
+      </ReportModal>
     </div>
   );
 };

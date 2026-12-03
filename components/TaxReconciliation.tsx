@@ -1,3 +1,5 @@
+import ReportModal from './ReportModal';
+import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 import React, { useState, useEffect } from 'react';
 import { MaritalStatus } from '../types';
 import { formatCurrency } from '../services/taxLogic';
@@ -22,6 +24,7 @@ interface ReconciliationState {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
 
 const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = ({ onContextUpdate }) => {
+    const [isReportOpen, setIsReportOpen] = useState(false);
     const currentYear = new Date().getFullYear();
     const currentMonth = new Date().getMonth(); // 0-11
 
@@ -204,6 +207,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
 
     return (
         <div className="max-w-6xl mx-auto space-y-6 font-sans">
+            <div className="flex justify-end no-print"><button type="button" data-report-trigger onClick={() => setIsReportOpen(true)} className="report-button report-button-secondary">Pratinjau laporan</button></div>
             {/* Educational Info Card */}
             <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6">
                 <div className="flex items-start gap-4">
@@ -477,6 +481,78 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                     </tbody>
                 </table>
             </div>
+            <ReportModal
+              isOpen={isReportOpen}
+              onClose={() => setIsReportOpen(false)}
+              title="Rekonsiliasi PPh 21"
+              subtitle={`Tahun ${state.year} · Data berjalan s.d. ${MONTHS[currentMonth]}`}
+            >
+              <ReportSection title="Status wajib pajak">
+                <ReportRows
+                  rows={[
+                    { label: 'Status PTKP', value: `${state.ptkpStatus}/${state.dependents}` },
+                    { label: 'Status NPWP', value: state.hasNPWP ? 'Memiliki NPWP' : 'Tidak memiliki NPWP' },
+                    {
+                      label: 'Pajak dipotong s.d. bulan berjalan',
+                      value: formatCurrency(ytd.ytdWithholding),
+                    },
+                    {
+                      label: 'Estimasi pajak seharusnya s.d. bulan berjalan',
+                      value: formatCurrency(ytd.ytdActualTax),
+                    },
+                    {
+                      label: 'Selisih pemotongan',
+                      value: `${ytd.difference >= 0 ? 'Lebih' : 'Kurang'} ${formatCurrency(Math.abs(ytd.difference))}`,
+                    },
+                  ]}
+                />
+              </ReportSection>
+              <ReportSection title="Data bulanan">
+                <table className="report-table">
+                  <thead>
+                    <tr>
+                      <th>Bulan</th>
+                      <th className="numeric">Gaji</th>
+                      <th className="numeric">Tunjangan</th>
+                      <th className="numeric">Bonus</th>
+                      <th className="numeric">Pajak dipotong</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {state.monthlyData.map((month, i) => (
+                      <tr key={month.month}>
+                        <td>{MONTHS[i]}</td>
+                        <td className="numeric">{formatCurrency(month.grossSalary)}</td>
+                        <td className="numeric">{formatCurrency(month.allowance)}</td>
+                        <td className="numeric">{formatCurrency(month.bonus)}</td>
+                        <td className="numeric">{formatCurrency(month.withholding)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ReportSection>
+              <ReportSection title="Proyeksi akhir tahun">
+                <ReportRows
+                  rows={[
+                    { label: 'Estimasi pajak setahun', value: formatCurrency(december.totalAnnualTax) },
+                    {
+                      label: 'Sudah dipotong Januari–November',
+                      value: formatCurrency(december.jan_nov_withholding),
+                    },
+                  ]}
+                />
+              </ReportSection>
+              <ReportTotal
+                label={december.decemberTax >= 0 ? 'Estimasi potongan Desember' : 'Estimasi kelebihan potong'}
+                value={formatCurrency(Math.abs(december.decemberTax))}
+              />
+              <ReportNotes>
+                <p>
+                  Hasil mengikuti data bulanan dan metode rekonsiliasi pada kalkulator. Proyeksi Desember
+                  memakai seluruh input 12 bulan; bulan yang belum diisi dihitung nol.
+                </p>
+              </ReportNotes>
+            </ReportModal>
         </div>
     );
 };

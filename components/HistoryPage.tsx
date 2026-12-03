@@ -1,3 +1,5 @@
+import ReportModal from './ReportModal';
+import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -7,6 +9,7 @@ import { formatCurrency } from '../services/taxLogic';
 import { History, Trash2, Clock, Calendar, ArrowRight, X, Printer, Check, Calculator, FileText } from './Icons';
 
 const HistoryPage: React.FC = () => {
+  const [isReportOpen, setIsReportOpen] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [selectedItem, setSelectedItem] = useState<HistoryItem | null>(null);
 
@@ -14,16 +17,12 @@ const HistoryPage: React.FC = () => {
     setHistory(getHistory());
   }, []);
 
-  // Prevent body scroll when modal is open
+  // Retain the existing invoice detail behavior; report dialogs manage their own lock.
   useEffect(() => {
-    if (selectedItem) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
+    if (selectedItem?.type !== TaxType.INVOICE) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
   }, [selectedItem]);
 
   const handleDelete = (e: React.MouseEvent | null, id: string) => {
@@ -112,11 +111,11 @@ const HistoryPage: React.FC = () => {
           </p>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => window.print()}
+              data-report-trigger onClick={() => setIsReportOpen(true)}
               className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 rounded-xl transition-colors text-sm font-bold"
             >
               <Printer size={16} />
-              Cetak Laporan
+              Pratinjau laporan
             </button>
             <button
               onClick={handleClearAll}
@@ -145,6 +144,8 @@ const HistoryPage: React.FC = () => {
               <div 
                 key={item.id}
                 onClick={() => setSelectedItem(item)}
+                role="button" tabIndex={0} aria-label={`Lihat rincian ${item.title}`}
+                onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setSelectedItem(item); } }}
                 className="bg-white p-4 md:p-6 rounded-2xl md:rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-md hover:border-blue-200 transition-all group relative overflow-hidden cursor-pointer active:scale-[0.98]"
               >
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-4 relative z-10">
@@ -183,34 +184,58 @@ const HistoryPage: React.FC = () => {
           </div>
         </>
       )}
-       
-       {/* PRINTABLE TABLE VIEW (Main Page Print) */}
-       <div className="print-only hidden">
-          <h2 className="text-2xl font-bold mb-4">Laporan Riwayat Perhitungan</h2>
-          <table className="w-full text-left border-collapse">
+
+
+       <ReportModal
+         isOpen={isReportOpen}
+         onClose={() => setIsReportOpen(false)}
+         title="Riwayat perhitungan"
+         subtitle={`${history.length} perhitungan tersimpan`}
+       >
+         <ReportSection title="Daftar perhitungan">
+           <table className="report-table">
              <thead>
-                <tr className="border-b-2 border-black">
-                   <th className="py-2">Tanggal</th>
-                   <th className="py-2">Jenis</th>
-                   <th className="py-2">Keterangan</th>
-                   <th className="py-2 text-right">Nominal</th>
-                </tr>
+               <tr>
+                 <th>Tanggal</th>
+                 <th>Perhitungan / keterangan</th>
+                 <th className="numeric">Hasil</th>
+               </tr>
              </thead>
              <tbody>
-                {history.map(item => (
-                   <tr key={item.id} className="border-b border-slate-200">
-                      <td className="py-2">{new Date(item.timestamp).toLocaleDateString()}</td>
-                      <td className="py-2">{item.title}</td>
-                      <td className="py-2 text-xs">{item.summary}</td>
-                      <td className="py-2 text-right font-bold">{formatCurrency(item.resultAmount)}</td>
-                   </tr>
-                ))}
+               {history.map((item) => (
+                 <tr key={item.id}>
+                   <td>{new Date(item.timestamp).toLocaleDateString('id-ID')}</td>
+                   <td>
+                     <strong>{item.title}</strong>
+                     <br />
+                     {item.summary}
+                   </td>
+                   <td className="numeric">
+                     {item.type === TaxType.TAX_HEALTH
+                       ? `${item.resultAmount} / 100`
+                       : formatCurrency(item.resultAmount)}
+                   </td>
+                 </tr>
+               ))}
              </tbody>
-          </table>
-       </div>
+           </table>
+         </ReportSection>
+         <ReportNotes>
+           <p>
+             Nilai mengikuti jenis perhitungan: pajak, gaji bruto, total tagihan, atau skor simulasi.
+             Buka rincian tersimpan untuk melihat asumsi setiap hasil.
+           </p>
+         </ReportNotes>
+       </ReportModal>
+       {selectedItem && selectedItem.type !== TaxType.INVOICE && <ReportModal isOpen onClose={() => setSelectedItem(null)} onDelete={() => handleDelete(null, selectedItem.id)} title={selectedItem.title} subtitle={`Tersimpan ${formatDate(selectedItem.timestamp)}`}>
+          <ReportSection title="Ringkasan"><p>{selectedItem.summary}</p></ReportSection>
+          <ReportTotal label={selectedItem.type === TaxType.TAX_HEALTH ? 'Skor simulasi' : selectedItem.type === TaxType.SIMULATION ? 'Estimasi gaji bruto' : 'Hasil perhitungan tersimpan'} value={selectedItem.type === TaxType.TAX_HEALTH ? `${selectedItem.resultAmount} / 100` : formatCurrency(selectedItem.resultAmount)} />
+          <ReportSection title="Rincian tersimpan">{renderDetailsContent(selectedItem.details)}</ReportSection>
+          <ReportNotes><p>Dokumen ID: {selectedItem.id}</p><p>Hasil menggunakan data dan asumsi yang tersimpan pada tanggal perhitungan.</p></ReportNotes>
+       </ReportModal>}
 
        {/* DOCUMENT DETAIL MODAL */}
-       {selectedItem && createPortal(
+       {selectedItem?.type === TaxType.INVOICE && createPortal(
           <div className="fixed inset-0 z-[100] flex items-start justify-center py-4 sm:py-8 px-4 animate-enter modal-container overflow-y-auto bg-slate-900/60 backdrop-blur-sm">
              
              {/* Clickable Backdrop */}

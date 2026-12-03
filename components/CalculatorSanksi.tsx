@@ -1,3 +1,5 @@
+import ReportModal from './ReportModal';
+import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 
 import React, { useState, useEffect } from 'react';
 import { SANKSI_TYPES, DEFAULT_KMK_RATE } from '../constants';
@@ -18,12 +20,13 @@ const formatNumberInput = (value: number) => {
 };
 
 const CalculatorSanksi: React.FC<Props> = ({ onContextUpdate }) => {
+   const [isReportOpen, setIsReportOpen] = useState(false);
   const [amount, setAmount] = useState(1000000); // Nominal Kurang Bayar
   const [displayAmount, setDisplayAmount] = useState(formatNumberInput(1000000));
-  
+
   const [sanksiTypeId, setSanksiTypeId] = useState(SANKSI_TYPES[0].id);
   const [kmkRate, setKmkRate] = useState(DEFAULT_KMK_RATE * 100); // Percentage display
-  
+
   // Dates
   const [dueDate, setDueDate] = useState<string>(new Date().toISOString().slice(0, 10));
   const [payDate, setPayDate] = useState<string>(new Date().toISOString().slice(0, 10));
@@ -36,74 +39,74 @@ const CalculatorSanksi: React.FC<Props> = ({ onContextUpdate }) => {
 
   // Logic
   const sanksiType = SANKSI_TYPES.find(s => s.id === sanksiTypeId) || SANKSI_TYPES[0];
-  
+
   // 1. Calculate Months Late
   const start = new Date(dueDate);
   const end = new Date(payDate);
-  
+
   let monthsLate = 0;
   if (end > start) {
     const diffTime = Math.abs(end.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     // UU KUP: Bagian dari bulan dihitung 1 bulan penuh
-    // Approximation: We can use date difference logic. 
+    // Approximation: We can use date difference logic.
     // Accurate way: count months crossing. Simplest robust way is diff in months + 1 if days remain.
-    
+
     let years = end.getFullYear() - start.getFullYear();
     let months = end.getMonth() - start.getMonth();
     let days = end.getDate() - start.getDate();
-    
+
     monthsLate = years * 12 + months;
     if (days > 0) monthsLate += 1;
-    
-    // If days is negative (e.g. Jan 20 to Feb 10 is < 1 month), the logic handles it? 
+
+    // If days is negative (e.g. Jan 20 to Feb 10 is < 1 month), the logic handles it?
     // Wait, strict calculation:
     // Date-to-date.
     // Example: Due Jan 10, Pay Feb 11.
     // Jan 10 to Feb 10 = 1 month. + 1 day = 2 months.
-    
-    // Let's use a simpler "Ceil of days / 30" approach often used in quick estimations, 
+
+    // Let's use a simpler "Ceil of days / 30" approach often used in quick estimations,
     // OR strictly follow strict month logic. Let's do strict month logic.
     // Logic above (years*12 + months) gives calendar month diff.
     // If end day > start day, we entered a new month fraction.
     // if (end.getDate() > start.getDate()) -> this logic is handled by the diff.
-    
+
     // Correction:
     // Due: 10 Jan. Pay: 12 Feb.
     // Years: 0. Months: 1. Days: 2.
     // Result: 1 + 1 = 2 months. Correct.
-    
+
     // Due: 10 Jan. Pay: 5 Feb.
     // Years: 0. Months: 1. Days: -5.
-    // Result: 1 + 0? No. 
+    // Result: 1 + 0? No.
     // If days <= 0, it means we haven't crossed the full month boundary of the current month index.
     // But wait, 10 Jan to 5 Feb is < 1 month, so it should be 1 month.
-    
+
     // Robust logic:
     // 1. Total days.
     // 2. Any positive days = at least 1 month.
     // Let's stick to the years*12 + months logic, but handle the day offset carefully.
-    // Actually, simpler: 
+    // Actually, simpler:
     // monthDiff = (y2-y1)*12 + (m2-m1).
     // If d2 > d1, monthDiff += 1.
     // But this assumes d2 > d1 means a new month started.
     // Example: 10 Jan to 5 Feb. (0)*12 + (1) = 1. d2(5) > d1(10) is False. Total 1. Correct.
     // Example: 10 Jan to 15 Feb. (0)*12 + (1) = 1. d2(15) > d1(10) is True. Total 2. Correct.
-    
+
     if (monthsLate < 0) monthsLate = 0;
     // Max duration per UU Cipta Kerja for 'Self Correction' is effectively based on actual months, but usually capped at 24 for STP issuance logic in old rules. New rules allow >24 months for certain cases. We will NOT cap it strictly but warn if > 24.
     if (monthsLate === 0 && diffDays > 0) monthsLate = 1;
   }
-  
+
   // 2. Calculate Tariff
   // Tarif Bunga = (Suku Bunga Acuan + Uplift) / 12
   const baseRate = kmkRate / 100; // e.g. 0.06
   const uplift = sanksiType.uplift;
   const effectiveMonthlyRate = (baseRate + uplift) / 12;
-  
+
   // 3. Calculate Fine
   const interestFine = Math.floor(amount * effectiveMonthlyRate * monthsLate);
-  
+
   const adminFine = includeAdminFine ? adminFineAmount : 0;
   const totalFine = interestFine + adminFine;
   const totalBill = amount + totalFine;
@@ -116,12 +119,12 @@ const CalculatorSanksi: React.FC<Props> = ({ onContextUpdate }) => {
       Jatuh Tempo: ${dueDate}
       Tanggal Bayar: ${payDate}
       Terlambat: ${monthsLate} Bulan
-      
+
       Parameter:
       KMK (Acuan): ${kmkRate}%
       Uplift Factor: ${(uplift*100)}%
       Tarif Per Bulan: ${(effectiveMonthlyRate*100).toFixed(2)}%
-      
+
       Hasil:
       Sanksi Bunga: ${formatCurrency(interestFine)}
       Denda Admin (Telat Lapor): ${formatCurrency(adminFine)}
@@ -182,7 +185,7 @@ Tarif Sanksi: ${(effectiveMonthlyRate*100).toFixed(2)}% per bulan
 Sanksi Bunga: ${formatCurrency(interestFine)}
 Total Tagihan: ${formatCurrency(totalBill)}
     `.trim();
-    
+
     navigator.clipboard.writeText(text);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
@@ -196,24 +199,11 @@ Total Tagihan: ${formatCurrency(totalBill)}
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
-      
-      {/* PRINT HEADER */}
-      <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
-         <div className="flex justify-between items-end">
-            <div>
-               <h1 className="text-2xl font-bold text-slate-900">Laporan Perhitungan Sanksi Pajak</h1>
-               <p className="text-sm text-slate-500">Dihasilkan oleh PajakKu Pro</p>
-            </div>
-            <div className="text-right">
-               <p className="text-xs font-bold text-slate-400 uppercase">Tanggal Cetak</p>
-               <p className="text-sm font-medium text-slate-900">{new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
-            </div>
-         </div>
-      </div>
+
 
       {/* MAIN CARD */}
       <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
-        
+
         {/* Inputs */}
         <div className="p-8 md:p-10 md:w-7/12 relative">
           <div className="absolute top-8 right-8 z-10 no-print">
@@ -230,7 +220,7 @@ Total Tagihan: ${formatCurrency(totalBill)}
           </div>
 
           <div className="space-y-6">
-            
+
             {/* Sanksi Type */}
             <div>
               <label className={LABEL_STYLE}>Jenis Keterlambatan</label>
@@ -313,7 +303,7 @@ Total Tagihan: ${formatCurrency(totalBill)}
 
                <div>
                   <label className={LABEL_STYLE}>Denda Telat Lapor (Admin)</label>
-                  <div 
+                  <div
                      className={`h-[50px] rounded-xl border cursor-pointer transition-all flex items-center px-4 justify-between ${includeAdminFine ? 'bg-blue-50 border-blue-300' : 'bg-slate-50 border-slate-200 hover:bg-white'}`}
                      onClick={() => setIncludeAdminFine(!includeAdminFine)}
                   >
@@ -332,7 +322,7 @@ Total Tagihan: ${formatCurrency(totalBill)}
 
         {/* Right Side: Result (Clean Dark Theme) */}
         <div className="md:w-5/12 bg-slate-900 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
-            
+
             {/* Subtle Gradient */}
             <div className="absolute top-0 right-0 w-96 h-96 bg-red-600/10 rounded-full blur-[80px] pointer-events-none"></div>
 
@@ -340,8 +330,8 @@ Total Tagihan: ${formatCurrency(totalBill)}
               <div>
                 <div className="flex items-center justify-between mb-2">
                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Sanksi (Bunga + Denda)</p>
-                   <button 
-                      onClick={handleCopyResult} 
+                   <button
+                      onClick={handleCopyResult}
                       className="text-slate-500 hover:text-emerald-400 transition-colors no-print p-1.5 rounded-lg hover:bg-white/10"
                       title="Salin Hasil"
                    >
@@ -380,11 +370,11 @@ Total Tagihan: ${formatCurrency(totalBill)}
             </div>
 
             <div className="relative z-10 mt-8 pt-8 border-t border-slate-800 flex items-center gap-4 no-print">
-               <button onClick={() => window.print()} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                  Cetak
+               <button data-report-trigger onClick={() => setIsReportOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
+                  Pratinjau
                   <Printer size={16} className="group-hover:scale-110 transition-transform" />
                </button>
-               <button 
+               <button
                   onClick={handleSave}
                   disabled={isSaved}
                   className={`ml-auto px-5 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all duration-200 ${isSaved ? 'bg-emerald-600 text-white' : 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/20'}`}
@@ -397,7 +387,7 @@ Total Tagihan: ${formatCurrency(totalBill)}
       </div>
 
       <CalculationDetails>
-               
+
                {/* Logic Explanation Block */}
                <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
                   <h5 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
@@ -481,7 +471,45 @@ Total Tagihan: ${formatCurrency(totalBill)}
                         <span className="font-black text-blue-700 text-lg">{formatCurrency(totalFine)}</span>
                      </div>
                   </div>
-               </div>
+
+         <ReportModal
+           isOpen={isReportOpen}
+           onClose={() => setIsReportOpen(false)}
+           title="Laporan sanksi pajak"
+           subtitle={sanksiType.label}
+         >
+           <ReportSection title="Dasar perhitungan">
+             <ReportRows
+               rows={[
+                 { label: 'Pokok kurang bayar', value: formatCurrency(amount) },
+                 { label: 'Jatuh tempo', value: dueDate || '—' },
+                 { label: 'Tanggal pembayaran', value: payDate || '—' },
+                 { label: 'Keterlambatan', value: `${monthsLate} bulan` },
+                 { label: 'Suku bunga acuan (input)', value: `${kmkRate}%` },
+                 { label: 'Faktor tambahan', value: `${(uplift * 100).toLocaleString('id-ID')}%` },
+                 { label: 'Tarif bunga per bulan', value: `${(effectiveMonthlyRate * 100).toFixed(4)}%` },
+               ]}
+             />
+           </ReportSection>
+           <ReportSection title="Rincian tagihan">
+             <ReportRows
+               rows={[
+                 { label: 'Sanksi bunga', value: formatCurrency(interestFine) },
+                 { label: 'Denda administrasi', value: formatCurrency(adminFine) },
+                 { label: 'Total sanksi', value: formatCurrency(totalFine) },
+               ]}
+             />
+           </ReportSection>
+           <ReportTotal label="Total pokok dan sanksi" value={formatCurrency(totalBill)} />
+           <ReportNotes>
+             <p>
+               Bunga = pokok kurang bayar × tarif bulanan × bulan keterlambatan. Tarif mengikuti input suku
+               bunga acuan pada kalkulator.
+             </p>
+             <p>Periksa periode dan tarif yang berlaku sebelum menggunakan hasil ini.</p>
+           </ReportNotes>
+         </ReportModal>
+      </div>
 
       </CalculationDetails>
     </div>

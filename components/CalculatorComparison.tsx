@@ -1,3 +1,5 @@
+import ReportModal from './ReportModal';
+import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 
 import React, { useState, useEffect } from 'react';
 import { PTKP_BASE, PTKP_MARRIED, PTKP_PER_CHILD, PPH21_BRACKETS, MAX_BIAYA_JABATAN_ANNUAL } from '../constants';
@@ -18,6 +20,7 @@ const formatNumberInput = (value: number) => {
 };
 
 const CalculatorComparison: React.FC<Props> = ({ onContextUpdate }) => {
+   const [isReportOpen, setIsReportOpen] = useState(false);
    const [annualIncome, setAnnualIncome] = useState(250000000); // 250jt
    const [displayAnnualIncome, setDisplayAnnualIncome] = useState(formatNumberInput(250000000));
    const [maritalStatus, setMaritalStatus] = useState(MaritalStatus.TK);
@@ -167,19 +170,6 @@ Income: ${formatCurrency(annualIncome)}
    return (
       <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
 
-         {/* PRINT HEADER */}
-         <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
-            <div className="flex justify-between items-end">
-               <div>
-                  <h1 className="text-2xl font-bold text-slate-900">Laporan Komparasi Pajak</h1>
-                  <p className="text-sm text-slate-500">Dihasilkan oleh PajakKu Pro</p>
-               </div>
-               <div className="text-right">
-                  <p className="text-xs font-bold text-slate-400 uppercase">Tanggal Cetak</p>
-                  <p className="text-sm font-medium text-slate-900">{new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
-               </div>
-            </div>
-         </div>
 
          <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
 
@@ -336,8 +326,8 @@ Income: ${formatCurrency(annualIncome)}
                </div>
 
                <div className="relative z-10 mt-8 pt-8 border-t border-slate-800 flex items-center gap-4 no-print">
-                  <button onClick={() => window.print()} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                     Cetak
+                  <button data-report-trigger onClick={() => setIsReportOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
+                     Pratinjau
                      <Printer size={16} className="group-hover:scale-110 transition-transform" />
                   </button>
                   <button
@@ -374,6 +364,64 @@ Income: ${formatCurrency(annualIncome)}
                </div>
             </div>
          </CalculationDetails>
+
+         <ReportModal
+           isOpen={isReportOpen}
+           onClose={() => setIsReportOpen(false)}
+           title="Perbandingan skema pajak"
+           subtitle="Simulasi penghasilan tahunan yang sama pada tiga skema"
+         >
+           <ReportSection title="Asumsi bersama">
+             <ReportRows
+               rows={[
+                 { label: 'Penghasilan bruto setahun', value: formatCurrency(annualIncome) },
+                 { label: 'Status PTKP', value: `${maritalStatus}/${children}` },
+                 { label: 'PTKP setahun', value: formatCurrency(ptkp) },
+               ]}
+             />
+           </ReportSection>
+           <ReportSection title="Estimasi pajak setahun">
+             <table className="report-table">
+               <thead>
+                 <tr>
+                   <th>Skema</th>
+                   <th>Asumsi</th>
+                   <th className="numeric">Pajak</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 <tr>
+                   <td>Karyawan</td>
+                   <td>Biaya jabatan {formatCurrency(biayaJabatan)}</td>
+                   <td className="numeric">{formatCurrency(taxKaryawan)}</td>
+                 </tr>
+                 <tr>
+                   <td>Freelancer</td>
+                   <td>Norma penghasilan neto 50%</td>
+                   <td className="numeric">{formatCurrency(taxFreelancer)}</td>
+                 </tr>
+                 <tr>
+                   <td>UMKM orang pribadi</td>
+                   <td>Tarif 0,5%; bagian omzet s.d. Rp500 juta dikecualikan</td>
+                   <td className="numeric">{formatCurrency(taxUMKM)}</td>
+                 </tr>
+               </tbody>
+             </table>
+           </ReportSection>
+           <ReportTotal
+             label={`Pajak terendah: ${taxes
+               .filter((t) => t.val === minTax)
+               .map((t) => t.label)
+               .join(', ')}`}
+             value={formatCurrency(minTax)}
+           />
+           <ReportNotes>
+             <p>
+               Perbandingan bersifat ilustratif. Skema yang dapat digunakan bergantung pada jenis
+               penghasilan, kegiatan usaha, dan syarat wajib pajak.
+             </p>
+           </ReportNotes>
+         </ReportModal>
       </div>
    );
 };

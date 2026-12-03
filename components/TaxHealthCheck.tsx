@@ -1,3 +1,5 @@
+import ReportModal from './ReportModal';
+import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 
 import React, { useState, useEffect } from 'react';
 import { INDUSTRY_BENCHMARKS } from '../constants';
@@ -18,6 +20,7 @@ const formatNumberInput = (value: number) => {
 };
 
 const TaxHealthCheck: React.FC<Props> = ({ onContextUpdate }) => {
+   const [isReportOpen, setIsReportOpen] = useState(false);
    const [industryId, setIndustryId] = useState(INDUSTRY_BENCHMARKS[0].id);
    const [omzet, setOmzet] = useState(2000000000); // 2M
    const [displayOmzet, setDisplayOmzet] = useState(formatNumberInput(2000000000));
@@ -171,19 +174,6 @@ Tingkat Risiko: ${riskLevel}
    return (
       <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
 
-         {/* PRINT HEADER */}
-         <div className="print-only mb-8 border-b-2 border-slate-800 pb-4">
-            <div className="flex justify-between items-end">
-               <div>
-                  <h1 className="text-2xl font-bold text-slate-900">Laporan Cek Risiko Pajak</h1>
-                  <p className="text-sm text-slate-500">Dihasilkan oleh PajakKu Pro</p>
-               </div>
-               <div className="text-right">
-                  <p className="text-xs font-bold text-slate-400 uppercase">Tanggal Cetak</p>
-                  <p className="text-sm font-medium text-slate-900">{new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
-               </div>
-            </div>
-         </div>
 
          <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
 
@@ -384,8 +374,8 @@ Tingkat Risiko: ${riskLevel}
                </div>
 
                <div className="relative z-10 mt-8 pt-8 border-t border-slate-800 flex items-center gap-4 no-print">
-                  <button onClick={() => window.print()} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                     Cetak
+                  <button data-report-trigger onClick={() => setIsReportOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
+                     Pratinjau
                      <Printer size={16} className="group-hover:scale-110 transition-transform" />
                   </button>
                   <button
@@ -444,6 +434,47 @@ Tingkat Risiko: ${riskLevel}
                   </div>
 
          </CalculationDetails>
+
+         <ReportModal
+           isOpen={isReportOpen}
+           onClose={() => setIsReportOpen(false)}
+           title="Laporan cek risiko pajak"
+           subtitle="Analisis rasio berdasarkan data usaha dan benchmark kalkulator"
+         >
+           <ReportSection title="Profil dan data usaha">
+             <ReportRows
+               rows={[
+                 { label: 'Industri', value: industry.label },
+                 { label: 'Omzet', value: formatCurrency(omzet) },
+                 { label: 'Laba bersih', value: formatCurrency(netProfit) },
+                 { label: 'Pajak dibayar', value: formatCurrency(taxPaid) },
+               ]}
+             />
+           </ReportSection>
+           <ReportTotal
+             label="Skor simulasi"
+             value={`${healthScore} / 100`}
+             detail={`Tingkat risiko: ${riskLevel}`}
+           />
+           <ReportSection title="Analisis rasio">
+             <ReportRows
+               rows={[
+                 { label: 'Net profit margin (NPM)', value: `${(npm * 100).toFixed(2)}%` },
+                 {
+                   label: 'Rentang benchmark industri',
+                   value: `${(industry.safeMin * 100).toFixed(1)}% – ${(industry.safeMax * 100).toFixed(1)}%`,
+                 },
+                 { label: 'Rasio pajak terhadap omzet (CTTOR)', value: `${(cttor * 100).toFixed(2)}%` },
+               ]}
+             />
+           </ReportSection>
+           <ReportNotes>
+             <p>
+               Skor menggunakan model sederhana pada kalkulator. Hasil ini bukan penilaian resmi DJP dan
+               tidak menentukan kemungkinan terbitnya SP2DK.
+             </p>
+           </ReportNotes>
+         </ReportModal>
       </div>
    );
 };
