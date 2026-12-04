@@ -2,8 +2,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import {
-  Menu,
-  X,
   ChevronRight,
   CalendarDays,
   BookOpen,
@@ -484,15 +482,18 @@ const App: React.FC = () => {
         onClick={() => navigateToTab(tab.id)}
         aria-current={isActive ? 'page' : undefined}
         style={{ transitionDelay: `${delayIndex * 30}ms` }}
-        className={`w-full flex items-center gap-4 p-3 rounded-2xl text-left transition-all duration-500 transform ${mobileMenuOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'
+        className={`group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl p-3 text-left transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.99] motion-reduce:transition-none ${mobileMenuOpen ? 'translate-x-0 opacity-100' : '-translate-x-4 opacity-0'
           } ${isActive
-            ? 'bg-blue-50 text-blue-900 shadow-sm ring-1 ring-blue-100'
-            : 'text-slate-600 hover:bg-slate-50'
-          } group relative overflow-hidden`}
+            ? 'bg-white/80 text-blue-950 ring-1 ring-blue-200/80 shadow-[0_12px_30px_rgba(37,99,235,0.12),inset_0_1px_0_rgba(255,255,255,0.98)]'
+            : 'bg-white/45 text-slate-700 ring-1 ring-white/80 shadow-[0_8px_24px_rgba(41,54,73,0.05),inset_0_1px_0_rgba(255,255,255,0.8)] hover:bg-white/75'
+          }`}
       >
-        {isActive && <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-500"></div>}
+        {isActive && <div className="absolute inset-y-3 left-0 w-1 rounded-full bg-blue-500"></div>}
 
-        <div className={`p-2.5 rounded-xl shrink-0 transition-colors ${isActive ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-blue-500 group-hover:shadow-sm'}`}>
+        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${isActive
+          ? 'bg-blue-100/90 text-blue-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]'
+          : 'bg-white/65 text-slate-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] group-hover:scale-[1.03] group-hover:text-blue-600'
+          }`}>
           {tab.icon}
         </div>
 
@@ -501,7 +502,7 @@ const App: React.FC = () => {
           <span className="truncate text-xs font-medium text-slate-500">{tab.fullLabel}</span>
         </div>
 
-        {isActive && <ChevronRight size={16} className="ml-auto text-blue-500" />}
+        {isActive && <ChevronRight size={16} className="ml-auto text-blue-600" />}
       </button>
     );
   };
@@ -514,17 +515,17 @@ const App: React.FC = () => {
         type="button"
         onClick={() => navigateToTab(tab.id)}
         aria-current={isActive ? 'page' : undefined}
-        className={`flex w-full items-center gap-2.5 rounded-xl p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${isActive
-          ? 'bg-blue-600 text-white'
-          : 'text-slate-700 hover:bg-slate-50'
+        className={`group flex w-full items-center gap-2.5 rounded-xl p-2.5 text-left transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${isActive
+          ? 'bg-white/85 text-blue-950 ring-1 ring-blue-200/80 shadow-[0_8px_24px_rgba(37,99,235,0.10),inset_0_1px_0_rgba(255,255,255,0.98)]'
+          : 'text-slate-700 hover:bg-blue-50/70'
           }`}
       >
-        <div className={`p-2 rounded-lg shrink-0 ${isActive ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-600'}`}>
+        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105 ${isActive ? 'bg-blue-100 text-blue-700' : 'bg-white/70 text-blue-600'}`}>
           {tab.icon}
         </div>
         <div className="min-w-0">
           <div className="font-bold text-xs leading-tight truncate">{tab.label}</div>
-          <div className={`text-[10px] leading-tight mt-0.5 truncate ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>{tab.fullLabel}</div>
+          <div className="mt-0.5 truncate text-[10px] leading-tight text-slate-500">{tab.fullLabel}</div>
         </div>
       </button>
     );
@@ -547,19 +548,22 @@ const App: React.FC = () => {
         </div>
 
         {/* Floating Navigation */}
-        <div className={`fixed top-6 left-0 right-0 z-50 flex justify-center px-4 no-print transition-all duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${showNav ? 'translate-y-0' : '-translate-y-32'}`}>
+        <div className={`fixed top-6 left-0 right-0 z-50 flex justify-center px-4 no-print transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${showNav ? 'translate-y-0' : '-translate-y-32'}`}>
 
           {/* Navigation Bar */}
-          <nav aria-label="Navigasi utama" className="relative flex w-full max-w-6xl items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 p-1.5 shadow-lg shadow-slate-900/5 backdrop-blur-xl md:gap-3">
+          <nav
+            aria-label="Navigasi utama"
+            className="relative flex w-full max-w-6xl items-center gap-2 rounded-full border border-white/80 bg-[linear-gradient(145deg,rgba(255,255,255,0.92),rgba(255,255,255,0.62)_48%,rgba(255,255,255,0.78))] p-1.5 shadow-[0_16px_44px_rgba(30,41,59,0.12),inset_0_1px_0_rgba(255,255,255,0.98),inset_0_-1px_0_rgba(255,255,255,0.45)] ring-1 ring-white/50 backdrop-blur-2xl md:gap-3"
+          >
 
             {/* Brand - Left */}
             <button
               type="button"
               onClick={() => navigateToTab('PPH21')}
               aria-label="PajakKu Pro — Kalkulator PPh 21"
-              className="relative z-10 flex shrink-0 cursor-pointer select-none pl-3 group"
+              className="group relative z-10 flex shrink-0 cursor-pointer select-none pl-3"
             >
-              <span className="text-sm font-black tracking-tight text-slate-800 transition-opacity group-hover:opacity-80 md:text-base">
+              <span className="text-sm font-black tracking-tight text-slate-800 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:text-blue-800 md:text-base">
                 PajakKu Pro
               </span>
             </button>
@@ -592,14 +596,14 @@ const App: React.FC = () => {
                 aria-controls="desktop-navigation-search-results"
                 autoComplete="off"
                 placeholder="Cari kalkulator atau alat..."
-                className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 placeholder:text-slate-400"
+                className="min-h-11 w-full rounded-full border border-white/80 bg-white/55 py-2.5 pl-10 pr-3 text-sm text-slate-800 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_2px_rgba(15,23,42,0.04)] outline-none backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] placeholder:text-slate-400 focus:border-blue-200 focus:bg-white/90 focus:ring-4 focus:ring-blue-500/10"
               />
               {normalizedSearch && (
                 <div
                   id="desktop-navigation-search-results"
                   role="group"
                   aria-label="Hasil pencarian navigasi"
-                  className="absolute left-0 right-0 top-full mt-2 max-h-[65vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10"
+                  className="absolute left-0 right-0 top-full mt-2 max-h-[65vh] overflow-y-auto rounded-[1.4rem] border border-white/90 bg-white/95 p-2 shadow-[0_20px_56px_rgba(31,45,61,0.14),inset_0_1px_0_rgba(255,255,255,0.98)]"
                 >
                   {searchResults.length > 0 ? searchResults.map((tab) => (
                     <button
@@ -607,9 +611,9 @@ const App: React.FC = () => {
                       type="button"
                       onClick={() => navigateToTab(tab.id)}
                       aria-current={activeTab === tab.id ? 'page' : undefined}
-                      className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                      className="group flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-px hover:bg-blue-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">{tab.icon}</span>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/80 text-blue-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.98)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105">{tab.icon}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-slate-800">{tab.label}</span>
                         <span className="block truncate text-xs text-slate-500">{tab.fullLabel}</span>
@@ -632,7 +636,9 @@ const App: React.FC = () => {
                   onClick={() => navigateToTab(tab.id)}
                   aria-current={activeTab === tab.id ? 'page' : undefined}
                   className={`rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-                    activeTab === tab.id ? 'bg-blue-50 text-blue-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    activeTab === tab.id
+                      ? 'bg-white/75 text-blue-800 shadow-[0_4px_14px_rgba(30,41,59,0.07),inset_0_1px_0_rgba(255,255,255,0.98)]'
+                      : 'text-slate-600 hover:bg-white/50 hover:text-slate-900'
                   }`}
                 >
                   {tab.shortLabel ?? tab.label}
@@ -642,7 +648,7 @@ const App: React.FC = () => {
 
             {/* Mobile Menu Toggle */}
             <div className="md:hidden flex items-center gap-3 ml-auto pr-2">
-              <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-100 truncate max-w-[120px]">
+              <span className="max-w-[120px] truncate rounded-full border border-white/85 bg-white/55 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md">
                 {activeTabDef?.shortLabel ?? activeTabDef?.label ?? 'Menu'}
               </span>
               <button
@@ -655,9 +661,13 @@ const App: React.FC = () => {
                 aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-navigation-menu"
-                className={`rounded-full p-3 transition-all duration-300 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${mobileMenuOpen ? 'bg-slate-100 text-slate-900 rotate-90' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+                className={`group relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/85 bg-white/75 text-slate-800 shadow-[0_8px_24px_rgba(30,41,59,0.12),inset_0_1px_0_rgba(255,255,255,0.98)] backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 motion-reduce:transition-none ${mobileMenuOpen ? 'ring-2 ring-blue-200/80' : 'hover:bg-white/95'}`}
               >
-                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+                <span className="relative block h-4 w-5" aria-hidden="true">
+                  <span className={`absolute left-0 top-[2px] h-[1.5px] w-full rounded-full bg-current transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${mobileMenuOpen ? 'translate-y-[5px] rotate-45' : ''}`} />
+                  <span className={`absolute left-0 top-[7px] h-[1.5px] w-full rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${mobileMenuOpen ? 'scale-x-0 opacity-0' : 'scale-x-100 opacity-100'}`} />
+                  <span className={`absolute left-0 top-[12px] h-[1.5px] w-full rounded-full bg-current transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${mobileMenuOpen ? '-translate-y-[5px] -rotate-45' : ''}`} />
+                </span>
               </button>
             </div>
 
@@ -672,9 +682,9 @@ const App: React.FC = () => {
                 aria-label="Semua kalkulator dan alat"
                 aria-expanded={moreMenuOpen}
                 aria-controls="all-tools-navigation-menu"
-                className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${moreMenuOpen || isAllToolsActive
-                  ? 'bg-slate-900 text-white border-slate-700 shadow-md shadow-slate-900/20'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${moreMenuOpen || isAllToolsActive
+                  ? 'border-slate-800/70 bg-slate-900/95 text-white shadow-[0_8px_24px_rgba(30,41,59,0.18),inset_0_1px_0_rgba(255,255,255,0.22)]'
+                  : 'border-white/85 bg-white/65 text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.98)] hover:bg-white/90'
                   }`}
               >
                 <span>Semua alat</span>
@@ -686,7 +696,7 @@ const App: React.FC = () => {
                 <div
                   id="all-tools-navigation-menu"
                   aria-label="Semua kalkulator dan alat"
-                  className="absolute right-0 top-full z-50 mt-3 max-h-[75vh] w-[34rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-slate-200/70 bg-white p-3 shadow-xl shadow-slate-900/10 animate-enter origin-top-right slim-scrollbar"
+                  className="absolute right-0 top-full z-50 mt-3 max-h-[75vh] w-[34rem] max-w-[calc(100vw-2rem)] origin-top-right overflow-y-auto rounded-[1.6rem] border border-white/90 bg-white/95 p-3 shadow-[0_24px_70px_rgba(31,45,61,0.17),inset_0_1px_0_rgba(255,255,255,0.98)] animate-enter slim-scrollbar"
                 >
                   {DESKTOP_MENU_GROUPS.map((group, index) => (
                     <div key={group.title} className={index > 0 ? 'mt-2 border-t border-slate-100 pt-2' : ''}>
@@ -708,10 +718,10 @@ const App: React.FC = () => {
           aria-label="Navigasi kalkulator"
           aria-hidden={!mobileMenuOpen}
           inert={!mobileMenuOpen}
-          className={`fixed inset-0 z-40 bg-white/95 backdrop-blur-3xl transition-all duration-500 md:hidden ${mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+          className={`fixed inset-0 z-40 bg-white/62 backdrop-blur-3xl transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none md:hidden ${mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
         >
           {/* Inner scroll container - Pt-32 ensures content starts below floating nav */}
-          <div className="h-[100dvh] overflow-y-auto px-6 pb-40 pt-32 overscroll-contain">
+          <div className="h-[100dvh] overflow-y-auto px-4 pb-12 pt-32 overscroll-contain sm:px-6">
             <div className="mx-auto max-w-md space-y-6">
               <div>
                 <label htmlFor="mobile-navigation-search" className="mb-2 block text-sm font-semibold text-slate-800">
@@ -734,7 +744,7 @@ const App: React.FC = () => {
                     }}
                     autoComplete="off"
                     placeholder="Contoh: PPh 21, PPN, atau Kode Pajak"
-                    className="min-h-12 w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 placeholder:text-slate-400"
+                    className="min-h-12 w-full rounded-2xl border border-white/90 bg-white/70 py-3 pl-11 pr-4 text-sm text-slate-900 shadow-[inset_0_1px_1px_rgba(255,255,255,0.98),inset_0_-1px_2px_rgba(15,23,42,0.04)] outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] placeholder:text-slate-400 focus:border-blue-200 focus:bg-white/90 focus:ring-4 focus:ring-blue-500/10"
                   />
                 </div>
                 <p role="status" aria-live="polite" className="mt-2 text-xs text-slate-500">
