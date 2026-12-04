@@ -576,7 +576,6 @@ const App: React.FC = () => {
                 }
               }}
             >
-              <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
                 value={navSearchTerm}
@@ -595,8 +594,9 @@ const App: React.FC = () => {
                 aria-controls="desktop-navigation-search-results"
                 autoComplete="off"
                 placeholder="Cari kalkulator atau alat..."
-                className="min-h-11 w-full rounded-full border border-white/80 bg-white/55 py-2.5 pl-10 pr-3 text-sm text-slate-800 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_2px_rgba(15,23,42,0.04)] outline-none backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] placeholder:text-slate-400 focus:border-blue-200 focus:bg-white/90 focus:ring-4 focus:ring-blue-500/10"
+                className="min-h-11 w-full rounded-full border border-white/80 bg-white/55 py-2.5 pl-11 pr-3 text-sm text-slate-800 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_2px_rgba(15,23,42,0.04)] outline-none backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] placeholder:text-slate-400 focus:border-blue-200 focus:bg-white/90 focus:ring-4 focus:ring-blue-500/10"
               />
+              <Search size={18} strokeWidth={2} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600" />
               {normalizedSearch && (
                 <div
                   id="desktop-navigation-search-results"
@@ -650,6 +650,24 @@ const App: React.FC = () => {
                 </span>
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMoreMenuOpen(false);
+                setNavSearchTerm('');
+                navigateToTab('HISTORY');
+              }}
+              aria-current={activeTab === 'HISTORY' ? 'page' : undefined}
+              className={`hidden min-h-11 shrink-0 items-center gap-2 rounded-full border px-3 text-sm font-semibold transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:inline-flex ${
+                activeTab === 'HISTORY'
+                  ? 'border-blue-200/80 bg-blue-50/80 text-blue-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.98)]'
+                  : 'border-white/85 bg-white/65 text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.98)] hover:bg-white/90'
+              }`}
+            >
+              <History size={16} aria-hidden="true" />
+              <span>Riwayat</span>
+            </button>
 
             {/* All tools menu */}
             <div ref={moreMenuRef} className="relative z-10 ml-auto hidden shrink-0 items-center pr-1 md:flex">
@@ -708,7 +726,6 @@ const App: React.FC = () => {
                   Cari kalkulator atau alat
                 </label>
                 <div className="relative">
-                  <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     id="mobile-navigation-search"
                     type="search"
@@ -726,6 +743,7 @@ const App: React.FC = () => {
                     placeholder="Contoh: PPh 21, PPN, atau Kode Pajak"
                     className="min-h-12 w-full rounded-2xl border border-white/90 bg-white/70 py-3 pl-11 pr-4 text-sm text-slate-900 shadow-[inset_0_1px_1px_rgba(255,255,255,0.98),inset_0_-1px_2px_rgba(15,23,42,0.04)] outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] placeholder:text-slate-400 focus:border-blue-200 focus:bg-white/90 focus:ring-4 focus:ring-blue-500/10"
                   />
+                  <Search size={18} strokeWidth={2} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-600" />
                 </div>
                 <p role="status" aria-live="polite" className="mt-2 text-xs text-slate-500">
                   {normalizedSearch ? `${searchResults.length} alat ditemukan` : `${ALL_TABS.length} kalkulator dan alat`}
