@@ -647,7 +647,7 @@ const App: React.FC = () => {
             </div>
 
             {/* Mobile Menu Toggle */}
-            <div className="md:hidden flex items-center gap-3 ml-auto pr-2">
+            <div className="md:hidden flex items-center gap-3 ml-auto pr-1">
               <span className="max-w-[120px] truncate rounded-full border border-white/85 bg-white/55 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md">
                 {activeTabDef?.shortLabel ?? activeTabDef?.label ?? 'Menu'}
               </span>
