@@ -72,34 +72,41 @@ type TabDef = {
   icon: React.ReactNode;
 };
 
-const MAIN_TABS: TabDef[] = [
-  { id: 'PPH21', label: 'PPh 21', fullLabel: 'Karyawan & Pribadi', icon: <Briefcase size={18} /> },
-  { id: 'NPPN', label: 'Freelancer', fullLabel: 'Pekerja Bebas (Norma)', icon: <PenTool size={18} /> },
-  { id: 'SANKSI', label: 'Sanksi', fullLabel: 'Hitung Denda Telat', icon: <Siren size={18} /> },
-  { id: 'PPH23', label: 'PPh 23', fullLabel: 'Jasa, Dividen, Royalti', icon: <Building2 size={18} /> },
-  { id: 'FINAL', label: 'PPh Final', fullLabel: 'Sewa Tanah & UMKM', icon: <Banknote size={18} /> },
-  { id: 'PPNBM', label: 'PPnBM', fullLabel: 'Pajak Barang Mewah', icon: <Gem size={18} /> },
-  { id: 'BEACUKAI', label: 'Bea Cukai', fullLabel: 'Impor & Barang Kiriman', icon: <Ship size={18} /> },
-];
-
 const MENU_GROUPS: { title: string; items: TabDef[] }[] = [
   {
-    title: 'Kalkulator Lainnya',
+    title: 'Pajak penghasilan',
+    items: [
+      { id: 'PPH21', label: 'PPh 21', fullLabel: 'Karyawan & Pribadi', icon: <Briefcase size={18} /> },
+      { id: 'NPPN', label: 'Freelancer', fullLabel: 'Pekerja Bebas (Norma)', icon: <PenTool size={18} /> },
+      { id: 'PPH23', label: 'PPh 23', fullLabel: 'Jasa, Dividen, Royalti', icon: <Building2 size={18} /> },
+      { id: 'FINAL', label: 'PPh Final', fullLabel: 'Sewa Tanah & UMKM', icon: <Banknote size={18} /> },
+      { id: 'PPH_BADAN', label: 'PPh Badan', fullLabel: 'Pajak Perusahaan (PT/CV)', icon: <Factory size={18} /> },
+      { id: 'SANKSI', label: 'Sanksi', fullLabel: 'Hitung Denda Telat', icon: <Siren size={18} /> },
+      { id: 'PESANGON', label: 'Pesangon & Pensiun', shortLabel: 'Pesangon', fullLabel: 'Pajak PHK / JHT', icon: <UserMinus size={18} /> },
+    ],
+  },
+  {
+    title: 'Pajak transaksi & aset',
+    items: [
+      { id: 'PPN', label: 'Kalkulator PPN', fullLabel: 'Pajak Pertambahan Nilai', icon: <Percent size={18} /> },
+      { id: 'PPNBM', label: 'PPnBM', fullLabel: 'Pajak Barang Mewah', icon: <Gem size={18} /> },
+      { id: 'BEACUKAI', label: 'Bea Cukai', fullLabel: 'Impor & Barang Kiriman', icon: <Ship size={18} /> },
+      { id: 'INVESTMENT', label: 'Pajak Investasi', fullLabel: 'Kripto, Saham, Emas', icon: <Bitcoin size={18} /> },
+      { id: 'PKB', label: 'Pajak Kendaraan', fullLabel: 'PKB & SWDKLLJ (STNK)', icon: <Car size={18} /> },
+      { id: 'BPHTB', label: 'Pajak Rumah', fullLabel: 'BPHTB & PPh Jual Beli', icon: <Home size={18} /> },
+    ],
+  },
+  {
+    title: 'Perencanaan & simulasi',
     items: [
       { id: 'PLANNING', label: 'Perencanaan Pajak', shortLabel: 'Perencanaan', fullLabel: 'Proyeksi & Strategi', icon: <Target size={18} /> },
       { id: 'RECONCILIATION', label: 'Rekonsiliasi PPh 21', shortLabel: 'Rekonsiliasi', fullLabel: 'Tracking Pajak Bulanan', icon: <Activity size={18} /> },
-      { id: 'PPH_BADAN', label: 'PPh Badan', fullLabel: 'Pajak Perusahaan (PT/CV)', icon: <Factory size={18} /> },
-      { id: 'INVESTMENT', label: 'Pajak Investasi', fullLabel: 'Kripto, Saham, Emas', icon: <Bitcoin size={18} /> },
-      { id: 'PPN', label: 'Kalkulator PPN', fullLabel: 'Pajak Pertambahan Nilai', icon: <Percent size={18} /> },
       { id: 'SIMULATION', label: 'Simulasi Gaji', fullLabel: 'Negosiasi Net ke Gross', icon: <TrendingUp size={18} /> },
-      { id: 'PKB', label: 'Pajak Kendaraan', fullLabel: 'PKB & SWDKLLJ (STNK)', icon: <Car size={18} /> },
-      { id: 'BPHTB', label: 'Pajak Rumah', fullLabel: 'BPHTB & PPh Jual Beli', icon: <Home size={18} /> },
-      { id: 'PESANGON', label: 'Pesangon & Pensiun', shortLabel: 'Pesangon', fullLabel: 'Pajak PHK / JHT', icon: <UserMinus size={18} /> },
       { id: 'COMPARISON', label: 'Komparasi Pajak', fullLabel: 'Karyawan vs UMKM', icon: <Scale size={18} /> },
     ],
   },
   {
-    title: 'Alat Bantu',
+    title: 'Administrasi & dokumen',
     items: [
       { id: 'LETTER_DRAFTER', label: 'Pembuat Surat', fullLabel: 'AI Drafter SP2DK', icon: <FileSignature size={18} /> },
       { id: 'INVOICE', label: 'Buat Invoice', fullLabel: 'Faktur Pajak Sederhana', icon: <FileText size={18} /> },
@@ -107,7 +114,7 @@ const MENU_GROUPS: { title: string; items: TabDef[] }[] = [
     ],
   },
   {
-    title: 'Referensi',
+    title: 'Referensi & riwayat',
     items: [
       { id: 'TAX_CODES', label: 'Kode Pajak', fullLabel: 'Direktori KAP & KJS', icon: <Hash size={18} /> },
       { id: 'CALENDAR', label: 'Kalender Pajak', fullLabel: 'Deadline & Agenda', icon: <CalendarDays size={18} /> },
@@ -117,16 +124,9 @@ const MENU_GROUPS: { title: string; items: TabDef[] }[] = [
   },
 ];
 
-const ALL_TABS = [...MAIN_TABS, ...MENU_GROUPS.flatMap((group) => group.items)];
-const MOBILE_MENU_GROUPS = [{ title: 'Kalkulator Utama', items: MAIN_TABS }, ...MENU_GROUPS];
-const QUICK_NAV_TAB_IDS: Tab[] = ['PLANNING', 'HISTORY', 'FAQ'];
-const QUICK_NAV_LINKS = ALL_TABS.filter((tab) => QUICK_NAV_TAB_IDS.includes(tab.id));
-const DESKTOP_MENU_GROUPS = MOBILE_MENU_GROUPS
-  .map((group) => ({
-    ...group,
-    items: group.items.filter((tab) => !QUICK_NAV_TAB_IDS.includes(tab.id)),
-  }))
-  .filter((group) => group.items.length > 0);
+const ALL_TABS = MENU_GROUPS.flatMap((group) => group.items);
+const MOBILE_MENU_GROUPS = MENU_GROUPS;
+const DESKTOP_MENU_GROUPS = MENU_GROUPS;
 
 const PAGE_HEADERS: Record<Tab, { title: string; description: string }> = {
   PPH21: {
@@ -175,7 +175,7 @@ const PAGE_HEADERS: Record<Tab, { title: string; description: string }> = {
   },
   PPH_BADAN: {
     title: 'Kalkulator PPh Badan',
-    description: 'Hitung PPh Perusahaan (PT/CV) menggunakan skema Final UMKM 0.5% atau Tarif Umum 22% dengan Fasilitas Pasal 31E.'
+    description: 'Estimasi pajak tahunan badan usaha melalui PPh Final UMKM atau tarif umum, termasuk simulasi fasilitas Pasal 31E.'
   },
   TAX_HEALTH: {
     title: 'Cek Risiko Pajak',
@@ -256,7 +256,6 @@ const App: React.FC = () => {
   const wasMobileMenuOpen = useRef(false);
 
   const activeTabDef = ALL_TABS.find((tab) => tab.id === activeTab);
-  const isAllToolsActive = DESKTOP_MENU_GROUPS.some((group) => group.items.some((tab) => tab.id === activeTab));
   const normalizedSearch = navSearchTerm.trim().toLowerCase();
   const searchResults = normalizedSearch
     ? ALL_TABS.filter((tab) => {
@@ -627,25 +626,6 @@ const App: React.FC = () => {
               )}
             </div>
 
-            {/* Direct links to frequently used sections */}
-            <div className="relative z-10 hidden shrink-0 items-center gap-1 lg:flex">
-              {QUICK_NAV_LINKS.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => navigateToTab(tab.id)}
-                  aria-current={activeTab === tab.id ? 'page' : undefined}
-                  className={`rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-                    activeTab === tab.id
-                      ? 'bg-white/75 text-blue-800 shadow-[0_4px_14px_rgba(30,41,59,0.07),inset_0_1px_0_rgba(255,255,255,0.98)]'
-                      : 'text-slate-600 hover:bg-white/50 hover:text-slate-900'
-                  }`}
-                >
-                  {tab.shortLabel ?? tab.label}
-                </button>
-              ))}
-            </div>
-
             {/* Mobile Menu Toggle */}
             <div className="md:hidden flex items-center gap-3 ml-auto pr-1">
               <span className="max-w-[120px] truncate rounded-full border border-white/85 bg-white/55 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md">
@@ -682,7 +662,7 @@ const App: React.FC = () => {
                 aria-label="Semua kalkulator dan alat"
                 aria-expanded={moreMenuOpen}
                 aria-controls="all-tools-navigation-menu"
-                className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${moreMenuOpen || isAllToolsActive
+                className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${moreMenuOpen
                   ? 'border-slate-800/70 bg-slate-900/95 text-white shadow-[0_8px_24px_rgba(30,41,59,0.18),inset_0_1px_0_rgba(255,255,255,0.22)]'
                   : 'border-white/85 bg-white/65 text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.98)] hover:bg-white/90'
                   }`}

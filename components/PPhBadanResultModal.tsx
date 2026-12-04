@@ -36,17 +36,18 @@ const PPhBadanResultModal: React.FC<Props> = ({ isOpen, onClose, data }) => {
                         ...(!data.useUMKM ? [{ label: 'Harga pokok penjualan', value: formatCurrency(data.hpp) }] : []),
                         ...(!data.useUMKM ? [{ label: 'Biaya operasional', value: formatCurrency(data.expenses) }] : []),
                         ...(!data.useUMKM ? [{ label: 'Laba komersial', value: formatCurrency(data.commercialProfit) }] : []),
+                        ...(!data.useUMKM ? [{ label: 'Koreksi fiskal bersih', value: formatCurrency(data.fiscalCorrection) }] : []),
                     ]} />
                 </ReportSection>
                 {!data.useUMKM && (<ReportSection title="Rekonsiliasi fiskal">
                     <ReportRows rows={[
                         { label: 'Laba komersial', value: formatCurrency(data.commercialProfit) },
                         { label: 'Koreksi fiskal', value: formatCurrency(data.fiscalCorrection) },
-                        { label: 'Penghasilan kena pajak', value: formatCurrency(data.pkpFinal) },
+                        { label: 'PKP setelah pembulatan ke bawah Rp1.000', value: formatCurrency(data.pkpFinal) },
                     ]} />
                 </ReportSection>)}
             </div>
-            <ReportNotes><p>{data.useUMKM ? 'PPh final dihitung sebesar 0,5% dari peredaran bruto setahun.' : data.isSmallBusiness ? 'Fasilitas Pasal 31E diperhitungkan atas seluruh penghasilan kena pajak.' : data.isMediumBusiness ? 'Fasilitas Pasal 31E diperhitungkan secara proporsional atas bagian penghasilan kena pajak yang memenuhi batas peredaran bruto.' : 'Tarif umum diterapkan atas penghasilan kena pajak setelah koreksi fiskal.'}</p></ReportNotes>
+            <ReportNotes><p>{data.useUMKM ? 'PPh Final dihitung sebesar 0,5% dari peredaran bruto setahun. Pastikan badan usaha masih memenuhi jangka waktu penggunaan skema UMKM.' : data.isSmallBusiness ? 'Fasilitas Pasal 31E diperhitungkan atas seluruh PKP.' : data.isMediumBusiness ? 'Fasilitas Pasal 31E diperhitungkan secara proporsional atas bagian PKP yang sebanding dengan batas peredaran bruto Rp4,8 miliar.' : 'Tarif umum diterapkan atas PKP setelah koreksi fiskal.'} Estimasi tidak menggantikan perhitungan SPT berdasarkan pembukuan dan ketentuan yang berlaku.</p></ReportNotes>
         </ReportModal>
     );
 };
