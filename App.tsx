@@ -210,8 +210,8 @@ const PAGE_HEADERS: Record<Tab, { title: string; description: string }> = {
     description: 'Buat surat resmi perpajakan (Tanggapan SP2DK, Permohonan Angsuran, dll) secara otomatis dengan bahasa birokrasi yang tepat.'
   },
   PLANNING: {
-    title: 'Perencanaan Pajak Strategis',
-    description: 'Simulasikan proyeksi keuangan 5 tahun ke depan, bandingkan skema pajak, dan dapatkan rekomendasi strategi penghematan pajak.'
+    title: 'Perencanaan Pajak & Proyeksi',
+    description: 'Simulasikan proyeksi penghasilan hingga 10 tahun, bandingkan skenario karyawan, freelancer, dan UMKM, lalu tinjau asumsi perhitungannya.'
   },
   RECONCILIATION: {
     title: 'Rekonsiliasi PPh 21 Bulanan',

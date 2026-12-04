@@ -1,24 +1,17 @@
 import ReportModal from './ReportModal';
 import { ReportSection, ReportRows, ReportNotes } from './ReportContent';
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import {
     TrendingUp,
     Scale,
     Target,
-    Info,
     Settings,
     Wallet,
     Activity,
-    HelpCircle,
-    Building2,
-    Briefcase,
     DollarSign,
-    PieChart,
     XCircle,
     PlusCircle,
-    Lightbulb,
     ChevronDown,
-    Check,
     ArrowRight
 } from 'lucide-react';
 import {
@@ -77,11 +70,11 @@ const BPJS_KES_RATE = 0.01; // 1% Employee
 const BPJS_KES_CAP = 12000000; // Approx Cap
 
 // --- Styles (Matches TaxHealthCheck) ---
-const LABEL_STYLE = "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1";
+const LABEL_STYLE = "block text-sm font-medium text-slate-700 mb-2";
 const INPUT_CONTAINER_STYLE = "relative group";
-const INPUT_FIELD_STYLE = "w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl outline-none transition-all font-bold text-base text-slate-900 placeholder:text-slate-300 h-[50px]";
-const INPUT_ICON_STYLE = "absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm no-print group-focus-within:text-blue-500 transition-colors";
-const SELECT_FIELD_STYLE = "w-full pl-5 pr-10 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white focus:border-blue-500 rounded-xl outline-none transition-all font-bold text-slate-900 appearance-none cursor-pointer text-base h-[50px]";
+const INPUT_FIELD_STYLE = "w-full pl-12 pr-4 py-3 bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl outline-none transition-colors font-medium text-sm text-slate-900 placeholder:text-slate-400 tabular-nums h-12";
+const INPUT_ICON_STYLE = "absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm no-print group-focus-within:text-blue-600 transition-colors";
+const SELECT_FIELD_STYLE = "w-full pl-4 pr-10 py-3 bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl outline-none transition-colors font-medium text-sm text-slate-900 appearance-none cursor-pointer h-12";
 
 // --- Helper Functions ---
 
@@ -252,7 +245,19 @@ const calculateScenario = (input: ScenarioInput) => {
 
 // --- Reusable UI Components ---
 
-const FormInput = ({
+type FormInputProps = {
+    label: string;
+    value: string | number;
+    onChange: React.ChangeEventHandler<HTMLInputElement>;
+    name: string;
+    type?: React.HTMLInputTypeAttribute;
+    icon?: React.ReactNode;
+    placeholder?: string;
+    isCurrency?: boolean;
+    inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
+};
+
+const FormInput: React.FC<FormInputProps> = ({
     label,
     value,
     onChange,
@@ -260,49 +265,64 @@ const FormInput = ({
     type = "text",
     icon = <DollarSign size={14} />,
     placeholder = "0",
-    isCurrency = false
-}: any) => {
+    isCurrency = false,
+    inputMode
+}) => {
+    const fieldId = useId();
     const displayValue = isCurrency ? formatNumber(Number(value) || 0) : value;
-
     return (
         <div>
-            <label className={LABEL_STYLE}>{label}</label>
+            <label htmlFor={fieldId} className={LABEL_STYLE}>{label}</label>
             <div className={INPUT_CONTAINER_STYLE}>
-                <span className={INPUT_ICON_STYLE}>{icon}</span>
+                <span className={INPUT_ICON_STYLE} aria-hidden="true">{icon}</span>
                 <input
+                    id={fieldId}
                     type={isCurrency ? "text" : type}
                     name={name}
                     value={displayValue}
                     onChange={onChange}
                     className={INPUT_FIELD_STYLE}
                     placeholder={placeholder}
-                    inputMode={isCurrency ? "numeric" : undefined}
+                    inputMode={isCurrency ? "numeric" : inputMode}
                 />
             </div>
         </div>
     );
 };
 
-const FormSelect = ({ label, value, onChange, name, options }: any) => (
-    <div>
-        <label className={LABEL_STYLE}>{label}</label>
-        <div className="relative">
-            <select
-                name={name}
-                value={value}
-                onChange={onChange}
-                className={SELECT_FIELD_STYLE}
-            >
-                {options.map((opt: any) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
-            </select>
-            <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
-                <ChevronDown size={18} />
+type FormSelectProps = {
+    label: string;
+    value: string;
+    onChange: React.ChangeEventHandler<HTMLSelectElement>;
+    name: string;
+    options: { value: string; label: string }[];
+};
+
+const FormSelect: React.FC<FormSelectProps> = ({ label, value, onChange, name, options }) => {
+    const fieldId = useId();
+
+    return (
+        <div>
+            <label htmlFor={fieldId} className={LABEL_STYLE}>{label}</label>
+            <div className="relative">
+                <select
+                    id={fieldId}
+                    name={name}
+                    value={value}
+                    onChange={onChange}
+                    className={SELECT_FIELD_STYLE}
+                >
+                    {options.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                </select>
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">
+                    <ChevronDown size={18} />
+                </div>
             </div>
         </div>
-    </div>
-);
+    );
+};
 
 const TaxPlanner: React.FC = () => {
     const [isReportOpen, setIsReportOpen] = useState(false);
@@ -388,7 +408,7 @@ const TaxPlanner: React.FC = () => {
         const projectionData = Array.from({ length: years }, (_, i) => {
             const result = calculateAdvancedTax(advInput, i);
             return {
-                year: `Tahun ${i + 1}`,
+                year: `Th ${i + 1}`,
                 gross: result.gross,
                 tax: result.tax,
                 takeHome: result.takeHome,
@@ -401,37 +421,38 @@ const TaxPlanner: React.FC = () => {
         const currentYearResult = calculateAdvancedTax(advInput, 0);
 
         return (
-            <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col lg:flex-row">
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(18rem,0.82fr)_minmax(0,1.18fr)]">
                 {/* Input Section */}
-                <div className="p-8 lg:p-10 lg:w-5/12 bg-slate-50/50 border-r border-slate-100">
-                    <div className="mb-8">
-                        <h2 className="text-2xl font-bold text-slate-900 tracking-tight mb-2">Simulator Proyeksi</h2>
-                        <p className="text-slate-500 text-sm leading-relaxed">
-                            Hitung proyeksi pajak dan take home pay Anda hingga 10 tahun ke depan dengan asumsi kenaikan gaji dan inflasi.
+                <section aria-labelledby="projection-input-heading" className="order-2 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:order-1">
+                    <div className="mb-7">
+                        <p className="mb-2 text-xs font-semibold tracking-wide text-blue-700">01 · ASUMSI</p>
+                        <h2 id="projection-input-heading" className="text-xl font-bold tracking-tight text-slate-900">Atur penghasilan</h2>
+                        <p className="mt-2 max-w-prose text-sm leading-6 text-slate-600">
+                            Ubah asumsi di bawah untuk melihat perkiraan pajak dan penghasilan bersih selama 10 tahun.
                         </p>
                     </div>
 
                     <div className="space-y-6">
                         {/* Income Group */}
                         <div className="space-y-4">
-                            <h3 className="text-sm font-bold text-blue-600 uppercase tracking-wider flex items-center gap-2">
+                            <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
                                 <Wallet size={16} /> Pemasukan
                             </h3>
                             <div className="grid grid-cols-1 gap-4">
-                                <FormInput label="Gaji Bulanan" name="monthlySalary" value={advInput.monthlySalary} onChange={handleAdvInputChange} icon="Rp" isCurrency />
-                                <FormInput label="Tunjangan Bulanan" name="monthlyAllowance" value={advInput.monthlyAllowance} onChange={handleAdvInputChange} icon="Rp" isCurrency />
+                                <FormInput label="Gaji bulanan" name="monthlySalary" value={advInput.monthlySalary} onChange={handleAdvInputChange} icon="Rp" isCurrency />
+                                <FormInput label="Tunjangan bulanan" name="monthlyAllowance" value={advInput.monthlyAllowance} onChange={handleAdvInputChange} icon="Rp" isCurrency />
                                 <div className="grid grid-cols-2 gap-4">
-                                    <FormInput label="THR Tahunan" name="annualTHR" value={advInput.annualTHR} onChange={handleAdvInputChange} icon="Rp" isCurrency />
-                                    <FormInput label="Bonus Tahunan" name="annualBonus" value={advInput.annualBonus} onChange={handleAdvInputChange} icon="Rp" isCurrency />
+                                    <FormInput label="THR tahunan" name="annualTHR" value={advInput.annualTHR} onChange={handleAdvInputChange} icon="Rp" isCurrency />
+                                    <FormInput label="Bonus tahunan" name="annualBonus" value={advInput.annualBonus} onChange={handleAdvInputChange} icon="Rp" isCurrency />
                                 </div>
                             </div>
                         </div>
 
-                        <div className="h-px bg-slate-200 my-4"></div>
+                        <div className="h-px bg-slate-100"></div>
 
                         {/* Settings Group */}
                         <div className="space-y-4">
-                            <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wider flex items-center gap-2">
+                            <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
                                 <Settings size={16} /> Pengaturan
                             </h3>
                             <div className="grid grid-cols-1 gap-4">
@@ -449,66 +470,70 @@ const TaxPlanner: React.FC = () => {
                                         { value: 'K/3', label: 'K/3 - Menikah, 3 Anak' },
                                     ]}
                                 />
-                                <FormInput label="Zakat / Sumbangan (Tahunan)" name="zakat" value={advInput.zakat} onChange={handleAdvInputChange} icon="Rp" isCurrency />
+                                <FormInput label="Zakat atau sumbangan (tahunan)" name="zakat" value={advInput.zakat} onChange={handleAdvInputChange} icon="Rp" isCurrency />
 
-                                <div className="flex items-center gap-4 pt-2">
-                                    <label className="flex items-center gap-3 cursor-pointer group">
-                                        <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${advInput.useBPJS ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-300'}`}>
-                                            {advInput.useBPJS && <Check size={12} strokeWidth={4} />}
-                                        </div>
-                                        <input type="checkbox" name="useBPJS" checked={advInput.useBPJS} onChange={handleAdvInputChange} className="hidden" />
-                                        <span className="text-sm font-bold text-slate-600 group-hover:text-blue-600 transition-colors">Hitung BPJS</span>
+                                <div className="grid gap-3 sm:grid-cols-2">
+                                    <label className="flex min-h-11 items-center gap-3 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-700 transition-colors hover:border-blue-300">
+                                        <input type="checkbox" name="useBPJS" checked={advInput.useBPJS} onChange={handleAdvInputChange} className="h-4 w-4 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-4 focus:ring-blue-500/15" />
+                                        Hitung BPJS
                                     </label>
 
-                                    <label className="flex items-center gap-3 cursor-pointer group">
-                                        <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${advInput.hasNPWP ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-300'}`}>
-                                            {advInput.hasNPWP && <Check size={12} strokeWidth={4} />}
-                                        </div>
-                                        <input type="checkbox" name="hasNPWP" checked={advInput.hasNPWP} onChange={handleAdvInputChange} className="hidden" />
-                                        <span className="text-sm font-bold text-slate-600 group-hover:text-blue-600 transition-colors">Punya NPWP</span>
+                                    <label className="flex min-h-11 items-center gap-3 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-700 transition-colors hover:border-blue-300">
+                                        <input type="checkbox" name="hasNPWP" checked={advInput.hasNPWP} onChange={handleAdvInputChange} className="h-4 w-4 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-4 focus:ring-blue-500/15" />
+                                        Punya NPWP
                                     </label>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="h-px bg-slate-200 my-4"></div>
+                        <div className="h-px bg-slate-100"></div>
 
                         {/* Growth Group */}
                         <div className="space-y-4">
-                            <h3 className="text-sm font-bold text-emerald-600 uppercase tracking-wider flex items-center gap-2">
-                                <TrendingUp size={16} /> Asumsi Pertumbuhan
+                            <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                                <TrendingUp size={16} /> Pertumbuhan tahunan
                             </h3>
                             <div className="grid grid-cols-2 gap-4">
-                                <FormInput label="Kenaikan Gaji (%)" name="salaryGrowthRate" value={advInput.salaryGrowthRate} onChange={handleAdvInputChange} icon="%" />
-                                <FormInput label="Inflasi (%)" name="inflationRate" value={advInput.inflationRate} onChange={handleAdvInputChange} icon="%" />
+                                <FormInput label="Kenaikan gaji (%)" name="salaryGrowthRate" value={advInput.salaryGrowthRate} onChange={handleAdvInputChange} icon="%" inputMode="decimal" />
+                                <FormInput label="Inflasi (%)" name="inflationRate" value={advInput.inflationRate} onChange={handleAdvInputChange} icon="%" inputMode="decimal" />
                             </div>
                         </div>
                     </div>
-                </div>
+                </section>
 
                 {/* Result Section */}
-                <div className="lg:w-7/12 bg-white p-8 lg:p-10 flex flex-col">
+                <section aria-labelledby="projection-result-heading" className="order-1 min-w-0 space-y-4 lg:order-2">
+                    <h2 id="projection-result-heading" className="sr-only">Ringkasan proyeksi pajak dan penghasilan</h2>
                     {/* Summary Cards */}
-                    <div className="grid grid-cols-2 gap-4 mb-8">
-                        <div className="p-5 rounded-2xl bg-blue-50 border border-blue-100">
-                            <p className="text-xs font-bold text-blue-500 uppercase tracking-wider mb-1">Take Home Pay (Tahun Ini)</p>
-                            <p className="text-2xl font-black text-slate-900">{formatCurrency(currentYearResult.takeHome)}</p>
-                            <p className="text-xs text-slate-500 mt-1">/ tahun</p>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-5">
+                            <p className="text-sm font-medium text-blue-800">Penghasilan bersih · tahun 1</p>
+                            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-950 tabular-nums">{formatCurrency(currentYearResult.takeHome)}</p>
+                            <p className="mt-1 text-xs text-slate-600">Perkiraan setahun setelah pajak dan iuran.</p>
                         </div>
-                        <div className="p-5 rounded-2xl bg-red-50 border border-red-100">
-                            <p className="text-xs font-bold text-red-500 uppercase tracking-wider mb-1">Pajak (Tahun Ini)</p>
-                            <p className="text-2xl font-black text-slate-900">{formatCurrency(currentYearResult.tax)}</p>
-                            <p className="text-xs text-slate-500 mt-1">Effective Rate: {((currentYearResult.tax / currentYearResult.gross) * 100).toFixed(1)}%</p>
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+                            <p className="text-sm font-medium text-slate-600">Estimasi pajak · tahun 1</p>
+                            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-950 tabular-nums">{formatCurrency(currentYearResult.tax)}</p>
+                            <p className="mt-1 text-xs text-slate-600">
+                                Tarif efektif: {currentYearResult.gross > 0 ? ((currentYearResult.tax / currentYearResult.gross) * 100).toFixed(1) : '0.0'}%
+                            </p>
                         </div>
                     </div>
 
                     {/* Chart */}
-                    <div className="flex-1 min-h-[300px] bg-slate-50 rounded-3xl p-6 border border-slate-100 relative">
-                        <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-2">
-                            <Activity size={16} className="text-blue-500" />
-                            Proyeksi 10 Tahun
-                        </h3>
-                        <ResponsiveContainer width="100%" height="85%">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+                        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900">
+                                    <Activity size={17} className="text-blue-600" />
+                                    Proyeksi penghasilan
+                                </h3>
+                                <p className="mt-1 text-xs text-slate-500">Nilai nominal dan daya beli berdasarkan asumsi Anda.</p>
+                            </div>
+                            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">10 tahun</span>
+                        </div>
+                        <div className="h-[320px] sm:h-[360px]">
+                        <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={projectionData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                 <defs>
                                     <linearGradient id="colorGross" x1="0" y1="0" x2="0" y2="1">
@@ -516,73 +541,85 @@ const TaxPlanner: React.FC = () => {
                                         <stop offset="95%" stopColor="#94a3b8" stopOpacity={0} />
                                     </linearGradient>
                                     <linearGradient id="colorTakeHome" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#22c55e" stopOpacity={0.3} />
-                                        <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="#2563eb" stopOpacity={0.22} />
+                                        <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
                                     </linearGradient>
                                     <linearGradient id="colorReal" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#eab308" stopOpacity={0.3} />
-                                        <stop offset="95%" stopColor="#eab308" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="#475569" stopOpacity={0.16} />
+                                        <stop offset="95%" stopColor="#475569" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
-                                <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: 10 }} />
+                                <XAxis dataKey="year" padding={{ left: 12, right: 12 }} axisLine={false} tickLine={false} tick={{ fontSize: 10 }} />
                                 <YAxis hide />
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                                 <Tooltip
                                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                                     formatter={(value: number) => formatCurrency(value)}
                                 />
-                                <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', paddingTop: '20px' }} />
-                                <Area type="monotone" dataKey="gross" stroke="#94a3b8" strokeWidth={2} fillOpacity={1} fill="url(#colorGross)" name="Gross Income" />
-                                <Area type="monotone" dataKey="takeHome" stroke="#22c55e" strokeWidth={3} fillOpacity={1} fill="url(#colorTakeHome)" name="Net Take Home" />
-                                <Area type="monotone" dataKey="realTakeHome" stroke="#eab308" strokeWidth={2} strokeDasharray="5 5" fillOpacity={1} fill="url(#colorReal)" name="Real Value (Daya Beli)" />
+                                <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', paddingTop: '16px' }} />
+                                <Area type="monotone" dataKey="gross" stroke="#94a3b8" strokeWidth={2} fillOpacity={1} fill="url(#colorGross)" name="Bruto" />
+                                <Area type="monotone" dataKey="takeHome" stroke="#2563eb" strokeWidth={3} fillOpacity={1} fill="url(#colorTakeHome)" name="Bersih nominal" />
+                                <Area type="monotone" dataKey="realTakeHome" stroke="#475569" strokeWidth={2} strokeDasharray="5 5" fillOpacity={1} fill="url(#colorReal)" name="Bersih setelah inflasi" />
                             </AreaChart>
                         </ResponsiveContainer>
+                        </div>
                     </div>
-                </div>
+                </section>
             </div>
         );
     };
 
     const renderScenarioTab = () => {
         return (
-            <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col lg:flex-row">
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(19rem,0.9fr)_minmax(0,1.1fr)]">
                 {/* Inputs */}
-                <div className="p-8 lg:p-10 lg:w-4/12 bg-slate-50/50 border-r border-slate-100 overflow-y-auto max-h-[800px]">
-                    <div className="mb-6 flex justify-between items-center">
-                        <h2 className="text-xl font-bold text-slate-900 tracking-tight">Skenario</h2>
+                <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <p className="mb-2 text-xs font-semibold tracking-wide text-blue-700">02 · PERBANDINGAN</p>
+                            <h2 className="text-xl font-bold tracking-tight text-slate-900">Skenario penghasilan</h2>
+                            <p className="mt-2 max-w-prose text-sm leading-6 text-slate-600">Sesuaikan jenis pekerjaan dan penghasilan tahunan untuk membandingkan estimasinya.</p>
+                        </div>
                         <button
+                            type="button"
                             onClick={addScenario}
-                            className="text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3.5 text-sm font-semibold text-blue-800 transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 active:translate-y-px"
                         >
-                            <PlusCircle size={14} /> Tambah
+                            <PlusCircle size={16} /> Tambah skenario
                         </button>
                     </div>
 
-                    <div className="space-y-6">
+                    <div className="space-y-4">
                         {scenarios.map((scenario, index) => (
-                            <div key={index} className="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm relative group hover:border-blue-300 transition-all">
+                            <article key={index} className="relative rounded-xl border border-slate-200 bg-slate-50/60 p-4 transition-colors hover:border-slate-300 sm:p-5">
+                                <div className="mb-4 flex items-center justify-between gap-3 pr-9">
+                                    <h3 className="text-sm font-semibold text-slate-800">{scenario.name || `Skenario ${index + 1}`}</h3>
+                                    <span className="text-xs tabular-nums text-slate-500">#{index + 1}</span>
+                                </div>
                                 {scenarios.length > 1 && (
                                     <button
+                                        type="button"
                                         onClick={() => removeScenario(index)}
-                                        className="absolute top-3 right-3 text-slate-300 hover:text-red-500 transition-colors"
+                                        aria-label={`Hapus ${scenario.name || `skenario ${index + 1}`}`}
+                                        className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
                                     >
-                                        <XCircle size={18} />
+                                        <XCircle size={17} />
                                     </button>
                                 )}
-                                <div className="space-y-3">
+                                <div className="space-y-4">
                                     <FormInput
-                                        label={`Nama Skenario ${index + 1}`}
+                                        label="Nama skenario"
                                         name="name"
                                         value={scenario.name}
-                                        onChange={(e: any) => handleScenarioChange(index, e)}
+                                        onChange={(e) => handleScenarioChange(index, e)}
                                         type="text"
                                         icon={<Target size={14} />}
                                     />
                                     <FormSelect
-                                        label="Tipe Pekerjaan"
+                                        label="Tipe pekerjaan"
                                         name="type"
                                         value={scenario.type}
-                                        onChange={(e: any) => handleScenarioChange(index, e)}
+                                        onChange={(e) => handleScenarioChange(index, e)}
                                         options={[
                                             { value: 'EMPLOYEE', label: 'Karyawan' },
                                             { value: 'FREELANCER', label: 'Freelancer (Norma)' },
@@ -590,19 +627,19 @@ const TaxPlanner: React.FC = () => {
                                         ]}
                                     />
                                     <FormInput
-                                        label="Penghasilan Bruto"
+                                        label="Penghasilan bruto (tahunan)"
                                         name="grossIncome"
                                         value={scenario.grossIncome}
-                                        onChange={(e: any) => handleScenarioChange(index, e)}
+                                        onChange={(e) => handleScenarioChange(index, e)}
                                         icon="Rp"
                                         isCurrency
                                     />
                                     {scenario.type !== 'EMPLOYEE' && (
                                         <FormInput
-                                            label="Pengeluaran Usaha"
+                                            label="Pengeluaran usaha (tahunan)"
                                             name="expenses"
                                             value={scenario.expenses}
-                                            onChange={(e: any) => handleScenarioChange(index, e)}
+                                            onChange={(e) => handleScenarioChange(index, e)}
                                             icon="Rp"
                                             isCurrency
                                         />
@@ -611,7 +648,7 @@ const TaxPlanner: React.FC = () => {
                                         label="Status PTKP"
                                         name="ptkpStatus"
                                         value={scenario.ptkpStatus}
-                                        onChange={(e: any) => handleScenarioChange(index, e)}
+                                        onChange={(e) => handleScenarioChange(index, e)}
                                         options={[
                                             { value: 'TK/0', label: 'TK/0' },
                                             { value: 'K/0', label: 'K/0' },
@@ -621,26 +658,28 @@ const TaxPlanner: React.FC = () => {
                                         ]}
                                     />
                                     {scenario.type === 'EMPLOYEE' && (
-                                        <label className="flex items-center gap-3 cursor-pointer pt-2">
-                                            <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${scenario.useBPJS ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-300'}`}>
-                                                {scenario.useBPJS && <Check size={12} strokeWidth={4} />}
-                                            </div>
-                                            <input type="checkbox" name="useBPJS" checked={scenario.useBPJS} onChange={(e) => handleScenarioChange(index, e)} className="hidden" />
-                                            <span className="text-xs font-bold text-slate-600">Hitung BPJS</span>
+                                        <label className="flex min-h-11 items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700">
+                                            <input type="checkbox" name="useBPJS" checked={scenario.useBPJS} onChange={(e) => handleScenarioChange(index, e)} className="h-4 w-4 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-4 focus:ring-blue-500/15" />
+                                            Hitung BPJS
                                         </label>
                                     )}
                                 </div>
-                            </div>
+                            </article>
                         ))}
                     </div>
-                </div>
+                </section>
 
                 {/* Comparison Results */}
-                <div className="lg:w-8/12 bg-white p-8 lg:p-10 flex flex-col">
-                    <h2 className="text-2xl font-bold text-slate-900 tracking-tight mb-8">Perbandingan Hasil</h2>
+                <section className="min-w-0 space-y-4">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                        <div className="mb-4">
+                            <p className="mb-2 text-xs font-semibold tracking-wide text-blue-700">HASIL ESTIMASI</p>
+                            <h2 className="text-xl font-bold tracking-tight text-slate-900">Perbandingan tahunan</h2>
+                            <p className="mt-2 text-sm text-slate-600">Pajak, BPJS, dan penghasilan bersih untuk setiap skenario.</p>
+                        </div>
 
                     {/* Chart */}
-                    <div className="h-[300px] w-full mb-10">
+                    <div className="h-[300px] w-full" role="img" aria-label="Grafik perbandingan estimasi pajak, BPJS, dan penghasilan bersih">
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart
                                 data={scenarios.map(s => ({
@@ -658,23 +697,24 @@ const TaxPlanner: React.FC = () => {
                                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                                     formatter={(value: number) => formatCurrency(value)}
                                 />
-                                <Legend />
-                                <Bar dataKey="tax" fill="#ef4444" name="Pajak" stackId="a" radius={[0, 0, 4, 4]} />
-                                <Bar dataKey="bpjs" fill="#64748b" name="BPJS" stackId="a" />
-                                <Bar dataKey="net" fill="#22c55e" name="Net Take Home" stackId="a" radius={[4, 4, 0, 0]} />
+                                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                                <Bar dataKey="tax" fill="#64748b" name="Pajak" stackId="a" radius={[0, 0, 4, 4]} />
+                                <Bar dataKey="bpjs" fill="#bfdbfe" name="BPJS" stackId="a" />
+                                <Bar dataKey="net" fill="#2563eb" name="Penghasilan bersih" stackId="a" radius={[4, 4, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
+                    </div>
 
                     {/* Detailed Table */}
-                    <div className="overflow-hidden rounded-2xl border border-slate-200">
-                        <table className="min-w-full divide-y divide-slate-200">
+                    <div role="region" aria-label="Tabel hasil perbandingan skenario" tabIndex={0} className="overflow-x-auto rounded-2xl border border-slate-200 bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20">
+                        <table className="min-w-[680px] w-full divide-y divide-slate-200">
                             <thead className="bg-slate-50">
                                 <tr>
-                                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Skenario</th>
-                                    <th className="px-6 py-4 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Bruto</th>
-                                    <th className="px-6 py-4 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Pajak</th>
-                                    <th className="px-6 py-4 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Netto</th>
+                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Skenario</th>
+                                    <th className="px-4 py-3 text-right text-xs font-semibold text-slate-600">Bruto</th>
+                                    <th className="px-4 py-3 text-right text-xs font-semibold text-slate-600">Pajak</th>
+                                    <th className="px-4 py-3 text-right text-xs font-semibold text-slate-600">Bersih</th>
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-slate-200">
@@ -682,17 +722,19 @@ const TaxPlanner: React.FC = () => {
                                     const result = calculateScenario(scenario);
                                     return (
                                         <tr key={index} className="hover:bg-slate-50 transition-colors">
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="text-sm font-bold text-slate-900">{scenario.name}</div>
-                                                <div className="text-xs text-slate-500">{scenario.type}</div>
+                                            <td className="px-4 py-4 whitespace-nowrap">
+                                                <div className="text-sm font-semibold text-slate-900">{scenario.name || `Skenario ${index + 1}`}</div>
+                                                <div className="text-xs text-slate-500">
+                                                    {scenario.type === 'EMPLOYEE' ? 'Karyawan' : scenario.type === 'FREELANCER' ? 'Freelancer' : 'UMKM'}
+                                                </div>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium text-slate-600">
+                                            <td className="px-4 py-4 whitespace-nowrap text-right text-sm font-medium text-slate-700 tabular-nums">
                                                 {formatCurrency(scenario.grossIncome)}
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-red-500">
+                                            <td className="px-4 py-4 whitespace-nowrap text-right text-sm font-medium text-slate-700 tabular-nums">
                                                 {formatCurrency(result.tax)}
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-emerald-600">
+                                            <td className="px-4 py-4 whitespace-nowrap text-right text-sm font-semibold text-blue-700 tabular-nums">
                                                 {formatCurrency(result.net)}
                                             </td>
                                         </tr>
@@ -701,95 +743,152 @@ const TaxPlanner: React.FC = () => {
                             </tbody>
                         </table>
                     </div>
-                </div>
+                </section>
             </div>
         );
     };
 
-    const renderRecommendationTab = () => (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="bg-white p-8 rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-lg hover:shadow-blue-200/50 transition-all group">
-                <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-6 group-hover:scale-110 transition-transform">
-                    <Lightbulb size={28} />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">Freelancer vs Karyawan</h3>
-                <p className="text-slate-600 text-sm leading-relaxed mb-6">
-                    Jika penghasilan Anda di atas Rp 250 Juta/tahun, menjadi Freelancer dengan NPPN (Norma) seringkali lebih hemat pajak dibandingkan Karyawan karena hanya 50% penghasilan yang dihitung pajak.
-                </p>
-                <div className="flex items-center gap-2 text-xs font-bold text-blue-600 uppercase tracking-wide">
-                    Tips Strategi <ArrowRight size={14} />
-                </div>
-            </div >
+    const renderRecommendationTab = () => {
+        const rankedScenarios = scenarios
+            .map((scenario) => ({ scenario, result: calculateScenario(scenario) }))
+            .sort((a, b) => b.result.net - a.result.net);
+        const leadingScenario = rankedScenarios[0];
+        const scenarioTypeLabel = leadingScenario.scenario.type === 'EMPLOYEE'
+            ? 'Karyawan'
+            : leadingScenario.scenario.type === 'FREELANCER'
+                ? 'Freelancer'
+                : 'UMKM';
 
-            <div className="bg-white p-8 rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-lg hover:shadow-purple-200/50 transition-all group">
-                <div className="w-14 h-14 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 mb-6 group-hover:scale-110 transition-transform">
-                    <Briefcase size={28} />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">Manfaat PT Perorangan</h3>
-                <p className="text-slate-600 text-sm leading-relaxed mb-6">
-                    Untuk omzet di bawah Rp 4.8 Miliar, mendirikan PT Perorangan memungkinkan Anda menggunakan tarif UMKM 0.5% Final. Ini jauh lebih rendah dibanding tarif progresif pribadi yang bisa mencapai 35%.
-                </p>
-                <div className="flex items-center gap-2 text-xs font-bold text-purple-600 uppercase tracking-wide">
-                    Tips Legalitas <ArrowRight size={14} />
-                </div>
-            </div>
+        return (
+            <div className="space-y-5">
+                <section className="relative overflow-hidden rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
+                    <div className="pointer-events-none absolute -right-14 -top-20 h-64 w-64 rounded-full bg-blue-500/15 blur-3xl" />
+                    <div className="relative grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+                        <div>
+                            <p className="mb-3 text-xs font-semibold tracking-wide text-blue-200">RINGKASAN SKENARIO</p>
+                            <h2 className="max-w-xl text-2xl font-bold tracking-tight sm:text-3xl">Nilai bersih tertinggi di skenario saat ini</h2>
+                            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
+                                Ini hanya perbandingan angka yang Anda masukkan, bukan rekomendasi untuk mengubah status pekerjaan atau bentuk usaha.
+                            </p>
+                        </div>
+                        <div className="min-w-52 rounded-xl border border-white/10 bg-white/5 p-4">
+                            <p className="text-sm text-slate-300">{leadingScenario.scenario.name || scenarioTypeLabel}</p>
+                            <p className="mt-2 text-2xl font-bold tabular-nums">{formatCurrency(leadingScenario.result.net)}</p>
+                            <p className="mt-1 text-xs text-slate-400">Estimasi bersih setahun · {scenarioTypeLabel}</p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setActiveTab('SCENARIO')}
+                        className="relative mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-slate-900 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/30 active:translate-y-px"
+                    >
+                        Tinjau perbandingan <ArrowRight size={16} />
+                    </button>
+                </section>
 
-            <div className="bg-white p-8 rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-lg hover:shadow-emerald-200/50 transition-all group">
-                <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 mb-6 group-hover:scale-110 transition-transform">
-                    <DollarSign size={28} />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">Optimalisasi Tunjangan</h3>
-                <p className="text-slate-600 text-sm leading-relaxed mb-6">
-                    Minta perusahaan memberikan tunjangan dalam bentuk Natura (Fasilitas) seperti tempat tinggal atau kendaraan dinas, karena di aturan terbaru Natura tertentu bebas pajak bagi karyawan.
+                <section aria-labelledby="next-steps-heading">
+                    <div className="mb-4">
+                        <p className="mb-1 text-xs font-semibold tracking-wide text-blue-700">LANGKAH BERIKUTNYA</p>
+                        <h3 id="next-steps-heading" className="text-lg font-bold tracking-tight text-slate-900">Uji asumsi sebelum mengambil keputusan</h3>
+                    </div>
+                    <div className="grid gap-4 md:grid-cols-2">
+                        <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                            <div className="flex items-start gap-4">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                                    <Scale size={19} />
+                                </span>
+                                <div>
+                                    <h4 className="font-semibold text-slate-900">Bandingkan sumber penghasilan</h4>
+                                    <p className="mt-2 text-sm leading-6 text-slate-600">Periksa kembali penghasilan bruto, biaya usaha, status PTKP, dan iuran yang berlaku untuk tiap skenario.</p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('SCENARIO')}
+                                className="mt-5 inline-flex min-h-10 items-center gap-2 self-start rounded-lg px-2 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
+                            >
+                                Buka komparasi <ArrowRight size={15} />
+                            </button>
+                        </article>
+
+                        <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                            <div className="flex items-start gap-4">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                                    <TrendingUp size={19} />
+                                </span>
+                                <div>
+                                    <h4 className="font-semibold text-slate-900">Uji kenaikan gaji dan inflasi</h4>
+                                    <p className="mt-2 text-sm leading-6 text-slate-600">Gunakan proyeksi untuk melihat bagaimana asumsi pertumbuhan mengubah penghasilan nominal dan daya beli.</p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('PROJECTION')}
+                                className="mt-5 inline-flex min-h-10 items-center gap-2 self-start rounded-lg px-2 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
+                            >
+                                Buka proyeksi <ArrowRight size={15} />
+                            </button>
+                        </article>
+                    </div>
+                </section>
+
+                <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-600">
+                    Hasil bersifat estimasi dan mengikuti asumsi simulator. Verifikasi peraturan dan kondisi pajak Anda sebelum mengambil keputusan.
                 </p>
-                <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 uppercase tracking-wide">
-                    Tips Gaji <ArrowRight size={14} />
-                </div>
             </div>
-        </div >
-    );
+        );
+    };
 
     return (
-        <div className="max-w-6xl mx-auto">
-            {activeTab !== 'RECOMMENDATION' && <div className="flex justify-end mb-4 no-print"><button type="button" data-report-trigger onClick={() => setIsReportOpen(true)} className="report-button report-button-secondary">Pratinjau laporan</button></div>}
-            {/* Navigation Tabs */}
-            <div className="flex justify-center mb-8">
-                <div className="bg-slate-100 p-1.5 rounded-2xl border border-slate-200/70 inline-flex gap-1 max-w-full overflow-x-auto slim-scrollbar">
+        <div className="mx-auto max-w-7xl space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-slate-600">Pilih alat, masukkan asumsi, lalu tinjau estimasi Anda.</p>
+                {activeTab !== 'RECOMMENDATION' && (
                     <button
-                        onClick={() => setActiveTab('PROJECTION')}
-                        className={`px-6 py-3 rounded-xl text-sm font-bold transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'PROJECTION'
-                            ? 'bg-blue-600 text-white shadow-sm'
-                            : 'text-slate-600 hover:bg-white hover:text-slate-900'
-                            }`}
+                        type="button"
+                        data-report-trigger
+                        onClick={() => setIsReportOpen(true)}
+                        className="report-button report-button-secondary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
                     >
-                        <TrendingUp size={18} />
-                        Simulator Proyeksi
+                        Pratinjau laporan
                     </button>
-                    <button
-                        onClick={() => setActiveTab('SCENARIO')}
-                        className={`px-6 py-3 rounded-xl text-sm font-bold transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'SCENARIO'
-                            ? 'bg-blue-600 text-white shadow-sm'
-                            : 'text-slate-600 hover:bg-white hover:text-slate-900'
-                            }`}
-                    >
-                        <Scale size={18} />
-                        Komparasi
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('RECOMMENDATION')}
-                        className={`px-6 py-3 rounded-xl text-sm font-bold transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'RECOMMENDATION'
-                            ? 'bg-blue-600 text-white shadow-sm'
-                            : 'text-slate-600 hover:bg-white hover:text-slate-900'
-                            }`}
-                    >
-                        <Target size={18} />
-                        Rekomendasi
-                    </button>
-                </div>
+                )}
             </div>
 
-            {/* Content Area */}
-            <div className="min-h-[400px] animate-enter">
+            <nav aria-label="Alat perencanaan pajak" className="grid grid-cols-1 gap-2 rounded-2xl border border-slate-200 bg-slate-100/80 p-2 sm:grid-cols-3">
+                {([
+                    { id: 'PROJECTION', step: '01', label: 'Proyeksi', description: 'Lihat perubahan 10 tahun', icon: <TrendingUp size={18} /> },
+                    { id: 'SCENARIO', step: '02', label: 'Komparasi', description: 'Bandingkan pilihan', icon: <Scale size={18} /> },
+                    { id: 'RECOMMENDATION', step: '03', label: 'Ringkasan', description: 'Tinjau hasil & langkah', icon: <Target size={18} /> },
+                ] as const).map((tab) => {
+                    const isActive = activeTab === tab.id;
+
+                    return (
+                        <button
+                            key={tab.id}
+                            type="button"
+                            aria-pressed={isActive}
+                            aria-controls="planner-content"
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`flex min-h-[76px] items-center gap-3 rounded-xl px-3 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 active:translate-y-px sm:px-4 ${isActive
+                                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
+                                }`}
+                        >
+                            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isActive ? 'bg-blue-50 text-blue-700' : 'bg-white text-slate-500'}`}>
+                                {tab.icon}
+                            </span>
+                            <span className="min-w-0">
+                                <span className="block text-sm font-semibold">{tab.label}</span>
+                                <span className={`mt-0.5 block text-xs ${isActive ? 'text-slate-600' : 'text-slate-500'}`}>{tab.description}</span>
+                            </span>
+                            <span className="ml-auto hidden text-xs font-medium tabular-nums text-slate-400 sm:inline">{tab.step}</span>
+                        </button>
+                    );
+                })}
+            </nav>
+
+            <div id="planner-content" className="min-h-[400px] animate-enter">
                 {activeTab === 'PROJECTION' && renderProjectionTab()}
                 {activeTab === 'SCENARIO' && renderScenarioTab()}
                 {activeTab === 'RECOMMENDATION' && renderRecommendationTab()}
