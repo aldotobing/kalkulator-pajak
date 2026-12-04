@@ -1,17 +1,104 @@
 import ReportModal from './ReportModal';
 import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 
-import React, { useState, useEffect } from 'react';
+import React, { useId, useLayoutEffect, useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { getHistory, clearHistory, deleteHistoryItem } from '../services/historyService';
 import { HistoryItem, TaxType } from '../types';
 import { formatCurrency } from '../services/taxLogic';
 import { History, Trash2, Clock, Calendar, ArrowRight, X, Printer, Check, Calculator, FileText } from './Icons';
 
+type DeleteConfirmationTarget =
+  | { kind: 'item'; item: HistoryItem }
+  | { kind: 'all'; count: number };
+
+interface DeleteConfirmationDialogProps {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({
+  title,
+  description,
+  confirmLabel,
+  onCancel,
+  onConfirm,
+}) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    cancelButtonRef.current?.focus();
+
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, []);
+
+  return createPortal(
+    <dialog
+      ref={dialogRef}
+      className="w-[calc(100%-2rem)] max-w-md rounded-[1.75rem] border border-white/80 bg-white p-0 text-slate-900 shadow-[0_24px_64px_rgba(15,23,42,0.2)] backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm"
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onCancel();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onCancel();
+      }}
+    >
+      <div className="p-6 sm:p-7">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+          <Trash2 size={19} aria-hidden="true" />
+        </div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-red-700">Konfirmasi penghapusan</p>
+        <h2 id={titleId} className="mt-1 text-xl font-bold tracking-tight text-slate-950">{title}</h2>
+        <p id={descriptionId} className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button
+            ref={cancelButtonRef}
+            type="button"
+            onClick={onCancel}
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+          >
+            <Trash2 size={16} aria-hidden="true" />
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </dialog>,
+    document.body,
+  );
+};
+
 const HistoryPage: React.FC = () => {
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [selectedItem, setSelectedItem] = useState<HistoryItem | null>(null);
+  const [deleteConfirmation, setDeleteConfirmation] = useState<DeleteConfirmationTarget | null>(null);
 
   useEffect(() => {
     setHistory(getHistory());
@@ -25,19 +112,29 @@ const HistoryPage: React.FC = () => {
     return () => { document.body.style.overflow = previousOverflow; };
   }, [selectedItem]);
 
-  const handleDelete = (e: React.MouseEvent | null, id: string) => {
+  const requestDelete = (e: React.MouseEvent | null, item: HistoryItem) => {
     if (e) e.stopPropagation();
-    const updated = deleteHistoryItem(id);
-    setHistory(updated);
-    if (selectedItem?.id === id) setSelectedItem(null);
+    setDeleteConfirmation({ kind: 'item', item });
   };
 
-  const handleClearAll = () => {
-    if (window.confirm('Apakah Anda yakin ingin menghapus semua riwayat?')) {
+  const handleConfirmDelete = () => {
+    if (!deleteConfirmation) return;
+
+    if (deleteConfirmation.kind === 'all') {
       clearHistory();
       setHistory([]);
       setSelectedItem(null);
+    } else {
+      const updated = deleteHistoryItem(deleteConfirmation.item.id);
+      setHistory(updated);
+      if (selectedItem?.id === deleteConfirmation.item.id) setSelectedItem(null);
     }
+
+    setDeleteConfirmation(null);
+  };
+
+  const handleClearAll = () => {
+    setDeleteConfirmation({ kind: 'all', count: history.length });
   };
 
   const formatDate = (timestamp: number) => {
@@ -118,6 +215,7 @@ const HistoryPage: React.FC = () => {
               Pratinjau laporan
             </button>
             <button
+              type="button"
               onClick={handleClearAll}
               className="flex items-center gap-2 px-4 py-2 bg-red-50 hover:bg-red-100 text-red-500 border border-red-200 rounded-xl transition-colors text-sm font-bold"
             >
@@ -170,9 +268,11 @@ const HistoryPage: React.FC = () => {
                        <span className="text-lg md:text-xl font-extrabold text-slate-800">{formatCurrency(item.resultAmount)}</span>
                      </div>
                      
-                     <button 
-                       onClick={(e) => handleDelete(e, item.id)}
+                     <button
+                       type="button"
+                       onClick={(e) => requestDelete(e, item)}
                        className="p-2 md:p-3 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors shrink-0 no-print"
+                       aria-label={`Hapus ${item.title}`}
                        title="Hapus"
                      >
                        <Trash2 size={18} className="md:w-5 md:h-5" />
@@ -227,7 +327,7 @@ const HistoryPage: React.FC = () => {
            </p>
          </ReportNotes>
        </ReportModal>
-       {selectedItem && selectedItem.type !== TaxType.INVOICE && <ReportModal isOpen onClose={() => setSelectedItem(null)} onDelete={() => handleDelete(null, selectedItem.id)} title={selectedItem.title} subtitle={`Tersimpan ${formatDate(selectedItem.timestamp)}`}>
+       {selectedItem && selectedItem.type !== TaxType.INVOICE &&        <ReportModal isOpen onClose={() => setSelectedItem(null)} onDelete={() => requestDelete(null, selectedItem)} title={selectedItem.title} subtitle={`Tersimpan ${formatDate(selectedItem.timestamp)}`}>
           <ReportSection title="Ringkasan"><p>{selectedItem.summary}</p></ReportSection>
           <ReportTotal label={selectedItem.type === TaxType.TAX_HEALTH ? 'Skor simulasi' : selectedItem.type === TaxType.SIMULATION ? 'Estimasi gaji bruto' : 'Hasil perhitungan tersimpan'} value={selectedItem.type === TaxType.TAX_HEALTH ? `${selectedItem.resultAmount} / 100` : formatCurrency(selectedItem.resultAmount)} />
           <ReportSection title="Rincian tersimpan">{renderDetailsContent(selectedItem.details)}</ReportSection>
@@ -322,7 +422,7 @@ const HistoryPage: React.FC = () => {
                        Tutup
                     </button>
                     <button 
-                       onClick={(e) => handleDelete(null, selectedItem.id)}
+                       onClick={(e) => requestDelete(e, selectedItem)}
                        className="px-4 md:px-6 py-3 rounded-xl bg-red-50 text-red-500 font-bold border border-red-100 hover:bg-red-100 transition-colors text-sm md:text-base order-2"
                     >
                        Hapus
@@ -339,6 +439,17 @@ const HistoryPage: React.FC = () => {
              </div>
           </div>,
           document.body
+       )}
+       {deleteConfirmation && (
+          <DeleteConfirmationDialog
+             title={deleteConfirmation.kind === 'all' ? 'Hapus semua riwayat?' : 'Hapus riwayat ini?'}
+             description={deleteConfirmation.kind === 'all'
+                ? `Semua ${deleteConfirmation.count} perhitungan tersimpan akan dihapus permanen.`
+                : `“${deleteConfirmation.item.title}” akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`}
+             confirmLabel={deleteConfirmation.kind === 'all' ? 'Hapus semua' : 'Hapus'}
+             onCancel={() => setDeleteConfirmation(null)}
+             onConfirm={handleConfirmDelete}
+          />
        )}
     </div>
   );
