@@ -143,7 +143,7 @@ const PAGE_HEADERS: Record<Tab, { title: string; description: string }> = {
   },
   PPN: {
     title: 'Kalkulator PPN',
-    description: 'Hitung estimasi Pajak Pertambahan Nilai (PPN) dari Dasar Pengenaan Pajak (DPP), dengan opsi perhitungan inklusif atau eksklusif.'
+    description: 'Hitung nominal PPN dan total pembayaran dari Dasar Pengenaan Pajak (DPP).'
   },
   PPNBM: {
     title: 'Kalkulator PPnBM',
