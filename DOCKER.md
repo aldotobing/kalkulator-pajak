@@ -102,10 +102,10 @@ Dockerfile menggunakan **multi-stage build** untuk optimasi:
    - Output: `/app/dist`
 
 2. **Stage 2 (Production)**:
-   - Base image: `nginx:alpine`
+   - Base image: `nginx:alpine-slim`
    - Copy built assets dari stage 1
    - Serve dengan nginx
-   - Final image size: ~25MB (sangat ringan!)
+   - Ukuran image lokal: sekitar 31 MB untuk amd64 (berbeda menurut arsitektur)
 
 ## 📦 Production Features
 

@@ -13,9 +13,9 @@ This document summarizes all Docker-related files added to the project for produ
 - ✅ Multi-stage build (builder + production)
 - ✅ Node.js 20 Alpine (minimal size)
 - ✅ pnpm package manager
-- ✅ Nginx Alpine for serving
+- ✅ Nginx Alpine Slim for serving
 - ✅ Health check endpoint
-- ✅ ~25MB final image size
+- ✅ ~31MB final image size on amd64 (varies by architecture)
 
 **Build Command**:
 ```bash
@@ -204,9 +204,9 @@ docker run -d -p 8080:80 --name kalkulator-pajak-pro kalkulator-pajak-pro:latest
 
 | Stage | Size | Description |
 |-------|------|-------------|
-| Builder (node:20-alpine) | ~180MB | Build environment |
-| Production (nginx:alpine) | ~25MB | Final image |
-| **Savings** | **86%** | Multi-stage optimization |
+| Previous production image (nginx:alpine) | ~104MB | Local amd64 Docker image |
+| Slim production image (nginx:alpine-slim) | ~31MB | Local amd64 Docker image |
+| **Reduction** | **~70%** | Measured with `docker image ls`; varies by platform |
 
 ---
 
