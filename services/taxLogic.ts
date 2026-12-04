@@ -238,6 +238,33 @@ export const calculateTERDetails = (data: PPh21State) => {
   };
 };
 
+export const calculatePPh21TaxFromNetIncome = (netIncome: number, ptkp: number) => {
+  const pkp = Math.max(0, Math.floor((netIncome - ptkp) / 1000) * 1000);
+  let remainingPkp = pkp;
+  let totalTax = 0;
+  const taxLayers: { layer: string; rate: number; amount: number }[] = [];
+  let previousLimit = 0;
+
+  for (const bracket of PPH21_BRACKETS) {
+    if (remainingPkp <= 0) break;
+    const range = bracket.limit - previousLimit;
+    const taxableAmount = Math.min(remainingPkp, range);
+    const taxForLayer = taxableAmount * bracket.rate;
+
+    taxLayers.push({
+      layer: `${bracket.rate * 100}%`,
+      rate: bracket.rate,
+      amount: taxForLayer
+    });
+
+    totalTax += taxForLayer;
+    remainingPkp -= taxableAmount;
+    previousLimit = bracket.limit;
+  }
+
+  return { pkp, totalTax, taxLayers };
+};
+
 // Annual Calculation (Pasal 17) for December / Yearly View
 export const calculatePPh21 = (data: PPh21State): PPh21Result => {
   // 1. Determine Monthly Basis (TER)
@@ -282,32 +309,9 @@ export const calculatePPh21 = (data: PPh21State): PPh21Result => {
   const childCount = Math.min(data.children, MAX_CHILDREN);
   ptkp += childCount * PTKP_PER_CHILD;
 
-  // PKP
-  let pkp = Math.floor((netIncome - ptkp) / 1000) * 1000;
-  if (pkp < 0) pkp = 0;
-
-  // Tax Layers (Pasal 17)
-  let remainingPkp = pkp;
-  let totalTax = 0;
-  const taxLayers = [];
-  let previousLimit = 0;
-
-  for (const bracket of PPH21_BRACKETS) {
-    if (remainingPkp <= 0) break;
-    const range = bracket.limit - previousLimit;
-    const taxableAmount = Math.min(remainingPkp, range);
-    const taxForLayer = taxableAmount * bracket.rate;
-    
-    taxLayers.push({
-      layer: `${(bracket.rate * 100)}%`,
-      rate: bracket.rate,
-      amount: taxForLayer
-    });
-
-    totalTax += taxForLayer;
-    remainingPkp -= taxableAmount;
-    previousLimit = bracket.limit;
-  }
+  const annualTaxBreakdown = calculatePPh21TaxFromNetIncome(netIncome, ptkp);
+  const { pkp, taxLayers } = annualTaxBreakdown;
+  let totalTax = annualTaxBreakdown.totalTax;
 
   // NPWP Penalty
   if (!data.hasNPWP) {

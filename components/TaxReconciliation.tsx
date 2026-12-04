@@ -1,8 +1,20 @@
 import ReportModal from './ReportModal';
 import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 import React, { useState, useEffect } from 'react';
-import { MaritalStatus } from '../types';
-import { formatCurrency } from '../services/taxLogic';
+import { MaritalStatus, PPh21Method } from '../types';
+import {
+    calculatePPh21TaxFromNetIncome,
+    calculateTERDetails,
+    formatCurrency,
+} from '../services/taxLogic';
+import {
+    BIAYA_JABATAN_RATE,
+    MAX_BIAYA_JABATAN_ANNUAL,
+    MAX_CHILDREN,
+    PTKP_BASE,
+    PTKP_MARRIED,
+    PTKP_PER_CHILD,
+} from '../constants';
 import { AlertCircle, Calendar, CheckCircle, ChevronDown, ClipboardList, Copy, FileText, Info, RefreshCw, TrendingUp } from 'lucide-react';
 
 interface MonthlyData {
@@ -10,6 +22,8 @@ interface MonthlyData {
     grossSalary: number;
     allowance: number;
     bonus: number;
+    pensionContribution: number;
+    zakat: number;
     withholding: number; // Actual tax withheld (from payslip)
 }
 
@@ -23,6 +37,27 @@ interface ReconciliationState {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
 
+const createEmptyMonth = (month: number): MonthlyData => ({
+    month,
+    grossSalary: 0,
+    allowance: 0,
+    bonus: 0,
+    pensionContribution: 0,
+    zakat: 0,
+    withholding: 0,
+});
+
+const createEmptyState = (year: number): ReconciliationState => ({
+    year,
+    ptkpStatus: MaritalStatus.TK,
+    dependents: 0,
+    hasNPWP: true,
+    monthlyData: Array.from({ length: 12 }, (_, index) => createEmptyMonth(index + 1)),
+});
+
+const hasMonthlyData = (month: MonthlyData) =>
+    month.grossSalary + month.allowance + month.bonus + month.pensionContribution + month.zakat + month.withholding > 0;
+
 const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = ({ onContextUpdate }) => {
     const [isReportOpen, setIsReportOpen] = useState(false);
     const currentYear = new Date().getFullYear();
@@ -30,26 +65,24 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
     const [expandedMonth, setExpandedMonth] = useState<number | null>(currentMonth + 1);
 
     const [state, setState] = useState<ReconciliationState>(() => {
-        // Load from localStorage
         const saved = localStorage.getItem(`taxReconciliation_${currentYear}`);
         if (saved) {
-            return JSON.parse(saved);
+            const parsed = JSON.parse(saved) as Partial<ReconciliationState>;
+
+            return {
+                year: parsed.year ?? currentYear,
+                ptkpStatus: parsed.ptkpStatus ?? MaritalStatus.TK,
+                dependents: parsed.dependents ?? 0,
+                hasNPWP: parsed.hasNPWP ?? true,
+                monthlyData: Array.from({ length: 12 }, (_, index) => ({
+                    ...createEmptyMonth(index + 1),
+                    ...parsed.monthlyData?.find(month => month.month === index + 1),
+                    month: index + 1,
+                })),
+            };
         }
 
-        // Initialize empty state
-        return {
-            year: currentYear,
-            ptkpStatus: MaritalStatus.TK,
-            dependents: 0,
-            hasNPWP: true,
-            monthlyData: Array.from({ length: 12 }, (_, i) => ({
-                month: i + 1,
-                grossSalary: 0,
-                allowance: 0,
-                bonus: 0,
-                withholding: 0
-            }))
-        };
+        return createEmptyState(currentYear);
     });
 
     // Save to localStorage whenever state changes
@@ -57,81 +90,101 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
         localStorage.setItem(`taxReconciliation_${currentYear}`, JSON.stringify(state));
     }, [state, currentYear]);
 
-    // Calculate PTKP
     const calculatePTKP = () => {
-        let ptkp = 54000000; // TK/0 base
-        if (state.ptkpStatus === MaritalStatus.K) ptkp += 4500000;
-        ptkp += state.dependents * 4500000;
+        let ptkp = PTKP_BASE;
+        if (state.ptkpStatus === MaritalStatus.K) ptkp += PTKP_MARRIED;
+        ptkp += Math.min(Math.max(state.dependents, 0), MAX_CHILDREN) * PTKP_PER_CHILD;
         return ptkp;
     };
 
-    // Calculate annual tax using Pasal 17 (actual liability)
-    const calculateAnnualTax = (annualIncome: number) => {
-        const ptkp = calculatePTKP();
-        const pkp = Math.max(0, annualIncome - ptkp);
-
-        let tax = 0;
-        if (pkp <= 60000000) {
-            tax = pkp * 0.05;
-        } else if (pkp <= 250000000) {
-            tax = 60000000 * 0.05 + (pkp - 60000000) * 0.15;
-        } else if (pkp <= 500000000) {
-            tax = 60000000 * 0.05 + 190000000 * 0.15 + (pkp - 250000000) * 0.25;
-        } else if (pkp <= 5000000000) {
-            tax = 60000000 * 0.05 + 190000000 * 0.15 + 250000000 * 0.25 + (pkp - 500000000) * 0.30;
-        } else {
-            tax = 60000000 * 0.05 + 190000000 * 0.15 + 250000000 * 0.25 + 4500000000 * 0.30 + (pkp - 5000000000) * 0.35;
-        }
-
-        return state.hasNPWP ? tax : tax * 1.2;
-    };
-
-    // Calculate YTD values
-    const calculateYTD = () => {
-        let ytdMonthlyIncome = 0; // Sum of actual monthly income
-        let ytdWithholding = 0;
-        let monthCount = 0;
-
-        state.monthlyData.forEach((month, idx) => {
-            if (idx <= currentMonth) { // Only count months up to current
-                ytdMonthlyIncome += (month.grossSalary + month.allowance + month.bonus);
-                ytdWithholding += month.withholding;
-                monthCount++;
-            }
+    const calculateExpectedTER = (
+        month: MonthlyData,
+        profile: Pick<ReconciliationState, 'ptkpStatus' | 'dependents' | 'hasNPWP'> = state
+    ) => {
+        const ter = calculateTERDetails({
+            grossSalary: month.grossSalary + month.bonus,
+            allowance: month.allowance,
+            thrBonus: 0,
+            maritalStatus: profile.ptkpStatus,
+            children: profile.dependents,
+            hasNPWP: profile.hasNPWP,
+            payPeriod: 'MONTHLY',
+            includeBiayaJabatan: true,
+            includeJKK_JKM: false,
+            method: PPh21Method.GROSS,
+            zakat: month.zakat,
+            manualPensionFee: month.pensionContribution,
         });
 
-        // Annualize: project full year income based on YTD average
-        const annualIncome = monthCount > 0 ? (ytdMonthlyIncome / monthCount) * 12 : 0;
-        const ytdActualTax = calculateAnnualTax(annualIncome);
+        return Math.round(ter.tax * (profile.hasNPWP ? 1 : 1.2));
+    };
 
-        // Calculate what the tax SHOULD be for the months that have passed
-        const ytdExpectedTax = (ytdActualTax / 12) * monthCount;
-        const difference = ytdWithholding - ytdExpectedTax;
+    const calculateAnnualTax = (
+        annualIncome: number,
+        biayaJabatan: number,
+        pensionDeduction: number,
+        annualZakat: number
+    ) => {
+        const ptkp = calculatePTKP();
+        const netIncomeBeforeFloor = annualIncome - biayaJabatan - pensionDeduction - annualZakat;
+        const netIncome = Math.max(0, netIncomeBeforeFloor);
+        const annualTax = calculatePPh21TaxFromNetIncome(netIncome, ptkp);
 
         return {
-            ytdIncome: annualIncome,
-            ytdWithholding,
-            ytdActualTax: ytdExpectedTax, // This is YTD expected, not full year
-            difference
+            annualIncome,
+            biayaJabatan,
+            pensionDeduction,
+            annualZakat,
+            netIncome,
+            deductionsExceedGross: netIncomeBeforeFloor < 0,
+            ptkp,
+            pkp: annualTax.pkp,
+            totalAnnualTax: annualTax.totalTax * (state.hasNPWP ? 1 : 1.2),
         };
     };
 
-    // Project December adjustment
+    const calculateYTD = () => {
+        let ytdWithholding = 0;
+        let expectedTER = 0;
+        const periodMonths = Math.min(currentMonth + 1, 11);
+        let monthsWithData = 0;
+
+        state.monthlyData.slice(0, periodMonths).forEach(month => {
+            ytdWithholding += month.withholding;
+            expectedTER += calculateExpectedTER(month);
+            if (hasMonthlyData(month)) monthsWithData++;
+        });
+
+        return {
+            ytdWithholding,
+            expectedTER,
+            difference: ytdWithholding - expectedTER,
+            periodMonths,
+            monthsWithData,
+        };
+    };
+
     const projectDecember = () => {
-        // Sum all 12 months of income
-        const totalMonthlyIncome = state.monthlyData.reduce((sum, m) =>
-            sum + m.grossSalary + m.allowance + m.bonus, 0
+        const annualIncome = state.monthlyData.reduce(
+            (sum, month) => sum + month.grossSalary + month.allowance + month.bonus,
+            0
         );
+        const biayaJabatan = state.monthlyData.reduce((sum, month) => {
+            const monthlyIncome = month.grossSalary + month.allowance + month.bonus;
+            return sum + Math.min(monthlyIncome * BIAYA_JABATAN_RATE, MAX_BIAYA_JABATAN_ANNUAL / 12);
+        }, 0);
+        const pensionDeduction = state.monthlyData.reduce((sum, month) => sum + month.pensionContribution, 0);
+        const annualZakat = state.monthlyData.reduce((sum, month) => sum + month.zakat, 0);
+        const annualTax = calculateAnnualTax(annualIncome, biayaJabatan, pensionDeduction, annualZakat);
+        const janNovWithholding = state.monthlyData.slice(0, 11).reduce((sum, month, index) => {
+            return sum + (index <= currentMonth ? month.withholding : calculateExpectedTER(month));
+        }, 0);
 
-        // Calculate average monthly income and annualize
-        const avgMonthlyIncome = totalMonthlyIncome / 12;
-        const annualIncome = avgMonthlyIncome * 12;
-
-        const totalAnnualTax = calculateAnnualTax(annualIncome);
-        const jan_nov_withholding = state.monthlyData.slice(0, 11).reduce((sum, m) => sum + m.withholding, 0);
-        const decemberTax = totalAnnualTax - jan_nov_withholding;
-
-        return { totalAnnualTax, jan_nov_withholding, decemberTax };
+        return {
+            ...annualTax,
+            janNovWithholding,
+            decemberTax: annualTax.totalAnnualTax - janNovWithholding,
+        };
     };
 
     const handleMonthlyChange = (monthIndex: number, field: keyof MonthlyData, value: string) => {
@@ -158,45 +211,40 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
 
     const handleReset = () => {
         if (confirm('Hapus semua data? Tindakan ini tidak dapat dibatalkan.')) {
-            // Reset to empty state
-            const emptyData: ReconciliationState = {
-                year: currentYear,
-                ptkpStatus: MaritalStatus.TK,
-                dependents: 0,
-                hasNPWP: true,
-                monthlyData: Array.from({ length: 12 }, (_, i) => ({
-                    month: i + 1,
-                    grossSalary: 0,
-                    allowance: 0,
-                    bonus: 0,
-                    withholding: 0
-                }))
-            };
-            setState(emptyData);
+            setState(createEmptyState(currentYear));
         }
     };
 
     const handleLoadDummy = () => {
-        // Load example data
-        const dummyData: ReconciliationState = {
-            year: currentYear,
+        const profile = {
             ptkpStatus: MaritalStatus.TK,
             dependents: 0,
             hasNPWP: true,
-            monthlyData: [
-                { month: 1, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 725000 },
-                { month: 2, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 725000 },
-                { month: 3, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 725000 },
-                { month: 4, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 725000 },
-                { month: 5, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 725000 },
-                { month: 6, grossSalary: 15000000, allowance: 2000000, bonus: 15000000, withholding: 2420000 }, // THR in June
-                { month: 7, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 725000 },
-                { month: 8, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 725000 },
-                { month: 9, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 725000 },
-                { month: 10, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 725000 },
-                { month: 11, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 725000 },
-                { month: 12, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 } // December empty for adjustment
-            ]
+        };
+        const exampleMonths = [
+            { month: 1, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 },
+            { month: 2, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 },
+            { month: 3, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 },
+            { month: 4, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 },
+            { month: 5, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 },
+            { month: 6, grossSalary: 15000000, allowance: 2000000, bonus: 15000000, withholding: 0 },
+            { month: 7, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 },
+            { month: 8, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 },
+            { month: 9, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 },
+            { month: 10, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 },
+            { month: 11, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 },
+            { month: 12, grossSalary: 15000000, allowance: 2000000, bonus: 0, withholding: 0 },
+        ];
+        const dummyData: ReconciliationState = {
+            year: currentYear,
+            ...profile,
+            monthlyData: exampleMonths.map(month => {
+                const exampleMonth = { ...createEmptyMonth(month.month), ...month, pensionContribution: 400000 };
+                return {
+                    ...exampleMonth,
+                    withholding: month.month < 12 ? calculateExpectedTER(exampleMonth, profile) : 0,
+                };
+            }),
         };
         setState(dummyData);
     };
@@ -204,15 +252,15 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
     const ytd = calculateYTD();
     const december = projectDecember();
 
-    const overpaymentPercentage = ytd.ytdActualTax > 0 ? ((ytd.difference / ytd.ytdActualTax) * 100) : 0;
-    const hasYtdData = state.monthlyData
-        .slice(0, currentMonth + 1)
-        .some(month => month.grossSalary + month.allowance + month.bonus + month.withholding > 0);
-    const hasYearData = state.monthlyData
-        .some(month => month.grossSalary + month.allowance + month.bonus + month.withholding > 0);
-    const filledMonthCount = state.monthlyData
-        .filter(month => month.grossSalary + month.allowance + month.bonus + month.withholding > 0)
-        .length;
+    const terDifferencePercentage = ytd.expectedTER > 0 ? (ytd.difference / ytd.expectedTER) * 100 : 0;
+    const hasYtdData = ytd.monthsWithData > 0;
+    const hasYearData = state.monthlyData.some(month => month.grossSalary + month.allowance + month.bonus > 0);
+    const filledMonthCount = state.monthlyData.filter(
+        month => month.grossSalary + month.allowance + month.bonus > 0
+    ).length;
+    const terPeriodLabel = `Jan–${MONTHS[Math.min(currentMonth, 10)]}`;
+    const isTerDataComplete = ytd.monthsWithData === ytd.periodMonths;
+    const monthsWithoutIncomeData = 12 - filledMonthCount;
 
     const renderMonthlyInput = (
         monthIndex: number,
@@ -221,21 +269,27 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
         layout: 'desktop' | 'mobile'
     ) => {
         const id = `reconciliation-${layout}-${monthIndex + 1}-${field}`;
-        const value = state.monthlyData[monthIndex][field];
+        const month = state.monthlyData[monthIndex];
+        const isProjectedWithholding = field === 'withholding' && monthIndex > currentMonth;
+        const value = isProjectedWithholding ? calculateExpectedTER(month) : month[field];
+        const inputLabel = isProjectedWithholding ? 'Estimasi TER' : label;
 
         return (
             <label key={field} htmlFor={id} className="block min-w-0">
                 <span className={layout === 'mobile' ? 'mb-1.5 block text-xs font-medium text-slate-500' : 'sr-only'}>
-                    {label}
+                    {inputLabel}
                 </span>
                 <input
                     id={id}
                     type="text"
                     inputMode="numeric"
                     value={value ? new Intl.NumberFormat('id-ID').format(value) : ''}
-                    onChange={(event) => handleMonthlyChange(monthIndex, field, event.target.value)}
+                    onChange={isProjectedWithholding ? undefined : (event) => handleMonthlyChange(monthIndex, field, event.target.value)}
+                    readOnly={isProjectedWithholding}
                     className={`w-full min-w-0 rounded-xl px-2.5 py-2 text-right text-sm font-medium tabular-nums outline-none transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] focus:ring-4 focus:ring-blue-500/10 ${
-                        field === 'withholding'
+                        isProjectedWithholding
+                            ? 'bg-blue-50/70 text-blue-800'
+                            : field === 'withholding'
                             ? 'bg-amber-50/80 text-slate-800 focus:border-amber-400'
                             : 'bg-white text-slate-800 focus:border-blue-400'
                     } ${layout === 'desktop' ? 'border border-slate-200' : 'border border-slate-200/80'}`}
@@ -278,8 +332,10 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                 </summary>
                 <p className="border-t border-blue-900/5 px-4 py-3 text-sm leading-relaxed text-slate-600 sm:px-16">
                     Perusahaan memotong PPh 21 setiap bulan menggunakan Tarif Efektif Rata-rata (TER). Pada akhir tahun,
-                    jumlahnya dihitung ulang dengan tarif progresif Pasal 17. Selisih positif berarti lebih dipotong;
-                    selisih negatif berarti masih ada pajak yang perlu dibayar. Hasil ini merupakan estimasi dari data yang Anda masukkan.
+                    pajak dihitung ulang memakai tarif progresif Pasal 17. Perbandingan Jan–Nov di bawah hanya membandingkan
+                    potongan aktual dengan referensi TER, bukan menetapkan lebih/kurang bayar. Penyesuaian Desember adalah
+                    estimasi pajak tahunan dikurangi potongan Jan–Nov. Biaya jabatan dihitung per bulan; masukkan iuran
+                    pensiun yang memenuhi syarat dan zakat melalui lembaga resmi jika dapat menjadi pengurang.
                 </p>
             </details>
 
@@ -292,8 +348,8 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                             {!hasYtdData ? <Calendar size={20} strokeWidth={1.7} /> : ytd.difference > 0 ? <TrendingUp size={20} strokeWidth={1.7} /> : <AlertCircle size={20} strokeWidth={1.7} />}
                         </div>
                         <div>
-                            <p className="text-xs font-semibold text-slate-500">Posisi tahun berjalan</p>
-                            <p className="text-sm text-slate-400">{MONTHS[currentMonth]} {currentYear}</p>
+                            <p className="text-xs font-semibold text-slate-500">Perbandingan dengan TER</p>
+                            <p className="text-sm text-slate-400">{terPeriodLabel} {currentYear}</p>
                         </div>
                     </div>
                     <div className="mb-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums sm:text-3xl">
@@ -303,22 +359,30 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                         {!hasYtdData
                             ? 'Isi data penghasilan dan potongan bulan berjalan.'
                             : ytd.difference > 0
-                                ? `Lebih dipotong · ${Math.abs(overpaymentPercentage).toFixed(1)}%`
+                                ? `Di atas referensi TER · ${Math.abs(terDifferencePercentage).toFixed(1)}%`
                                 : ytd.difference < 0
-                                    ? `Kurang dipotong · ${Math.abs(overpaymentPercentage).toFixed(1)}%`
-                                    : 'Pemotongan sesuai estimasi.'}
+                                    ? `Di bawah referensi TER · ${Math.abs(terDifferencePercentage).toFixed(1)}%`
+                                    : 'Sesuai referensi TER.'}
                     </p>
 
                     <dl className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs">
                         <div className="flex items-center justify-between gap-3">
-                            <dt className="text-slate-500">Pajak dipotong</dt>
+                            <dt className="text-slate-500">Potongan aktual</dt>
                             <dd className="font-semibold tabular-nums text-slate-800">{formatCurrency(ytd.ytdWithholding)}</dd>
                         </div>
                         <div className="flex items-center justify-between gap-3">
-                            <dt className="text-slate-500">Estimasi seharusnya</dt>
-                            <dd className="font-semibold tabular-nums text-slate-800">{formatCurrency(ytd.ytdActualTax)}</dd>
+                            <dt className="text-slate-500">Referensi TER</dt>
+                            <dd className="font-semibold tabular-nums text-slate-800">{formatCurrency(ytd.expectedTER)}</dd>
                         </div>
                     </dl>
+                    {!isTerDataComplete && (
+                        <p className="mt-3 text-[11px] leading-relaxed text-amber-700">
+                            Data baru tersedia untuk {ytd.monthsWithData} dari {ytd.periodMonths} bulan dalam periode ini.
+                        </p>
+                    )}
+                    <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+                        Potongan aktual yang kosong dihitung Rp0. Lengkapi dari slip gaji untuk perbandingan yang bermakna.
+                    </p>
                 </div>
 
                 {/* December Projection */}
@@ -329,7 +393,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                         </div>
                         <div>
                             <p className="text-xs font-semibold text-slate-500">Penyesuaian akhir tahun</p>
-                            <p className="text-sm text-slate-400">Estimasi potongan bulan Desember</p>
+                            <p className="text-sm text-slate-400">Sisa pajak tahunan setelah Jan–Nov</p>
                         </div>
                     </div>
                     <div className="mb-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums sm:text-3xl">
@@ -341,7 +405,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                             : december.decemberTax > 0
                                 ? 'Perkiraan pajak tambahan di Desember.'
                                 : december.decemberTax < 0
-                                    ? 'Perkiraan kelebihan potong di akhir tahun.'
+                                    ? 'Perkiraan selisih negatif; verifikasi dengan payroll.'
                                     : 'Tidak ada penyesuaian tambahan.'}
                     </p>
 
@@ -351,8 +415,8 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                             <dd className="font-semibold tabular-nums text-slate-800">{formatCurrency(december.totalAnnualTax)}</dd>
                         </div>
                         <div className="flex items-center justify-between gap-3">
-                            <dt className="text-slate-500">Potongan Jan–Nov</dt>
-                            <dd className="font-semibold tabular-nums text-slate-800">{formatCurrency(december.jan_nov_withholding)}</dd>
+                            <dt className="text-slate-500">Aktual + estimasi Jan–Nov</dt>
+                            <dd className="font-semibold tabular-nums text-slate-800">{formatCurrency(december.janNovWithholding)}</dd>
                         </div>
                     </dl>
                 </div>
@@ -365,7 +429,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                         </div>
                         <div>
                             <p className="text-xs font-semibold text-slate-500">Pemantauan selisih</p>
-                            <p className="text-sm text-slate-400">TER vs estimasi Pasal 17</p>
+                            <p className="text-sm text-slate-400">Selisih aktual vs TER</p>
                         </div>
                     </div>
                     <div className="mb-3 flex items-center gap-2.5">
@@ -374,7 +438,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                                 <Info className="text-slate-400" size={22} strokeWidth={1.7} />
                                 <span className="text-base font-semibold text-slate-500">Belum dihitung</span>
                             </>
-                        ) : Math.abs(overpaymentPercentage) < 5 ? (
+                        ) : Math.abs(terDifferencePercentage) < 5 ? (
                             <>
                                 <CheckCircle className="text-emerald-600" size={22} strokeWidth={1.7} />
                                 <span className="text-base font-semibold text-emerald-700">Dalam batas pantau</span>
@@ -389,11 +453,24 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
 
                     <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-500">
                         {hasYtdData
-                            ? `Selisih ${Math.abs(overpaymentPercentage).toFixed(1)}% dari estimasi pajak berjalan. Status ini hanya indikator awal, bukan penetapan pajak.`
+                            ? `Selisih ${Math.abs(terDifferencePercentage).toFixed(1)}% dari referensi TER Jan–Nov. Ini bukan penetapan lebih/kurang bayar tahunan.`
                             : 'Status akan muncul setelah ada data penghasilan atau potongan.'}
                     </p>
                 </div>
             </div>
+
+            {monthsWithoutIncomeData > 0 && (
+                <p className="rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800 ring-1 ring-amber-900/5">
+                    Estimasi tahunan menganggap {monthsWithoutIncomeData} bulan tanpa data penghasilan sebagai Rp0.
+                    Isi penghasilan untuk bulan yang belum tercatat; biarkan kosong hanya jika memang tidak ada penghasilan.
+                </p>
+            )}
+            {december.deductionsExceedGross && (
+                <p className="rounded-2xl bg-rose-50 px-4 py-3 text-xs leading-relaxed text-rose-800 ring-1 ring-rose-900/5">
+                    Total pengurang melebihi penghasilan bruto. Periksa kembali iuran pensiun dan zakat yang dimasukkan;
+                    penghasilan neto pada estimasi dibatasi minimum Rp0.
+                </p>
+            )}
 
             {/* Settings */}
             <section className="rounded-[2rem] bg-slate-100/80 p-1.5 ring-1 ring-slate-900/5">
@@ -475,18 +552,20 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                     </div>
 
                     <p className="mb-4 rounded-2xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600">
-                        Salin gaji pokok dan tunjangan ke bulan-bulan berikutnya lewat tombol salin. Bonus dan pajak yang dipotong tetap diisi per bulan.
+                        Tunjangan mencakup manfaat kena pajak dari perusahaan bila berlaku. Salin gaji dan tunjangan ke bulan berikutnya; masukkan iuran pensiun dan zakat yang memenuhi syarat sesuai bukti. Untuk bulan mendatang, potongan yang ditampilkan adalah estimasi TER berdasarkan penghasilan yang dimasukkan.
                     </p>
 
                     <div className="hidden overflow-x-auto md:block">
-                        <table className="w-full min-w-[760px] text-sm">
+                        <table className="w-full min-w-[1060px] text-sm">
                             <thead>
                                 <tr className="border-b border-slate-200/80">
                                     <th className="py-3 pl-2 pr-4 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-500">Bulan</th>
                                     <th className="px-2 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Gaji pokok</th>
                                     <th className="px-2 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Tunjangan</th>
                                     <th className="px-2 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Bonus / THR</th>
-                                    <th className="px-2 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Pajak dipotong</th>
+                                    <th className="px-2 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Iuran pensiun*</th>
+                                    <th className="px-2 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Zakat*</th>
+                                    <th className="px-2 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Potongan / TER</th>
                                     <th className="px-2 py-3 text-center text-[10px] font-semibold uppercase tracking-wider text-slate-500">Salin</th>
                                 </tr>
                             </thead>
@@ -500,7 +579,9 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                                         <td className="px-2 py-2.5">{renderMonthlyInput(idx, 'grossSalary', 'Gaji pokok', 'desktop')}</td>
                                         <td className="px-2 py-2.5">{renderMonthlyInput(idx, 'allowance', 'Tunjangan', 'desktop')}</td>
                                         <td className="px-2 py-2.5">{renderMonthlyInput(idx, 'bonus', 'Bonus / THR', 'desktop')}</td>
-                                        <td className="px-2 py-2.5">{renderMonthlyInput(idx, 'withholding', 'Pajak dipotong', 'desktop')}</td>
+                                        <td className="px-2 py-2.5">{renderMonthlyInput(idx, 'pensionContribution', 'Iuran pensiun yang memenuhi syarat', 'desktop')}</td>
+                                        <td className="px-2 py-2.5">{renderMonthlyInput(idx, 'zakat', 'Zakat melalui lembaga resmi', 'desktop')}</td>
+                                        <td className="px-2 py-2.5">{renderMonthlyInput(idx, 'withholding', 'Potongan aktual atau estimasi TER', 'desktop')}</td>
                                         <td className="px-2 py-2.5 text-center">
                                             <button
                                                 type="button"
@@ -522,6 +603,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                         {state.monthlyData.map((month, idx) => {
                             const isExpanded = expandedMonth === month.month;
                             const income = month.grossSalary + month.allowance + month.bonus;
+                            const displayedWithholding = idx > currentMonth ? calculateExpectedTER(month) : month.withholding;
 
                             return (
                                 <article key={month.month} className="overflow-hidden rounded-2xl bg-slate-50/80 ring-1 ring-slate-900/5">
@@ -546,8 +628,8 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                                             <span className="mt-0.5 block font-medium tabular-nums text-slate-800">{formatCurrency(income)}</span>
                                         </p>
                                         <p>
-                                            <span className="block text-slate-500">Pajak dipotong</span>
-                                            <span className="mt-0.5 block font-medium tabular-nums text-slate-800">{formatCurrency(month.withholding)}</span>
+                                            <span className="block text-slate-500">{idx > currentMonth ? 'Estimasi TER' : 'Potongan aktual'}</span>
+                                            <span className="mt-0.5 block font-medium tabular-nums text-slate-800">{formatCurrency(displayedWithholding)}</span>
                                         </p>
                                     </div>
                                     <div id={`reconciliation-month-${month.month}`} hidden={!isExpanded} className="border-t border-slate-200/60 p-3.5">
@@ -555,7 +637,9 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                                             {renderMonthlyInput(idx, 'grossSalary', 'Gaji pokok', 'mobile')}
                                             {renderMonthlyInput(idx, 'allowance', 'Tunjangan', 'mobile')}
                                             {renderMonthlyInput(idx, 'bonus', 'Bonus / THR', 'mobile')}
-                                            {renderMonthlyInput(idx, 'withholding', 'Pajak dipotong', 'mobile')}
+                                            {renderMonthlyInput(idx, 'pensionContribution', 'Iuran pensiun*', 'mobile')}
+                                            {renderMonthlyInput(idx, 'zakat', 'Zakat eligible*', 'mobile')}
+                                            {renderMonthlyInput(idx, 'withholding', 'Potongan aktual', 'mobile')}
                                         </div>
                                         <button
                                             type="button"
@@ -588,20 +672,34 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                     { label: 'Status PTKP', value: `${state.ptkpStatus}/${state.dependents}` },
                     { label: 'Status NPWP', value: state.hasNPWP ? 'Memiliki NPWP' : 'Tidak memiliki NPWP' },
                     {
-                      label: 'Pajak dipotong s.d. bulan berjalan',
+                        label: `Potongan aktual ${terPeriodLabel}`,
                       value: formatCurrency(ytd.ytdWithholding),
                     },
                     {
-                      label: 'Estimasi pajak seharusnya s.d. bulan berjalan',
-                      value: formatCurrency(ytd.ytdActualTax),
+                        label: `Referensi TER ${terPeriodLabel}`,
+                        value: formatCurrency(ytd.expectedTER),
                     },
                     {
-                      label: 'Selisih pemotongan',
-                      value: `${ytd.difference >= 0 ? 'Lebih' : 'Kurang'} ${formatCurrency(Math.abs(ytd.difference))}`,
+                        label: 'Selisih dari referensi TER',
+                        value: `${ytd.difference >= 0 ? 'Di atas' : 'Di bawah'} ${formatCurrency(Math.abs(ytd.difference))}`,
                     },
                   ]}
                 />
               </ReportSection>
+                <ReportSection title="Perhitungan pajak tahunan">
+                  <ReportRows
+                    rows={[
+                      { label: 'Penghasilan bruto tahunan', value: formatCurrency(december.annualIncome) },
+                      { label: 'Biaya jabatan', value: `− ${formatCurrency(december.biayaJabatan)}` },
+                      { label: 'Iuran pensiun yang dimasukkan', value: `− ${formatCurrency(december.pensionDeduction)}` },
+                      { label: 'Zakat yang dimasukkan', value: `− ${formatCurrency(december.annualZakat)}` },
+                      { label: 'Penghasilan neto', value: formatCurrency(december.netIncome) },
+                      { label: 'PTKP', value: `− ${formatCurrency(december.ptkp)}` },
+                      { label: 'PKP setelah pembulatan Rp1.000', value: formatCurrency(december.pkp) },
+                      { label: 'PPh 21 tahunan estimasi', value: formatCurrency(december.totalAnnualTax) },
+                    ]}
+                  />
+                </ReportSection>
               <ReportSection title="Data bulanan">
                 <table className="report-table">
                   <thead>
@@ -610,7 +708,9 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                       <th className="numeric">Gaji</th>
                       <th className="numeric">Tunjangan</th>
                       <th className="numeric">Bonus</th>
-                      <th className="numeric">Pajak dipotong</th>
+                        <th className="numeric">Iuran pensiun</th>
+                        <th className="numeric">Zakat</th>
+                        <th className="numeric">Potongan / TER estimasi</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -620,7 +720,9 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                         <td className="numeric">{formatCurrency(month.grossSalary)}</td>
                         <td className="numeric">{formatCurrency(month.allowance)}</td>
                         <td className="numeric">{formatCurrency(month.bonus)}</td>
-                        <td className="numeric">{formatCurrency(month.withholding)}</td>
+                          <td className="numeric">{formatCurrency(month.pensionContribution)}</td>
+                          <td className="numeric">{formatCurrency(month.zakat)}</td>
+                          <td className="numeric">{formatCurrency(i > currentMonth ? calculateExpectedTER(month) : month.withholding)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -631,8 +733,8 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                   rows={[
                     { label: 'Estimasi pajak setahun', value: formatCurrency(december.totalAnnualTax) },
                     {
-                      label: 'Sudah dipotong Januari–November',
-                      value: formatCurrency(december.jan_nov_withholding),
+                      label: 'Aktual + estimasi TER Januari–November',
+                      value: formatCurrency(december.janNovWithholding),
                     },
                   ]}
                 />
@@ -640,8 +742,11 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
               
               <ReportNotes>
                 <p>
-                  Hasil mengikuti data bulanan dan metode rekonsiliasi pada kalkulator. Proyeksi Desember
-                  memakai seluruh input 12 bulan; bulan yang belum diisi dihitung nol.
+                  Potongan Jan–Nov mendatang diestimasi memakai TER bulanan; bulan tanpa input penghasilan dihitung nol.
+                  Potongan aktual yang kosong juga dihitung Rp0.
+                  Estimasi tahunan belum lengkap sampai data penghasilan setiap bulan terisi atau dikonfirmasi nol.
+                  Iuran pensiun dan zakat hanya menjadi pengurang jika memenuhi ketentuan yang berlaku. Periksa slip gaji
+                  dan bukti pembayaran, lalu konfirmasikan hasil akhir dengan payroll atau konsultan pajak.
                 </p>
               </ReportNotes>
             </ReportModal>
