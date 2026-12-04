@@ -7,8 +7,8 @@ WORKDIR /app
 # Copy package files
 COPY package.json pnpm-lock.yaml ./
 
-# Install pnpm globally
-RUN npm install -g pnpm
+# Install the pnpm version used to validate this project
+RUN npm install -g pnpm@10.17.1
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile

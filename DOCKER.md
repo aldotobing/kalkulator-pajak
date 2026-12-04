@@ -60,6 +60,37 @@ Panduan lengkap untuk mendeploy **Kalkulator Pajak Pro** menggunakan Docker.
    
    Buka browser dan akses: http://localhost:8080
 
+## 📦 Menggunakan image dari GitHub Container Registry
+
+Setiap push ke branch `main` menerbitkan image multi-arsitektur ke GHCR dengan tag `main` dan `main-<commit>`.
+
+```bash
+# Pull image terbaru
+docker pull ghcr.io/aldotobing/kalkulator-pajak:main
+
+# Jalankan image
+docker run -d \
+  --name kalkulator-pajak-pro \
+  -p 8080:80 \
+  --restart unless-stopped \
+  ghcr.io/aldotobing/kalkulator-pajak:main
+```
+
+Untuk memperbarui container yang sudah berjalan:
+
+```bash
+docker pull ghcr.io/aldotobing/kalkulator-pajak:main
+docker stop kalkulator-pajak-pro
+docker rm kalkulator-pajak-pro
+docker run -d \
+  --name kalkulator-pajak-pro \
+  -p 8080:80 \
+  --restart unless-stopped \
+  ghcr.io/aldotobing/kalkulator-pajak:main
+```
+
+Image GHCR tidak menyertakan `GEMINI_API_KEY`. Aplikasi frontend membundel nilai tersebut ke file JavaScript saat build, sehingga menambahkan key ke workflow akan mengeksposnya kepada siapa pun yang dapat mengunduh image publik. Fitur AI pada image GHCR karena itu memerlukan perubahan arsitektur agar permintaan AI dilakukan melalui backend yang aman.
+
 ## 🏗️ Architecture
 
 Dockerfile menggunakan **multi-stage build** untuk optimasi:
