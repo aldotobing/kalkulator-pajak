@@ -1,16 +1,23 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useId, useState, useEffect } from 'react';
 import { BC_THRESHOLD_USD, BC_PPN_RATE, BC_GOODS_CATEGORY } from '../constants';
 import { formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
-import { Ship, ArrowRight, RefreshCw, Info, Save, Check, Printer, Container } from './Icons';
+import { Ship, ChevronDown, RefreshCw, Info, Save, Check, Printer } from './Icons';
 import BeaCukaiResultModal from './BeaCukaiResultModal';
 import CalculationDetails from './CalculationDetails';
 
 interface Props {
   onContextUpdate: (ctx: string) => void;
 }
+
+const BC_OPTION_LABELS: Record<string, string> = {
+  GENERAL: 'Umum',
+  BAGS: 'Tas',
+  SHOES: 'Sepatu',
+  TEXTILE: 'Tekstil / pakaian'
+};
 
 // Helper for USD/IDR input display
 const formatNumberInput = (value: number) => {
@@ -19,6 +26,7 @@ const formatNumberInput = (value: number) => {
 };
 
 const CalculatorBeaCukai: React.FC<Props> = ({ onContextUpdate }) => {
+  const inputId = useId();
   const [fob, setFob] = useState(50); // Goods Price in USD
   const [insurance, setInsurance] = useState(1); // USD
   const [freight, setFreight] = useState(10); // USD
@@ -67,6 +75,7 @@ const CalculatorBeaCukai: React.FC<Props> = ({ onContextUpdate }) => {
   const pph = Math.round(nilaiImpor * pphRate);
 
   const totalPajak = beaMasuk + ppn + pph;
+  const formattedPPNRate = (BC_PPN_RATE * 100).toLocaleString('id-ID');
 
   useEffect(() => {
     onContextUpdate(`
@@ -131,161 +140,194 @@ Total Pajak: ${formatCurrency(totalPajak)}
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-
-      <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row">
-        <div className="p-8 md:p-10 md:w-7/12 bg-white relative">
-          <div className="absolute top-8 right-8 z-10 no-print">
-            <button onClick={handleReset} title="Reset" className="p-2 text-slate-300 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all group">
-              <RefreshCw size={20} className="group-hover:-rotate-180 transition-transform duration-500" />
-            </button>
-          </div>
-
-          <div className="mb-8 pr-10">
-            <h2 className="text-xl md:text-2xl font-bold text-slate-900 mb-2 tracking-tight">Bea Masuk & Pajak Impor</h2>
-            <p className="text-sm text-slate-500">Hitung pajak belanja barang kiriman dari luar negeri (Impor).</p>
-          </div>
-
-          <div className="space-y-6">
-            {/* Type Selection */}
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Jenis Barang Kiriman</label>
-              <div className="relative">
-                <select
-                  value={goodsType}
-                  onChange={(e) => setGoodsType(e.target.value)}
-                  className="w-full px-5 py-4 bg-slate-50 border-2 border-transparent hover:bg-white hover:border-slate-200 focus:bg-white focus:border-blue-500 rounded-2xl outline-none transition-all font-semibold text-slate-800 appearance-none cursor-pointer text-sm"
-                >
-                  {BC_GOODS_CATEGORY.map(c => (
-                    <option key={c.id} value={c.id}>{c.label}</option>
-                  ))}
-                </select>
-                <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500 no-print"><ArrowRight size={16} className="rotate-90" /></div>
-              </div>
-              {goodsType !== 'GENERAL' && (
-                <p className="text-[10px] text-blue-600 font-bold mt-2 ml-1 flex items-center gap-1">
-                  <Info size={12} /> Termasuk barang MFN (Tas/Sepatu/Tekstil) dengan tarif khusus.
+    <div className="mx-auto max-w-6xl space-y-6 font-sans text-slate-900">
+      <div className="overflow-hidden rounded-[2rem] border border-white/80 bg-white shadow-[0_16px_44px_rgba(30,41,59,0.07),inset_0_1px_0_rgba(255,255,255,0.98)] ring-1 ring-white/70">
+        <div className="grid items-start lg:items-stretch lg:grid-cols-[minmax(0,1.08fr)_minmax(20rem,0.92fr)]">
+          <section aria-labelledby={`${inputId}-heading`} className="p-5 sm:p-7 lg:col-start-1 lg:row-start-1">
+            <header className="mb-6 flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">
+                  <Ship size={14} />
+                  Impor barang kiriman
                 </p>
-              )}
-            </div>
-
-            {/* Kurs */}
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Kurs Pajak (IDR per 1 USD)</label>
-              <div className="relative group">
-                <span className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 font-bold group-focus-within:text-blue-500 transition-colors no-print">Rp</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={displayKurs}
-                  onChange={(e) => handleInputChange(setKurs, setDisplayKurs, e.target.value)}
-                  className="w-full pl-14 pr-5 py-3.5 bg-slate-50 border-2 border-transparent hover:bg-white hover:border-slate-200 focus:bg-white focus:border-blue-500 rounded-2xl outline-none transition-all font-bold text-lg text-slate-800 placeholder:text-slate-300"
-                  placeholder="16.000"
-                />
+                <h2 id={`${inputId}-heading`} className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Hitung bea masuk & pajak</h2>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Perkirakan pungutan impor dari nilai barang, ongkir, asuransi, dan kurs pajak.</p>
               </div>
-            </div>
+              <button
+                type="button"
+                onClick={handleReset}
+                aria-label="Reset semua input"
+                title="Reset semua input"
+                className="no-print inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-rotate-45 hover:border-blue-200 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95"
+              >
+                <RefreshCw size={17} />
+              </button>
+            </header>
 
-            {/* CIF Inputs */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Harga (FOB)</label>
-                <div className="relative group">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs group-focus-within:text-blue-500 transition-colors no-print">USD</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={displayFob}
-                    onChange={(e) => handleInputChange(setFob, setDisplayFob, e.target.value)}
-                    className="w-full pl-12 pr-3 py-3 bg-slate-50 border-2 border-transparent hover:bg-white hover:border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl outline-none transition-all font-bold text-slate-800 placeholder:text-slate-300"
-                  />
+                <label htmlFor={`${inputId}-category`} className="mb-2 block text-sm font-semibold text-slate-700">Kategori barang kiriman</label>
+                <div className="relative">
+                  <select
+                    id={`${inputId}-category`}
+                    value={goodsType}
+                    onChange={(e) => setGoodsType(e.target.value)}
+                    className="h-12 w-full appearance-none rounded-2xl border border-slate-200 bg-white py-3 pl-4 pr-11 text-sm font-semibold text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+                  >
+                    {BC_GOODS_CATEGORY.map((item) => (
+                      <option key={item.id} value={item.id}>{BC_OPTION_LABELS[item.id] ?? item.label}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={17} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-500" />
+                </div>
+                <p className="mt-2 text-xs leading-5 text-slate-500">
+                  {category.label} · {goodsType === 'GENERAL' ? 'Tarif umum.' : 'Tarif MFN khusus untuk kategori ini.'}
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-slate-50/80 p-4 sm:p-5">
+                <div className="mb-4">
+                  <h3 className="text-sm font-semibold text-slate-900">Nilai pabean (CIF)</h3>
+                  <p className="mt-1 text-xs text-slate-500">FOB + ongkir + asuransi, dalam USD.</p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="min-w-0">
+                    <label htmlFor={`${inputId}-fob`} className="mb-2 block text-xs font-semibold text-slate-600">Harga barang · FOB</label>
+                    <div className="relative group">
+                      <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-400 transition-colors group-focus-within:text-blue-600">USD</span>
+                      <input
+                        id={`${inputId}-fob`}
+                        type="text"
+                        inputMode="numeric"
+                        value={displayFob}
+                        onChange={(e) => handleInputChange(setFob, setDisplayFob, e.target.value)}
+                        className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white pl-10 pr-2 text-sm font-semibold tabular-nums text-slate-900 outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+                      />
+                    </div>
+                  </div>
+                  <div className="min-w-0">
+                    <label htmlFor={`${inputId}-freight`} className="mb-2 block text-xs font-semibold text-slate-600">Ongkir</label>
+                    <div className="relative group">
+                      <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-400 transition-colors group-focus-within:text-blue-600">USD</span>
+                      <input
+                        id={`${inputId}-freight`}
+                        type="text"
+                        inputMode="numeric"
+                        value={displayFreight}
+                        onChange={(e) => handleInputChange(setFreight, setDisplayFreight, e.target.value)}
+                        className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white pl-10 pr-2 text-sm font-semibold tabular-nums text-slate-900 outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+                      />
+                    </div>
+                  </div>
+                  <div className="min-w-0">
+                    <label htmlFor={`${inputId}-insurance`} className="mb-2 block text-xs font-semibold text-slate-600">Asuransi</label>
+                    <div className="relative group">
+                      <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-400 transition-colors group-focus-within:text-blue-600">USD</span>
+                      <input
+                        id={`${inputId}-insurance`}
+                        type="text"
+                        inputMode="numeric"
+                        value={displayInsurance}
+                        onChange={(e) => handleInputChange(setInsurance, setDisplayInsurance, e.target.value)}
+                        className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white pl-10 pr-2 text-sm font-semibold tabular-nums text-slate-900 outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-200/80 pt-3">
+                  <span className="text-xs font-semibold text-slate-600">Total CIF</span>
+                  <span className="text-sm font-bold tabular-nums text-blue-800">USD {formatNumberInput(cifUSD)}</span>
                 </div>
               </div>
+
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Ongkir</label>
+                <label htmlFor={`${inputId}-kurs`} className="mb-2 block text-sm font-semibold text-slate-700">Kurs pajak <span className="font-normal text-slate-500">/ USD</span></label>
                 <div className="relative group">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs group-focus-within:text-blue-500 transition-colors no-print">USD</span>
+                  <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400 transition-colors group-focus-within:text-blue-600">Rp</span>
                   <input
+                    id={`${inputId}-kurs`}
                     type="text"
                     inputMode="numeric"
-                    value={displayFreight}
-                    onChange={(e) => handleInputChange(setFreight, setDisplayFreight, e.target.value)}
-                    className="w-full pl-12 pr-3 py-3 bg-slate-50 border-2 border-transparent hover:bg-white hover:border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl outline-none transition-all font-bold text-slate-800 placeholder:text-slate-300"
+                    value={displayKurs}
+                    onChange={(e) => handleInputChange(setKurs, setDisplayKurs, e.target.value)}
+                    className="h-12 w-full rounded-2xl border border-slate-200 bg-white py-3 pl-12 pr-4 text-base font-semibold tabular-nums text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+                    placeholder="16.000"
                   />
                 </div>
+                <p className="mt-2 text-xs leading-5 text-slate-500">Gunakan kurs pajak yang berlaku untuk periode impor.</p>
               </div>
+            </div>
+          </section>
+
+          <aside className="border-t border-slate-200/80 bg-slate-50/65 p-5 sm:p-7 lg:col-start-2 lg:row-start-1 lg:border-l lg:border-t-0">
+            <section aria-labelledby={`${inputId}-result-heading`}>
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Asuransi</label>
-                <div className="relative group">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs group-focus-within:text-blue-500 transition-colors no-print">USD</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={displayInsurance}
-                    onChange={(e) => handleInputChange(setInsurance, setDisplayInsurance, e.target.value)}
-                    className="w-full pl-12 pr-3 py-3 bg-slate-50 border-2 border-transparent hover:bg-white hover:border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl outline-none transition-all font-bold text-slate-800 placeholder:text-slate-300"
-                  />
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">Estimasi pungutan</p>
+                <h3 id={`${inputId}-result-heading`} className="mt-1 text-lg font-bold tracking-tight text-slate-900">Total pajak impor</h3>
+              </div>
+
+              <p className="mt-4 break-words text-3xl font-bold tracking-tight text-slate-950 tabular-nums sm:text-4xl">{formatCurrency(totalPajak)}</p>
+              <p className="mt-1 text-xs text-slate-500">Bea Masuk, PPN impor, dan PPh impor.</p>
+
+              <p className={`mt-4 flex items-start gap-2 rounded-2xl px-4 py-3 text-xs leading-5 ${isBelowThreshold ? 'border border-emerald-200 bg-emerald-50 text-emerald-900' : 'border border-amber-200 bg-amber-50 text-amber-900'}`}>
+                <Info size={15} className="mt-0.5 shrink-0" />
+                {isBelowThreshold
+                  ? `FOB ≤ USD ${BC_THRESHOLD_USD} · bebas Bea Masuk dan PPh impor; PPN tetap dihitung.`
+                  : `FOB > USD ${BC_THRESHOLD_USD} · tarif Bea Masuk dan PPh mengikuti kategori.`}
+              </p>
+
+              <div className="mt-5 rounded-2xl bg-white/80 p-4">
+                <h4 className="mb-3 text-sm font-semibold text-slate-800">Rincian pungutan</h4>
+                <dl className="space-y-3 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-600">Bea Masuk · {(beaMasukRate * 100).toFixed(1)}%</dt>
+                    <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(beaMasuk)}</dd>
+                  </div>
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-600">PPN impor · {formattedPPNRate}%</dt>
+                    <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(ppn)}</dd>
+                  </div>
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-600">PPh impor · {(pphRate * 100).toFixed(1)}%</dt>
+                    <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(pph)}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="mt-4 rounded-2xl bg-white/80 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold text-slate-700">Nilai pabean · CIF</p>
+                    <p className="mt-1 text-xs text-slate-500">USD {formatNumberInput(cifUSD)} × kurs Rp {formatNumberInput(kurs)}</p>
+                  </div>
+                  <p className="text-right text-sm font-bold tabular-nums text-slate-900">{formatCurrency(cifIDR)}</p>
                 </div>
               </div>
-            </div>
 
-            <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 flex items-center justify-between">
-              <span className="text-xs font-bold text-blue-800 uppercase">Total CIF (USD)</span>
-              <span className="font-black text-lg text-blue-700">${formatNumberInput(cifUSD)}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Result (Dark Theme) */}
-        <div className="md:w-5/12 bg-slate-900 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
-
-          {/* Ambient Glow */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-
-          <div className="relative z-10 space-y-8">
-            <div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Total Pajak Impor</p>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-white drop-shadow-lg">
-                  {formatCurrency(totalPajak)}
-                </span>
+              <div className="no-print mt-5 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  data-report-trigger
+                  onClick={() => setIsModalOpen(true)}
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/90 bg-white/80 px-3 text-xs font-semibold text-slate-700 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98]"
+                >
+                  <Printer size={15} />
+                  Pratinjau
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={isSaved}
+                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] ${
+                    isSaved ? 'bg-emerald-600 text-white' : 'bg-blue-700 text-white shadow-[0_8px_20px_rgba(37,99,235,0.2)] hover:bg-blue-800'
+                  }`}
+                >
+                  {isSaved ? <Check size={15} /> : <Save size={15} />}
+                  {isSaved ? 'Tersimpan' : 'Simpan'}
+                </button>
               </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                <span className="text-slate-400 font-medium">Bea Masuk <span className="text-[10px] opacity-50">{(beaMasukRate * 100).toFixed(1)}%</span></span>
-                <span className="text-lg font-bold text-white">{formatCurrency(beaMasuk)}</span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                <span className="text-slate-400 font-medium">PPN <span className="text-[10px] opacity-50">11%</span></span>
-                <span className="text-lg font-bold text-white">{formatCurrency(ppn)}</span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                <span className="text-slate-400 font-medium">PPh <span className="text-[10px] opacity-50">{(pphRate * 100).toFixed(1)}%</span></span>
-                <span className="text-lg font-bold text-white">{formatCurrency(pph)}</span>
-              </div>
-            </div>
-
-            <div className="bg-white/5 p-5 rounded-2xl border border-white/10 backdrop-blur-sm shadow-lg">
-              <span className="block text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Nilai Pabean (CIF IDR)</span>
-              <span className="block text-xl font-bold text-white tracking-tight">{formatCurrency(cifIDR)}</span>
-              {isBelowThreshold && <span className="text-[10px] text-emerald-400 font-bold mt-1 block">*FOB &le; USD 3 (Bebas Bea Masuk)</span>}
-            </div>
-          </div>
-
-          <div className="relative z-10 mt-8 pt-8 border-t border-white/10 flex items-center gap-4 no-print">
-            <button data-report-trigger onClick={() => setIsModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-              Pratinjau <Printer size={16} className="group-hover:scale-110 transition-transform" />
-            </button>
-            <button
-              onClick={handleSave}
-              disabled={isSaved}
-              className={`ml-auto px-4 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all ${isSaved ? 'bg-blue-500 text-white' : 'bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-900/50'}`}
-            >
-              {isSaved ? <Check size={14} /> : <Save size={14} />}
-              {isSaved ? 'Tersimpan' : 'Simpan'}
-            </button>
-          </div>
+            </section>
+          </aside>
         </div>
       </div>
 

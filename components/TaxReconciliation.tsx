@@ -3,7 +3,7 @@ import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportCon
 import React, { useState, useEffect } from 'react';
 import { MaritalStatus } from '../types';
 import { formatCurrency } from '../services/taxLogic';
-import { BarChart3, TrendingUp, AlertCircle, CheckCircle, Calendar, Save, Download, Upload, RefreshCw, Activity, Info } from 'lucide-react';
+import { AlertCircle, Calendar, CheckCircle, ChevronDown, ClipboardList, Copy, FileText, Info, RefreshCw, TrendingUp } from 'lucide-react';
 
 interface MonthlyData {
     month: number;
@@ -27,6 +27,7 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
     const [isReportOpen, setIsReportOpen] = useState(false);
     const currentYear = new Date().getFullYear();
     const currentMonth = new Date().getMonth(); // 0-11
+    const [expandedMonth, setExpandedMonth] = useState<number | null>(currentMonth + 1);
 
     const [state, setState] = useState<ReconciliationState>(() => {
         // Load from localStorage
@@ -204,169 +205,211 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
     const december = projectDecember();
 
     const overpaymentPercentage = ytd.ytdActualTax > 0 ? ((ytd.difference / ytd.ytdActualTax) * 100) : 0;
+    const hasYtdData = state.monthlyData
+        .slice(0, currentMonth + 1)
+        .some(month => month.grossSalary + month.allowance + month.bonus + month.withholding > 0);
+    const hasYearData = state.monthlyData
+        .some(month => month.grossSalary + month.allowance + month.bonus + month.withholding > 0);
+    const filledMonthCount = state.monthlyData
+        .filter(month => month.grossSalary + month.allowance + month.bonus + month.withholding > 0)
+        .length;
+
+    const renderMonthlyInput = (
+        monthIndex: number,
+        field: Exclude<keyof MonthlyData, 'month'>,
+        label: string,
+        layout: 'desktop' | 'mobile'
+    ) => {
+        const id = `reconciliation-${layout}-${monthIndex + 1}-${field}`;
+        const value = state.monthlyData[monthIndex][field];
+
+        return (
+            <label key={field} htmlFor={id} className="block min-w-0">
+                <span className={layout === 'mobile' ? 'mb-1.5 block text-xs font-medium text-slate-500' : 'sr-only'}>
+                    {label}
+                </span>
+                <input
+                    id={id}
+                    type="text"
+                    inputMode="numeric"
+                    value={value ? new Intl.NumberFormat('id-ID').format(value) : ''}
+                    onChange={(event) => handleMonthlyChange(monthIndex, field, event.target.value)}
+                    className={`w-full min-w-0 rounded-xl px-2.5 py-2 text-right text-sm font-medium tabular-nums outline-none transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] focus:ring-4 focus:ring-blue-500/10 ${
+                        field === 'withholding'
+                            ? 'bg-amber-50/80 text-slate-800 focus:border-amber-400'
+                            : 'bg-white text-slate-800 focus:border-blue-400'
+                    } ${layout === 'desktop' ? 'border border-slate-200' : 'border border-slate-200/80'}`}
+                    placeholder="0"
+                />
+            </label>
+        );
+    };
 
     return (
-        <div className="max-w-6xl mx-auto space-y-6 font-sans">
-            <div className="flex justify-end no-print"><button type="button" data-report-trigger onClick={() => setIsReportOpen(true)} className="report-button report-button-secondary">Pratinjau laporan</button></div>
-            {/* Educational Info Card */}
-            <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6">
-                <div className="flex items-start gap-4">
-                    <div className="p-2 bg-blue-500 rounded-lg shrink-0">
-                        <Info size={20} className="text-white" />
-                    </div>
-                    <div className="flex-1">
-                        <h3 className="font-bold text-blue-900 mb-2">Cara Kerja Rekonsiliasi PPh 21</h3>
-                        <p className="text-sm text-blue-800 leading-relaxed mb-3">
-                            Perusahaan memotong pajak Anda setiap bulan menggunakan <span className="font-semibold">TER (Tarif Efektif Rata-rata)</span>.
-                            Di akhir tahun, pajak dihitung ulang menggunakan <span className="font-semibold">Pasal 17 (tarif progresif)</span>.
-                            Jika TER lebih besar dari Pasal 17, Anda <span className="font-semibold text-emerald-700">lebih bayar</span>.
-                            Jika lebih kecil, Anda <span className="font-semibold text-red-700">kurang bayar</span>.
-                        </p>
-                    </div>
+        <div className="mx-auto max-w-6xl space-y-5 pb-8 font-sans">
+            <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Tahun pajak {state.year}</p>
+                    <p className="mt-1 text-sm text-slate-500">Data berjalan sampai {MONTHS[currentMonth]}</p>
                 </div>
-            </div>
+                <button
+                    type="button"
+                    data-report-trigger
+                    onClick={() => setIsReportOpen(true)}
+                    className="no-print group inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-white px-3 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-900/10 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 hover:bg-slate-50 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:self-auto"
+                >
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105">
+                        <FileText size={14} strokeWidth={1.7} />
+                    </span>
+                    Pratinjau laporan
+                </button>
+            </header>
+
+            <details className="group overflow-hidden rounded-[1.5rem] bg-blue-50/70 ring-1 ring-blue-900/5">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-blue-700 [&::-webkit-details-marker]:hidden">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700 ring-1 ring-blue-900/5">
+                        <Info size={17} strokeWidth={1.7} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-slate-800">Cara kerja rekonsiliasi</span>
+                        <span className="mt-0.5 block text-xs text-slate-500">TER bulanan dibandingkan dengan pajak tahunan Pasal 17</span>
+                    </span>
+                    <ChevronDown size={17} className="shrink-0 text-slate-500 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-open:rotate-180" />
+                </summary>
+                <p className="border-t border-blue-900/5 px-4 py-3 text-sm leading-relaxed text-slate-600 sm:px-16">
+                    Perusahaan memotong PPh 21 setiap bulan menggunakan Tarif Efektif Rata-rata (TER). Pada akhir tahun,
+                    jumlahnya dihitung ulang dengan tarif progresif Pasal 17. Selisih positif berarti lebih dipotong;
+                    selisih negatif berarti masih ada pajak yang perlu dibayar. Hasil ini merupakan estimasi dari data yang Anda masukkan.
+                </p>
+            </details>
 
             {/* Status Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[0.95fr_1.2fr_0.9fr]">
                 {/* YTD Position */}
-                <div className="bg-white rounded-3xl p-6 border border-slate-200/60 shadow-sm">
+                <div className="rounded-[1.75rem] bg-white p-5 ring-1 ring-slate-900/5 shadow-[0_24px_70px_-52px_rgba(15,23,42,0.28)] sm:p-6">
                     <div className="flex items-center gap-3 mb-4">
-                        <div className={`p-3 rounded-xl ${ytd.difference > 0 ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`}>
-                            {ytd.difference > 0 ? <TrendingUp size={24} /> : <AlertCircle size={24} />}
+                        <div className={`rounded-xl p-2.5 ${!hasYtdData ? 'bg-slate-100 text-slate-500' : ytd.difference > 0 ? 'bg-emerald-100 text-emerald-700' : ytd.difference < 0 ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'}`}>
+                            {!hasYtdData ? <Calendar size={20} strokeWidth={1.7} /> : ytd.difference > 0 ? <TrendingUp size={20} strokeWidth={1.7} /> : <AlertCircle size={20} strokeWidth={1.7} />}
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Posisi YTD</p>
+                            <p className="text-xs font-semibold text-slate-500">Posisi tahun berjalan</p>
                             <p className="text-sm text-slate-400">{MONTHS[currentMonth]} {currentYear}</p>
                         </div>
                     </div>
-                    <div className="text-3xl font-bold text-slate-900 mb-2">
-                        {formatCurrency(Math.abs(ytd.difference))}
+                    <div className="mb-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums sm:text-3xl">
+                        {hasYtdData ? formatCurrency(Math.abs(ytd.difference)) : 'Menunggu data'}
                     </div>
-                    <p className="text-sm font-semibold text-slate-700 mb-3">
-                        {ytd.difference > 0 ? '✅ Lebih bayar' : '⚠️ Kurang bayar'} {Math.abs(overpaymentPercentage).toFixed(1)}%
+                    <p className="mb-3 text-sm font-medium text-slate-600">
+                        {!hasYtdData
+                            ? 'Isi data penghasilan dan potongan bulan berjalan.'
+                            : ytd.difference > 0
+                                ? `Lebih dipotong · ${Math.abs(overpaymentPercentage).toFixed(1)}%`
+                                : ytd.difference < 0
+                                    ? `Kurang dipotong · ${Math.abs(overpaymentPercentage).toFixed(1)}%`
+                                    : 'Pemotongan sesuai estimasi.'}
                     </p>
 
-                    {/* Explanation */}
-                    <div className="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600 space-y-2">
-                        <p className="font-semibold text-slate-700">Cara Hitung:</p>
-                        <div className="space-y-1">
-                            <p>• <span className="font-medium">Pajak Dipotong:</span> {formatCurrency(ytd.ytdWithholding)}</p>
-                            <p className="text-[11px] text-slate-500 ml-3">(Total kolom "Pajak Dipotong" Jan-{MONTHS[currentMonth]})</p>
+                    <dl className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs">
+                        <div className="flex items-center justify-between gap-3">
+                            <dt className="text-slate-500">Pajak dipotong</dt>
+                            <dd className="font-semibold tabular-nums text-slate-800">{formatCurrency(ytd.ytdWithholding)}</dd>
                         </div>
-                        <div className="space-y-1">
-                            <p>• <span className="font-medium">Pajak Seharusnya:</span> {formatCurrency(ytd.ytdActualTax)}</p>
-                            <p className="text-[11px] text-slate-500 ml-3">(Dihitung pakai Pasal 17 dari total pendapatan)</p>
+                        <div className="flex items-center justify-between gap-3">
+                            <dt className="text-slate-500">Estimasi seharusnya</dt>
+                            <dd className="font-semibold tabular-nums text-slate-800">{formatCurrency(ytd.ytdActualTax)}</dd>
                         </div>
-                        <div className="pt-2 border-t border-slate-50">
-                            <p className="font-semibold text-slate-700">
-                                = {ytd.difference > 0 ? 'Lebih bayar' : 'Kurang bayar'} {formatCurrency(Math.abs(ytd.difference))}
-                            </p>
-                        </div>
-                    </div>
+                    </dl>
                 </div>
 
                 {/* December Projection */}
-                <div className="bg-white rounded-3xl p-6 border border-slate-200/60 shadow-sm">
+                <div className="rounded-[1.75rem] bg-gradient-to-br from-blue-50/80 via-white to-white p-5 ring-1 ring-blue-900/10 shadow-[0_28px_75px_-52px_rgba(37,99,235,0.32)] sm:p-6">
                     <div className="flex items-center gap-3 mb-4">
-                        <div className="p-3 bg-blue-100 text-blue-600 rounded-xl">
-                            <Calendar size={24} />
+                        <div className="rounded-xl bg-blue-100 p-2.5 text-blue-700">
+                            <Calendar size={20} strokeWidth={1.7} />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Proyeksi Desember</p>
-                            <p className="text-sm text-slate-400">Penyesuaian Akhir Tahun</p>
+                            <p className="text-xs font-semibold text-slate-500">Penyesuaian akhir tahun</p>
+                            <p className="text-sm text-slate-400">Estimasi potongan bulan Desember</p>
                         </div>
                     </div>
-                    <div className="text-3xl font-bold text-slate-900 mb-2">
-                        {formatCurrency(Math.abs(december.decemberTax))}
+                    <div className="mb-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums sm:text-3xl">
+                        {hasYearData ? formatCurrency(Math.abs(december.decemberTax)) : 'Menunggu data'}
                     </div>
-                    <p className="text-sm font-semibold text-slate-700 mb-3">
-                        {december.decemberTax < 0 ? '💰 Refund/Lebih Bayar' : '💳 Kurang Bayar'}
+                    <p className="mb-3 text-sm font-medium text-slate-600">
+                        {!hasYearData
+                            ? 'Isi data bulanan untuk melihat proyeksi.'
+                            : december.decemberTax > 0
+                                ? 'Perkiraan pajak tambahan di Desember.'
+                                : december.decemberTax < 0
+                                    ? 'Perkiraan kelebihan potong di akhir tahun.'
+                                    : 'Tidak ada penyesuaian tambahan.'}
                     </p>
 
-                    {/* Explanation */}
-                    <div className="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600 space-y-2">
-                        <p className="font-semibold text-slate-700">Kenapa Desember Beda?</p>
-                        <div className="space-y-1">
-                            <p>• <span className="font-medium">Pajak Setahun:</span> {formatCurrency(december.totalAnnualTax)}</p>
-                            <p className="text-[11px] text-slate-500 ml-3">(Pasal 17 dari total 12 bulan)</p>
+                    <dl className="mt-4 space-y-2 border-t border-blue-900/10 pt-4 text-xs">
+                        <div className="flex items-center justify-between gap-3">
+                            <dt className="text-slate-500">Estimasi pajak setahun</dt>
+                            <dd className="font-semibold tabular-nums text-slate-800">{formatCurrency(december.totalAnnualTax)}</dd>
                         </div>
-                        <div className="space-y-1">
-                            <p>• <span className="font-medium">Sudah Dipotong Jan-Nov:</span> {formatCurrency(december.jan_nov_withholding)}</p>
-                            <p className="text-[11px] text-slate-500 ml-3">(Total pemotongan 11 bulan)</p>
+                        <div className="flex items-center justify-between gap-3">
+                            <dt className="text-slate-500">Potongan Jan–Nov</dt>
+                            <dd className="font-semibold tabular-nums text-slate-800">{formatCurrency(december.jan_nov_withholding)}</dd>
                         </div>
-                        <div className="pt-2 border-t border-slate-50">
-                            <p className="font-semibold text-slate-700">
-                                = Des {december.decemberTax < 0 ? 'Refund' : 'Bayar'} {formatCurrency(Math.abs(december.decemberTax))}
-                            </p>
-                            <p className="text-[11px] text-slate-500 mt-1">
-                                {december.decemberTax < 0 ? 'Anda dapat pengembalian pajak' : 'Anda harus bayar tambahan'}
-                            </p>
-                        </div>
-                    </div>
+                    </dl>
                 </div>
 
                 {/* Status */}
-                <div className="bg-white rounded-3xl p-6 border border-slate-200/60 shadow-sm">
+                <div className="rounded-[1.75rem] bg-white p-5 ring-1 ring-slate-900/5 shadow-[0_24px_70px_-52px_rgba(15,23,42,0.28)] sm:p-6">
                     <div className="flex items-center gap-3 mb-4">
-                        <div className="p-3 bg-purple-100 text-purple-600 rounded-xl">
-                            <BarChart3 size={24} />
+                        <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-700">
+                            <TrendingUp size={20} strokeWidth={1.7} />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Status</p>
-                            <p className="text-sm text-slate-400">Perbandingan TER vs Pasal 17</p>
+                            <p className="text-xs font-semibold text-slate-500">Pemantauan selisih</p>
+                            <p className="text-sm text-slate-400">TER vs estimasi Pasal 17</p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-3 mb-3">
-                        {Math.abs(overpaymentPercentage) < 5 ? (
+                    <div className="mb-3 flex items-center gap-2.5">
+                        {!hasYtdData ? (
                             <>
-                                <CheckCircle className="text-emerald-500" size={28} />
-                                <span className="text-lg font-bold text-emerald-600">On Track</span>
+                                <Info className="text-slate-400" size={22} strokeWidth={1.7} />
+                                <span className="text-base font-semibold text-slate-500">Belum dihitung</span>
+                            </>
+                        ) : Math.abs(overpaymentPercentage) < 5 ? (
+                            <>
+                                <CheckCircle className="text-emerald-600" size={22} strokeWidth={1.7} />
+                                <span className="text-base font-semibold text-emerald-700">Dalam batas pantau</span>
                             </>
                         ) : (
                             <>
-                                <AlertCircle className="text-amber-500" size={28} />
-                                <span className="text-lg font-bold text-amber-600">Perlu Perhatian</span>
+                                <AlertCircle className="text-amber-600" size={22} strokeWidth={1.7} />
+                                <span className="text-base font-semibold text-amber-700">Perlu ditinjau</span>
                             </>
                         )}
                     </div>
 
-                    {/* Explanation */}
-                    <div className="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600 space-y-2">
-                        <p className="font-semibold text-slate-700">Basis Penilaian:</p>
-                        <div className="bg-slate-50 rounded-lg p-3 space-y-2">
-                            <div className="flex items-start gap-2">
-                                <div className="w-2 h-2 rounded-full bg-emerald-500 mt-1 shrink-0"></div>
-                                <div>
-                                    <p className="font-medium text-emerald-700">On Track (Aman)</p>
-                                    <p className="text-[11px] text-slate-500">Selisih &lt; 5% dari total pajak</p>
-                                </div>
-                            </div>
-                            <div className="flex items-start gap-2">
-                                <div className="w-2 h-2 rounded-full bg-amber-500 mt-1 shrink-0"></div>
-                                <div>
-                                    <p className="font-medium text-amber-700">Perlu Perhatian</p>
-                                    <p className="text-[11px] text-slate-500">Selisih ≥ 5% dari total pajak</p>
-                                </div>
-                            </div>
-                        </div>
-                        <p className="text-[11px] text-slate-500 italic pt-2">
-                            Status Anda: Selisih {Math.abs(overpaymentPercentage).toFixed(1)}%
-                            {Math.abs(overpaymentPercentage) < 5 ? ' (Masih wajar ✓)' : ' (Cukup besar, cek data!)'}
-                        </p>
-                    </div>
+                    <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-500">
+                        {hasYtdData
+                            ? `Selisih ${Math.abs(overpaymentPercentage).toFixed(1)}% dari estimasi pajak berjalan. Status ini hanya indikator awal, bukan penetapan pajak.`
+                            : 'Status akan muncul setelah ada data penghasilan atau potongan.'}
+                    </p>
                 </div>
             </div>
 
             {/* Settings */}
-            <div className="bg-white rounded-3xl p-8 border border-slate-200/60 shadow-sm">
-                <h3 className="text-lg font-bold text-slate-900 mb-6">Pengaturan Dasar</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <section className="rounded-[2rem] bg-slate-100/80 p-1.5 ring-1 ring-slate-900/5">
+                <div className="rounded-[calc(2rem-0.375rem)] bg-white p-4 sm:p-6">
+                    <div className="mb-5">
+                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Profil wajib pajak</p>
+                        <h3 className="text-lg font-semibold tracking-tight text-slate-900">Dasar perhitungan</h3>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
                     <div>
-                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Status PTKP</label>
+                        <label htmlFor="reconciliation-ptkp" className="mb-2 block text-xs font-medium text-slate-600">Status PTKP</label>
                         <select
+                            id="reconciliation-ptkp"
                             value={state.ptkpStatus}
                             onChange={(e) => setState(prev => ({ ...prev, ptkpStatus: e.target.value as MaritalStatus }))}
-                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                            className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 font-semibold text-slate-900 outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                         >
                             <option value={MaritalStatus.TK}>TK (Lajang)</option>
                             <option value={MaritalStatus.K}>K (Menikah)</option>
@@ -374,113 +417,161 @@ const TaxReconciliation: React.FC<{ onContextUpdate: (ctx: string) => void }> = 
                         </select>
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tanggungan</label>
+                        <label htmlFor="reconciliation-dependents" className="mb-2 block text-xs font-medium text-slate-600">Jumlah tanggungan</label>
                         <select
+                            id="reconciliation-dependents"
                             value={state.dependents}
                             onChange={(e) => setState(prev => ({ ...prev, dependents: parseInt(e.target.value) }))}
-                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                            className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 font-semibold text-slate-900 outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                         >
                             {[0, 1, 2, 3].map(n => <option key={n} value={n}>{n}</option>)}
                         </select>
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">NPWP</label>
+                        <span className="mb-2 block text-xs font-medium text-slate-600">Status NPWP</span>
                         <button
+                            type="button"
+                            aria-pressed={state.hasNPWP}
                             onClick={() => setState(prev => ({ ...prev, hasNPWP: !prev.hasNPWP }))}
-                            className={`w-full px-4 py-3 rounded-xl font-bold text-sm transition-all ${state.hasNPWP ? 'bg-blue-50 text-blue-700 border border-blue-300' : 'bg-slate-50 text-slate-600 border border-slate-200'}`}
+                            className={`min-h-12 w-full rounded-xl px-3.5 py-3 text-left text-sm font-semibold outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:ring-4 focus-visible:ring-blue-500/15 ${state.hasNPWP ? 'bg-blue-50 text-blue-800 ring-1 ring-blue-200' : 'bg-slate-50 text-slate-600 ring-1 ring-slate-200'}`}
                         >
-                            {state.hasNPWP ? 'Ada NPWP (Tarif Normal)' : 'Tidak Ada (+20%)'}
+                            {state.hasNPWP ? 'Ada NPWP · tarif normal' : 'Tidak ada · tarif +20%'}
                         </button>
                     </div>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            {/* Monthly Data Grid */}
-            <div className="bg-white rounded-3xl p-8 border border-slate-200/60 shadow-sm overflow-x-auto">
-                <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-lg font-bold text-slate-900">Data Bulanan {currentYear}</h3>
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={handleLoadDummy}
-                            className="px-4 py-2 rounded-xl text-xs font-bold text-blue-600 hover:text-blue-700 hover:bg-blue-50 border border-blue-200 hover:border-blue-300 transition-all flex items-center gap-2"
-                        >
-                            <Download size={14} />
-                            Isi Contoh Data
-                        </button>
-                        <button
-                            onClick={handleReset}
-                            className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-red-600 hover:bg-red-50 border border-slate-200 hover:border-red-200 transition-all flex items-center gap-2"
-                        >
-                            <RefreshCw size={14} />
-                            Reset Data
-                        </button>
+            <section className="overflow-hidden rounded-[2rem] bg-slate-100/80 p-1.5 ring-1 ring-slate-900/5">
+                <div className="rounded-[calc(2rem-0.375rem)] bg-white p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)] sm:p-6">
+                    <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Catatan bulanan</p>
+                            <h3 className="text-xl font-semibold tracking-tight text-slate-900">Penghasilan & potongan</h3>
+                            <p className="mt-1 text-sm text-slate-500">
+                                {filledMonthCount} dari 12 bulan berisi data · {currentYear}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                onClick={handleLoadDummy}
+                                className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 hover:bg-blue-800 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                            >
+                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
+                                    <ClipboardList size={15} strokeWidth={1.7} />
+                                </span>
+                                Isi contoh
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleReset}
+                                className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold text-slate-500 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-rose-50 hover:text-rose-700 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400"
+                            >
+                                <RefreshCw size={15} strokeWidth={1.7} />
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <p className="mb-4 rounded-2xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600">
+                        Salin gaji pokok dan tunjangan ke bulan-bulan berikutnya lewat tombol salin. Bonus dan pajak yang dipotong tetap diisi per bulan.
+                    </p>
+
+                    <div className="hidden overflow-x-auto md:block">
+                        <table className="w-full min-w-[760px] text-sm">
+                            <thead>
+                                <tr className="border-b border-slate-200/80">
+                                    <th className="py-3 pl-2 pr-4 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-500">Bulan</th>
+                                    <th className="px-2 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Gaji pokok</th>
+                                    <th className="px-2 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Tunjangan</th>
+                                    <th className="px-2 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Bonus / THR</th>
+                                    <th className="px-2 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Pajak dipotong</th>
+                                    <th className="px-2 py-3 text-center text-[10px] font-semibold uppercase tracking-wider text-slate-500">Salin</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {state.monthlyData.map((month, idx) => (
+                                    <tr key={month.month} className={`border-b border-slate-100 ${idx <= currentMonth ? '' : 'bg-slate-50/60'}`}>
+                                        <th scope="row" className="py-2.5 pl-2 pr-4 text-left font-semibold text-slate-800">
+                                            <span>{MONTHS[idx]}</span>
+                                            {idx > currentMonth && <span className="mt-0.5 block text-[10px] font-normal text-slate-400">Proyeksi</span>}
+                                        </th>
+                                        <td className="px-2 py-2.5">{renderMonthlyInput(idx, 'grossSalary', 'Gaji pokok', 'desktop')}</td>
+                                        <td className="px-2 py-2.5">{renderMonthlyInput(idx, 'allowance', 'Tunjangan', 'desktop')}</td>
+                                        <td className="px-2 py-2.5">{renderMonthlyInput(idx, 'bonus', 'Bonus / THR', 'desktop')}</td>
+                                        <td className="px-2 py-2.5">{renderMonthlyInput(idx, 'withholding', 'Pajak dipotong', 'desktop')}</td>
+                                        <td className="px-2 py-2.5 text-center">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCopyToAll(idx)}
+                                                aria-label={`Salin gaji dan tunjangan ${MONTHS[idx]} ke bulan berikutnya`}
+                                                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-blue-700 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 hover:bg-blue-50 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                                                title="Salin gaji dan tunjangan ke bulan berikutnya"
+                                            >
+                                                <Copy size={15} strokeWidth={1.7} />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="space-y-2.5 md:hidden">
+                        {state.monthlyData.map((month, idx) => {
+                            const isExpanded = expandedMonth === month.month;
+                            const income = month.grossSalary + month.allowance + month.bonus;
+
+                            return (
+                                <article key={month.month} className="overflow-hidden rounded-2xl bg-slate-50/80 ring-1 ring-slate-900/5">
+                                    <button
+                                        type="button"
+                                        aria-expanded={isExpanded}
+                                        aria-controls={`reconciliation-month-${month.month}`}
+                                        onClick={() => setExpandedMonth(isExpanded ? null : month.month)}
+                                        className="flex min-h-12 w-full items-center justify-between gap-3 px-3.5 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-blue-600"
+                                    >
+                                        <span className="flex min-w-0 items-center gap-2.5">
+                                            <span className="text-sm font-semibold text-slate-900">{MONTHS[idx]}</span>
+                                            <span className={`rounded-full px-2 py-1 text-[10px] font-medium ${idx === currentMonth ? 'bg-blue-100 text-blue-700' : idx < currentMonth ? 'bg-white text-slate-500' : 'bg-amber-50 text-amber-700'}`}>
+                                                {idx === currentMonth ? 'Berjalan' : idx < currentMonth ? 'Lewat' : 'Proyeksi'}
+                                            </span>
+                                        </span>
+                                        <ChevronDown size={16} className={`shrink-0 text-slate-500 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${isExpanded ? 'rotate-180' : ''}`} />
+                                    </button>
+                                    <div className="grid grid-cols-2 gap-3 border-t border-slate-200/60 px-3.5 py-2.5 text-[11px]">
+                                        <p>
+                                            <span className="block text-slate-500">Penghasilan</span>
+                                            <span className="mt-0.5 block font-medium tabular-nums text-slate-800">{formatCurrency(income)}</span>
+                                        </p>
+                                        <p>
+                                            <span className="block text-slate-500">Pajak dipotong</span>
+                                            <span className="mt-0.5 block font-medium tabular-nums text-slate-800">{formatCurrency(month.withholding)}</span>
+                                        </p>
+                                    </div>
+                                    <div id={`reconciliation-month-${month.month}`} hidden={!isExpanded} className="border-t border-slate-200/60 p-3.5">
+                                        <div className="grid grid-cols-2 gap-3">
+                                            {renderMonthlyInput(idx, 'grossSalary', 'Gaji pokok', 'mobile')}
+                                            {renderMonthlyInput(idx, 'allowance', 'Tunjangan', 'mobile')}
+                                            {renderMonthlyInput(idx, 'bonus', 'Bonus / THR', 'mobile')}
+                                            {renderMonthlyInput(idx, 'withholding', 'Pajak dipotong', 'mobile')}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleCopyToAll(idx)}
+                                            className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-semibold text-blue-700 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-blue-50 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                                        >
+                                            <Copy size={14} strokeWidth={1.7} />
+                                            Salin gaji & tunjangan ke bulan berikutnya
+                                        </button>
+                                    </div>
+                                </article>
+                            );
+                        })}
                     </div>
                 </div>
-                <table className="w-full text-sm">
-                    <thead>
-                        <tr className="border-b border-slate-200">
-                            <th className="text-left py-3 px-2 font-bold text-slate-600 uppercase text-xs">Bulan</th>
-                            <th className="text-right py-3 px-2 font-bold text-slate-600 uppercase text-xs">Gaji Pokok</th>
-                            <th className="text-right py-3 px-2 font-bold text-slate-600 uppercase text-xs">Tunjangan</th>
-                            <th className="text-right py-3 px-2 font-bold text-slate-600 uppercase text-xs">Bonus/THR</th>
-                            <th className="text-right py-3 px-2 font-bold text-slate-600 uppercase text-xs">Pajak Dipotong</th>
-                            <th className="text-center py-3 px-2 font-bold text-slate-600 uppercase text-xs">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {state.monthlyData.map((month, idx) => (
-                            <tr key={idx} className={`border-b border-slate-100 ${idx <= currentMonth ? 'bg-white' : 'bg-slate-50 opacity-60'}`}>
-                                <td className="py-3 px-2 font-bold text-slate-700">{MONTHS[idx]}</td>
-                                <td className="py-3 px-2">
-                                    <input
-                                        type="text"
-                                        value={month.grossSalary ? new Intl.NumberFormat('id-ID').format(month.grossSalary) : ''}
-                                        onChange={(e) => handleMonthlyChange(idx, 'grossSalary', e.target.value)}
-                                        className="w-full text-right px-2 py-1.5 border border-slate-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none font-semibold"
-                                        placeholder="0"
-                                    />
-                                </td>
-                                <td className="py-3 px-2">
-                                    <input
-                                        type="text"
-                                        value={month.allowance ? new Intl.NumberFormat('id-ID').format(month.allowance) : ''}
-                                        onChange={(e) => handleMonthlyChange(idx, 'allowance', e.target.value)}
-                                        className="w-full text-right px-2 py-1.5 border border-slate-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none font-semibold"
-                                        placeholder="0"
-                                    />
-                                </td>
-                                <td className="py-3 px-2">
-                                    <input
-                                        type="text"
-                                        value={month.bonus ? new Intl.NumberFormat('id-ID').format(month.bonus) : ''}
-                                        onChange={(e) => handleMonthlyChange(idx, 'bonus', e.target.value)}
-                                        className="w-full text-right px-2 py-1.5 border border-slate-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none font-semibold"
-                                        placeholder="0"
-                                    />
-                                </td>
-                                <td className="py-3 px-2">
-                                    <input
-                                        type="text"
-                                        value={month.withholding ? new Intl.NumberFormat('id-ID').format(month.withholding) : ''}
-                                        onChange={(e) => handleMonthlyChange(idx, 'withholding', e.target.value)}
-                                        className="w-full text-right px-2 py-1.5 border border-slate-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none font-semibold bg-yellow-50"
-                                        placeholder="0"
-                                    />
-                                </td>
-                                <td className="py-3 px-2 text-center">
-                                    <button
-                                        onClick={() => handleCopyToAll(idx)}
-                                        className="text-xs text-blue-600 hover:text-blue-700 font-semibold"
-                                        title="Copy to remaining months"
-                                    >
-                                        Copy →
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
+            </section>
             <ReportModal
               isOpen={isReportOpen}
               onClose={() => setIsReportOpen(false)}
