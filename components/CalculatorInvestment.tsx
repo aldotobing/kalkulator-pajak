@@ -1,12 +1,12 @@
 import ReportModal from './ReportModal';
 import { ReportSection, ReportRows, ReportTotal, ReportNotes } from './ReportContent';
 
-import React, { useState, useEffect } from 'react';
+import React, { useId, useState, useEffect } from 'react';
 import { INVESTMENT_RATES } from '../constants';
 import { formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
-import { Bitcoin, TrendingUp, Coins, Landmark, CreditCard, RefreshCw, Info, Save, Check, Printer, Copy, Check as CheckIcon } from './Icons';
+import { TrendingUp, RefreshCw, Info, Save, Printer, Copy, Check as CheckIcon } from './Icons';
 import CalculationDetails from './CalculationDetails';
 
 interface Props {
@@ -22,6 +22,7 @@ const formatNumberInput = (value: number) => {
 type AssetType = 'CRYPTO' | 'STOCK' | 'GOLD' | 'BOND' | 'P2P';
 
 const CalculatorInvestment: React.FC<Props> = ({ onContextUpdate }) => {
+   const inputId = useId();
    const [isReportOpen, setIsReportOpen] = useState(false);
    const [amount, setAmount] = useState(10000000);
    const [displayAmount, setDisplayAmount] = useState(formatNumberInput(10000000));
@@ -159,289 +160,309 @@ Total Pajak: ${formatCurrency(taxAmount)}
       setTimeout(() => setIsCopied(false), 2000);
    };
 
-   // Consistent Styles
-   const LABEL_STYLE = "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1";
-   const INPUT_CONTAINER_STYLE = "relative group";
-   const INPUT_FIELD_STYLE = "w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl outline-none transition-all font-bold text-base text-slate-900 placeholder:text-slate-300 h-[50px]";
-   const INPUT_ICON_STYLE = "absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm no-print group-focus-within:text-blue-500 transition-colors";
-
-   const tabs = [
-      { id: 'CRYPTO', label: 'Kripto', icon: <Bitcoin size={18} /> },
-      { id: 'STOCK', label: 'Saham', icon: <TrendingUp size={18} /> },
-      { id: 'GOLD', label: 'Emas', icon: <Coins size={18} /> },
-      { id: 'BOND', label: 'Obligasi', icon: <Landmark size={18} /> },
-      { id: 'P2P', label: 'P2P', icon: <CreditCard size={18} /> },
+   const tabs: { id: AssetType; label: string }[] = [
+      { id: 'CRYPTO', label: 'Kripto' },
+      { id: 'STOCK', label: 'Saham' },
+      { id: 'GOLD', label: 'Emas' },
+      { id: 'BOND', label: 'Obligasi' },
+      { id: 'P2P', label: 'P2P' },
    ];
 
    return (
-      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
+      <div className="mx-auto max-w-6xl space-y-6 font-sans text-slate-900">
+         <div className="overflow-hidden rounded-[2rem] border border-white/80 bg-white shadow-[0_16px_44px_rgba(30,41,59,0.07),inset_0_1px_0_rgba(255,255,255,0.98)] ring-1 ring-white/70">
+            <div className="grid items-start lg:items-stretch lg:grid-cols-[minmax(0,1.08fr)_minmax(20rem,0.92fr)]">
+               <section aria-labelledby={`${inputId}-heading`} className="p-5 sm:p-7 lg:col-start-1 lg:row-start-1">
+                  <header className="mb-6 flex items-start justify-between gap-4">
+                     <div className="min-w-0">
+                        <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">
+                           <TrendingUp size={14} />
+                           Pajak investasi & aset
+                        </p>
+                        <h2 id={`${inputId}-heading`} className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Hitung pajak investasi</h2>
+                        <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Pilih jenis aset dan masukkan nilai transaksi atau penghasilan yang menjadi dasar pajak.</p>
+                     </div>
+                     <button
+                        type="button"
+                        onClick={handleReset}
+                        aria-label="Reset semua input"
+                        title="Reset semua input"
+                        className="no-print inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-rotate-45 hover:border-blue-200 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95"
+                     >
+                        <RefreshCw size={17} />
+                     </button>
+                  </header>
 
+                  <div className="space-y-5">
+                     <fieldset className="space-y-2 border-0 p-0">
+                        <legend className="text-sm font-semibold text-slate-800">Jenis aset</legend>
+                        <div role="group" aria-label="Jenis aset investasi" className="flex min-h-12 flex-nowrap gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-50/80 p-1">
+                           {tabs.map((tab) => {
+                              const selected = assetType === tab.id;
 
-         <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
+                              return (
+                                 <button
+                                    key={tab.id}
+                                    type="button"
+                                    aria-pressed={selected}
+                                    onClick={() => setAssetType(tab.id)}
+                                    className={`flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-2.5 text-xs font-semibold transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] sm:flex-1 sm:text-sm ${
+                                       selected
+                                          ? 'bg-white text-blue-800 shadow-[0_3px_10px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]'
+                                          : 'text-slate-500 hover:bg-white/70 hover:text-slate-800'
+                                    }`}
+                                 >
+                                    {tab.label}
+                                 </button>
+                              );
+                           })}
+                        </div>
+                        <p className="text-xs leading-5 text-slate-500">Tarif mengikuti jenis aset yang dipilih.</p>
+                     </fieldset>
 
-            {/* Inputs */}
-            <div className="p-8 md:p-10 md:w-7/12 relative">
-               <div className="absolute top-8 right-8 z-10 no-print">
-                  <button onClick={handleReset} title="Reset Input" className="p-2 text-slate-300 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all group">
-                     <RefreshCw size={18} className="group-hover:-rotate-180 transition-transform duration-500" />
-                  </button>
-               </div>
+                     <section aria-labelledby={`${inputId}-amount-heading`}>
+                        <div className="mb-4">
+                           <h3 id={`${inputId}-amount-heading`} className="text-sm font-semibold text-slate-800">Nilai pengenaan pajak</h3>
+                           <p className="mt-1 text-xs text-slate-500">Masukkan nominal bruto sebelum pajak.</p>
+                        </div>
+                        <label htmlFor={`${inputId}-amount`} className="mb-2 block text-sm font-semibold text-slate-700">
+                           {assetType === 'CRYPTO' && 'Nilai transaksi (beli/jual)'}
+                           {assetType === 'STOCK' && 'Nilai transaksi penjualan'}
+                           {assetType === 'GOLD' && 'Harga pembelian emas'}
+                           {assetType === 'BOND' && 'Nilai kupon/bunga diterima'}
+                           {assetType === 'P2P' && 'Total bunga diterima'}
+                        </label>
+                        <div className="relative group">
+                           <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400 transition-colors group-focus-within:text-blue-600">Rp</span>
+                           <input
+                              id={`${inputId}-amount`}
+                              type="text"
+                              inputMode="numeric"
+                              value={displayAmount}
+                              onChange={(e) => handleNumberChange(e.target.value)}
+                              className="h-12 w-full rounded-2xl border border-slate-200 bg-white py-3 pl-12 pr-4 text-base font-semibold tabular-nums text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+                              placeholder="0"
+                           />
+                        </div>
+                     </section>
 
-               <div className="mb-8 pr-10">
-                  <div className="flex items-center gap-2 mb-2">
-                     <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">Pajak Investasi</h2>
-                  </div>
-                  <div className="text-slate-500 text-sm flex items-center gap-1.5 flex-wrap leading-relaxed">
-                     <span>Hitung pajak Aset Kripto, Saham, Emas, dan P2P Lending.</span>
-                  </div>
-               </div>
-
-               <div className="space-y-6">
-
-                  {/* Asset Type Tabs */}
-                  <div>
-                     <label className={LABEL_STYLE}>Jenis Aset Investasi</label>
-                     <div className="flex bg-slate-50 border border-slate-200 p-1 rounded-xl overflow-x-auto slim-scrollbar">
-                        {tabs.map((tab) => (
+                     {assetType === 'CRYPTO' && (
+                        <div className="no-print">
                            <button
-                              key={tab.id}
-                              onClick={() => setAssetType(tab.id as AssetType)}
-                              className={`flex-1 min-w-[80px] py-2.5 rounded-lg text-xs md:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 ${assetType === tab.id ? 'bg-white text-blue-700 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'}`}
+                              type="button"
+                              role="switch"
+                              aria-checked={isRegistered}
+                              onClick={() => setIsRegistered(!isRegistered)}
+                              className="flex min-h-14 w-full items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                            >
-                              {tab.icon}
-                              {tab.label}
+                              <span>
+                                 <span className="block text-sm font-semibold text-slate-800">Exchange terdaftar Bappebti</span>
+                                 <span className="mt-1 block text-xs text-slate-500">
+                                    {isRegistered ? 'Tarif gabungan 0,21%.' : 'Exchange tidak terdaftar · tarif gabungan 0,42%.'}
+                                 </span>
+                              </span>
+                              <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${isRegistered ? 'bg-blue-700' : 'bg-slate-300'}`}>
+                                 <span className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${isRegistered ? 'translate-x-5' : 'translate-x-0'}`} />
+                              </span>
                            </button>
-                        ))}
-                     </div>
-                  </div>
-
-                  {/* Amount Input */}
-                  <div>
-                     <label className={LABEL_STYLE}>
-                        {assetType === 'CRYPTO' && 'Nilai Transaksi (Beli/Jual)'}
-                        {assetType === 'STOCK' && 'Nilai Transaksi Penjualan'}
-                        {assetType === 'GOLD' && 'Harga Pembelian Emas'}
-                        {assetType === 'BOND' && 'Nilai Kupon/Bunga Diterima'}
-                        {assetType === 'P2P' && 'Total Bunga Diterima'}
-                     </label>
-                     <div className={INPUT_CONTAINER_STYLE}>
-                        <span className={INPUT_ICON_STYLE}>Rp</span>
-                        <input
-                           type="text"
-                           inputMode="numeric"
-                           value={displayAmount}
-                           onChange={(e) => handleNumberChange(e.target.value)}
-                           className={INPUT_FIELD_STYLE}
-                           placeholder="0"
-                        />
-                     </div>
-                  </div>
-
-                  {/* Specific Toggles */}
-                  <div className="h-px bg-slate-100 my-4"></div>
-
-                  {assetType === 'CRYPTO' && (
-                     <div className="animate-fade-up">
-                        <label className={LABEL_STYLE}>Platform Exchange</label>
-                        <button
-                           className={`w-full px-4 rounded-xl border text-left transition-all duration-200 flex flex-col justify-center gap-1 h-[60px] ${isRegistered ? 'bg-blue-50/50 border-blue-300 ring-1 ring-blue-200' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}
-                           onClick={() => setIsRegistered(!isRegistered)}
-                        >
-                           <div className="w-full flex justify-between items-center">
-                              <span className={`font-bold text-sm block ${isRegistered ? 'text-blue-800' : 'text-slate-600'}`}>
-                                 {isRegistered ? 'Terdaftar Bappebti (Indodax, Tokocrypto, dll)' : 'Tidak Terdaftar / Luar Negeri (Binance, etc)'}
-                              </span>
-                              <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${isRegistered ? 'bg-blue-600 border-blue-600' : 'border-slate-300'}`}>
-                                 {isRegistered && <CheckIcon size={12} className="text-white" />}
-                              </div>
-                           </div>
-                           <span className={`text-[10px] font-medium ${isRegistered ? 'text-blue-600' : 'text-red-500'}`}>
-                              {isRegistered ? 'Tarif Murah (0.21% Total)' : 'Tarif Ganda (0.42% Total)'}
-                           </span>
-                        </button>
-                     </div>
-                  )}
-
-                  {(assetType === 'GOLD' || assetType === 'P2P') && (
-                     <div className="animate-fade-up">
-                        <label className={LABEL_STYLE}>Status NPWP Investor</label>
-                        <button
-                           className={`w-full px-4 rounded-xl border text-left transition-all duration-200 flex flex-col justify-center gap-1 h-[60px] ${hasNPWP ? 'bg-blue-50/50 border-blue-300 ring-1 ring-blue-200' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}
-                           onClick={() => setHasNPWP(!hasNPWP)}
-                        >
-                           <div className="w-full flex justify-between items-center">
-                              <span className={`font-bold text-sm block ${hasNPWP ? 'text-blue-800' : 'text-slate-600'}`}>
-                                 {hasNPWP ? 'Memiliki NPWP' : 'Tidak Punya NPWP'}
-                              </span>
-                              <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${hasNPWP ? 'bg-blue-600 border-blue-600' : 'border-slate-300'}`}>
-                                 {hasNPWP && <CheckIcon size={12} className="text-white" />}
-                              </div>
-                           </div>
-                           <span className={`text-[10px] font-medium ${hasNPWP ? 'text-blue-600' : 'text-red-500'}`}>
-                              {hasNPWP ? 'Tarif Normal' : 'Tarif Lebih Tinggi (Sanksi)'}
-                           </span>
-                        </button>
-                     </div>
-                  )}
-
-               </div>
-            </div>
-
-            {/* Right Side: Result (Clean Dark Theme) */}
-            <div className="md:w-5/12 bg-slate-900 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
-
-               {/* Subtle Gradient */}
-               <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/10 rounded-full blur-[80px] pointer-events-none"></div>
-
-               <div className="relative z-10 space-y-8">
-                  <div>
-                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Pajak {assetType}</p>
-                        <button
-                           onClick={handleCopyResult}
-                           className="text-slate-500 hover:text-emerald-400 transition-colors no-print p-1.5 rounded-lg hover:bg-white/10"
-                           title="Salin Hasil"
-                        >
-                           {isCopied ? <CheckIcon size={16} className="text-emerald-400" /> : <Copy size={16} />}
-                        </button>
-                     </div>
-                     <div className="flex items-baseline gap-2">
-                        <div className="text-white font-bold text-2xl lg:text-4xl tracking-tight">
-                           {formatCurrency(taxAmount)}
                         </div>
+                     )}
+
+                     {(assetType === 'GOLD' || assetType === 'P2P') && (
+                        <div className="no-print">
+                           <button
+                              type="button"
+                              role="switch"
+                              aria-checked={hasNPWP}
+                              onClick={() => setHasNPWP(!hasNPWP)}
+                              className="flex min-h-14 w-full items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                           >
+                              <span>
+                                 <span className="block text-sm font-semibold text-slate-800">Memiliki NPWP</span>
+                                 <span className="mt-1 block text-xs text-slate-500">
+                                    {hasNPWP ? 'Tarif normal berlaku.' : 'Tanpa NPWP, tarif lebih tinggi.'}
+                                 </span>
+                              </span>
+                              <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${hasNPWP ? 'bg-blue-700' : 'bg-slate-300'}`}>
+                                 <span className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${hasNPWP ? 'translate-x-5' : 'translate-x-0'}`} />
+                              </span>
+                           </button>
+                        </div>
+                     )}
+
+                     <div className="print-only pt-2">
+                        <span className="text-xs font-bold uppercase text-slate-400">Status perhitungan</span>
+                        <p className="font-semibold">
+                           {assetType === 'CRYPTO'
+                              ? isRegistered ? 'Exchange terdaftar Bappebti' : 'Exchange tidak terdaftar'
+                              : assetType === 'GOLD' || assetType === 'P2P'
+                                 ? hasNPWP ? 'Memiliki NPWP' : 'Tidak memiliki NPWP'
+                                 : tabs.find((tab) => tab.id === assetType)?.label}
+                        </p>
                      </div>
                   </div>
+               </section>
 
-                  <div className="bg-slate-800/50 rounded-xl p-6 border border-slate-700/50 space-y-4">
-                     {resultDetails.map((detail, idx) => (
-                        <div key={idx} className={`flex justify-between items-center pb-2 ${idx < resultDetails.length - 1 ? 'border-b border-slate-700' : ''}`}>
-                           <span className="text-slate-400 text-sm">{detail.label}</span>
-                           <span className="text-lg font-bold text-white">{formatCurrency(detail.val)}</span>
-                        </div>
-                     ))}
-                  </div>
-
-                  <div className="bg-blue-600/20 border border-blue-500/30 p-4 rounded-xl flex items-start gap-3">
-                     <div className="mt-0.5 text-blue-400"><Info size={16} /></div>
+               <aside className="border-t border-slate-200/80 bg-slate-50/65 p-5 sm:p-7 lg:col-start-2 lg:row-start-1 lg:border-l lg:border-t-0">
+                  <section aria-labelledby={`${inputId}-result-heading`}>
                      <div>
-                        <p className="text-xs text-blue-100 leading-relaxed font-medium">
-                           Dasar Hukum: {legalBasis}
-                        </p>
-                        <p className="text-[10px] text-blue-200/70 mt-1">
-                           {rateDescription}
-                        </p>
+                        <div className="flex items-start justify-between gap-3">
+                           <div>
+                              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">Hasil estimasi</p>
+                              <h3 id={`${inputId}-result-heading`} className="mt-1 text-lg font-bold tracking-tight text-slate-900">Total pajak investasi</h3>
+                           </div>
+                           <button
+                              type="button"
+                              onClick={handleCopyResult}
+                              aria-label={isCopied ? 'Hasil berhasil disalin' : 'Salin hasil perhitungan'}
+                              title={isCopied ? 'Tersalin' : 'Salin hasil'}
+                              className="no-print inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/90 bg-white/75 text-slate-600 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-105 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95"
+                           >
+                              {isCopied ? <CheckIcon size={17} className="text-emerald-600" /> : <Copy size={17} />}
+                           </button>
+                        </div>
                      </div>
-                  </div>
-               </div>
 
-               <div className="relative z-10 mt-8 pt-8 border-t border-slate-800 flex items-center gap-4 no-print">
-                  <button data-report-trigger onClick={() => setIsReportOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                     Pratinjau
-                     <Printer size={16} className="group-hover:scale-110 transition-transform" />
-                  </button>
-                  <button
-                     onClick={handleSave}
-                     disabled={isSaved}
-                     className={`ml-auto px-5 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all duration-200 ${isSaved ? 'bg-emerald-600 text-white' : 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/20'}`}
-                  >
-                     {isSaved ? <CheckIcon size={14} /> : <Save size={14} />}
-                     {isSaved ? 'Tersimpan' : 'Simpan'}
-                  </button>
-               </div>
+                     <p className="mt-4 break-words text-3xl font-bold tracking-tight text-slate-950 tabular-nums sm:text-4xl">{formatCurrency(taxAmount)}</p>
+                     <p className="mt-1 text-xs leading-5 text-slate-500">{rateDescription}</p>
+
+                     <div className="mt-5 rounded-2xl bg-white/80 p-4">
+                        <h4 className="mb-3 text-sm font-semibold text-slate-800">Rincian pajak</h4>
+                        <dl className="space-y-3 text-sm">
+                           {resultDetails.map((detail) => (
+                              <div key={detail.label} className="flex items-start justify-between gap-3">
+                                 <dt className="text-slate-600">{detail.label}</dt>
+                                 <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(detail.val)}</dd>
+                              </div>
+                           ))}
+                           <div className="flex items-start justify-between gap-3 border-t border-slate-200 pt-3">
+                              <dt className="font-semibold text-slate-800">Dasar perhitungan</dt>
+                              <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(amount)}</dd>
+                           </div>
+                        </dl>
+                     </div>
+
+                     <div className="mt-4 flex items-start gap-2 rounded-2xl border border-blue-100 bg-blue-50/80 px-4 py-3 text-xs leading-5 text-blue-900">
+                        <Info size={15} className="mt-0.5 shrink-0 text-blue-700" />
+                        <p>Dasar hukum: <span className="font-semibold">{legalBasis}</span>. Hasil merupakan estimasi sesuai skenario yang dipilih.</p>
+                     </div>
+
+                     <div className="no-print mt-5 grid grid-cols-2 gap-2">
+                        <button
+                           type="button"
+                           data-report-trigger
+                           onClick={() => setIsReportOpen(true)}
+                           className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/90 bg-white/70 px-2 text-xs font-semibold text-slate-700 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98]"
+                        >
+                           <Printer size={15} />
+                           Pratinjau
+                        </button>
+                        <button
+                           type="button"
+                           onClick={handleSave}
+                           disabled={isSaved}
+                           className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] ${
+                              isSaved ? 'bg-emerald-600 text-white' : 'bg-blue-700 text-white shadow-[0_8px_20px_rgba(37,99,235,0.2)] hover:bg-blue-800'
+                           }`}
+                        >
+                           {isSaved ? <CheckIcon size={15} /> : <Save size={15} />}
+                           {isSaved ? 'Tersimpan' : 'Simpan'}
+                        </button>
+                     </div>
+                  </section>
+               </aside>
             </div>
          </div>
 
          <CalculationDetails>
+            <div className="space-y-5">
+               <h4 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <Info size={16} className="text-blue-700" />
+                  Cara kerja pajak investasi
+               </h4>
 
-                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/60">
-                     <h5 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
-                        <Info size={16} className="text-blue-600" />
-                        Cara Kerja Pajak Investasi
-                     </h5>
+               {assetType === 'CRYPTO' && (
+                  <ul className="list-disc list-inside space-y-2 text-sm leading-6 text-slate-600 marker:text-blue-600">
+                     <li>Pajak kripto terdiri dari PPh Pasal 22 Final dan PPN.</li>
+                     <li>Dipungut oleh exchanger saat transaksi beli, jual, atau swap.</li>
+                     <li>Tarif bergantung pada status penyelenggara yang dipilih di atas.</li>
+                  </ul>
+               )}
 
-                     {assetType === 'CRYPTO' && (
-                        <ul className="list-disc list-inside space-y-1 font-medium">
-                           <li>Pajak Kripto terdiri dari PPh Pasal 22 Final dan PPN.</li>
-                           <li>Dipungut otomatis oleh Exchanger saat transaksi beli/jual/swap.</li>
-                           <li>Jika exchange terdaftar di Bappebti, tarifnya setengah (0.21%) dibanding exchange ilegal/luar negeri (0.42%).</li>
-                        </ul>
-                     )}
+               {assetType === 'STOCK' && (
+                  <ul className="list-disc list-inside space-y-2 text-sm leading-6 text-slate-600 marker:text-blue-600">
+                     <li>Pajak saham dikenakan saat penjualan, bukan pembelian.</li>
+                     <li>PPh Final dihitung sebesar 0,1% dari nilai bruto transaksi.</li>
+                     <li>Pajak umumnya dipotong otomatis oleh sekuritas atau broker.</li>
+                  </ul>
+               )}
 
-                     {assetType === 'STOCK' && (
-                        <ul className="list-disc list-inside space-y-1 font-medium">
-                           <li>Pajak Saham hanya dikenakan saat <strong>PENJUALAN</strong> (Selling).</li>
-                           <li>Bersifat Final 0.1% dari nilai bruto transaksi.</li>
-                           <li>Sudah dipotong otomatis oleh sekuritas/broker.</li>
-                        </ul>
-                     )}
+               {assetType === 'GOLD' && (
+                  <ul className="list-disc list-inside space-y-2 text-sm leading-6 text-slate-600 marker:text-blue-600">
+                     <li>PPh 22 dikenakan pada pembelian emas batangan.</li>
+                     <li>Tarif pembelian mengikuti status NPWP yang dipilih.</li>
+                     <li>Perhitungan ini tidak mencakup pajak penjualan kembali (buyback).</li>
+                  </ul>
+               )}
 
-                     {assetType === 'GOLD' && (
-                        <ul className="list-disc list-inside space-y-1 font-medium">
-                           <li>Dikenakan PPh 22 saat pembelian emas batangan (Antam dsb).</li>
-                           <li>Jika punya NPWP tarif 0.25%, jika tidak 0.5%.</li>
-                           <li>Saat penjualan kembali (Buyback) ke badan usaha, kena PPh 22 sebesar 1.5% (jika nilai &gt; 10jt).</li>
-                        </ul>
-                     )}
+               {assetType === 'BOND' && (
+                  <ul className="list-disc list-inside space-y-2 text-sm leading-6 text-slate-600 marker:text-blue-600">
+                     <li>Pajak dikenakan atas kupon atau bunga obligasi yang diterima.</li>
+                     <li>PPh Final dihitung sebesar 10% dari nilai bunga bruto.</li>
+                     <li>Pajak dipotong saat bunga dibayarkan.</li>
+                  </ul>
+               )}
 
-                     {assetType === 'BOND' && (
-                        <ul className="list-disc list-inside space-y-1 font-medium">
-                           <li>Pajak atas Bunga Obligasi (SBN, ORI, Sukuk Ritel) kini lebih rendah: 10% Final.</li>
-                           <li>Sebelumnya tarifnya 15%, turun sejak PP 91 Tahun 2021.</li>
-                           <li>Dipotong saat bunga cair ke rekening.</li>
-                        </ul>
-                     )}
-
-                     {assetType === 'P2P' && (
-                        <ul className="list-disc list-inside space-y-1 font-medium">
-                           <li>Sebagai Lender, bunga yang diterima adalah objek PPh Pasal 23.</li>
-                           <li>Tarif 15% untuk pemilik NPWP, 30% untuk non-NPWP.</li>
-                           <li>Platform P2P legal wajib memotong pajak ini dan memberikan bukti potong.</li>
-                        </ul>
-                     )}
-                  </div>
-
+               {assetType === 'P2P' && (
+                  <ul className="list-disc list-inside space-y-2 text-sm leading-6 text-slate-600 marker:text-blue-600">
+                     <li>Bunga yang diterima pemberi pinjaman (lender) menjadi dasar perhitungan.</li>
+                     <li>Tarif PPh 23 mengikuti status NPWP yang dipilih.</li>
+                     <li>Penyelenggara platform dapat memberikan bukti potong pajak.</li>
+                  </ul>
+               )}
+            </div>
          </CalculationDetails>
 
          <ReportModal
-           isOpen={isReportOpen}
-           onClose={() => setIsReportOpen(false)}
-           title="Laporan pajak investasi"
-           subtitle={tabs.find((tab) => tab.id === assetType)?.label}
+            isOpen={isReportOpen}
+            onClose={() => setIsReportOpen(false)}
+            title="Laporan pajak investasi"
+            subtitle={tabs.find((tab) => tab.id === assetType)?.label}
          >
-           <ReportTotal label="Total estimasi pajak" value={formatCurrency(taxAmount)} />
-           <ReportSection title="Data transaksi">
-             <ReportRows
-               rows={[
-                 {
-                   label:
-                     assetType === 'BOND' || assetType === 'P2P'
-                       ? 'Bunga / kupon bruto'
-                       : 'Nilai transaksi',
-                   value: formatCurrency(amount),
-                 },
-                 ...(assetType === 'CRYPTO'
-                   ? [{ label: 'Status penyelenggara', value: isRegistered ? 'Terdaftar' : 'Non-terdaftar' }]
-                   : []),
-                 ...(assetType === 'GOLD' || assetType === 'P2P'
-                   ? [{ label: 'Status NPWP', value: hasNPWP ? 'Memiliki NPWP' : 'Tidak memiliki NPWP' }]
-                   : []),
-                 { label: 'Tarif perhitungan', value: rateDescription },
-               ]}
-             />
-           </ReportSection>
-           <ReportSection title="Rincian pajak">
-             <ReportRows
-               rows={resultDetails.map((item) => ({ label: item.label, value: formatCurrency(item.val) }))}
-             />
-           </ReportSection>
-           
-           <ReportNotes>
-             <p>Acuan pada kalkulator: {legalBasis}.</p>
-             <p>
-               Nilai di atas mengikuti skenario yang dipilih dan belum mencakup biaya layanan atau
-               transaksi.
-             </p>
-           </ReportNotes>
+            <ReportTotal label="Total estimasi pajak" value={formatCurrency(taxAmount)} />
+            <ReportSection title="Data transaksi">
+               <ReportRows
+                  rows={[
+                     {
+                        label:
+                           assetType === 'BOND' || assetType === 'P2P'
+                              ? 'Bunga / kupon bruto'
+                              : 'Nilai transaksi',
+                        value: formatCurrency(amount),
+                     },
+                     ...(assetType === 'CRYPTO'
+                        ? [{ label: 'Status penyelenggara', value: isRegistered ? 'Terdaftar' : 'Non-terdaftar' }]
+                        : []),
+                     ...(assetType === 'GOLD' || assetType === 'P2P'
+                        ? [{ label: 'Status NPWP', value: hasNPWP ? 'Memiliki NPWP' : 'Tidak memiliki NPWP' }]
+                        : []),
+                     { label: 'Tarif perhitungan', value: rateDescription },
+                  ]}
+               />
+            </ReportSection>
+            <ReportSection title="Rincian pajak">
+               <ReportRows
+                  rows={resultDetails.map((item) => ({ label: item.label, value: formatCurrency(item.val) }))}
+               />
+            </ReportSection>
+
+            <ReportNotes>
+               <p>Acuan pada kalkulator: {legalBasis}.</p>
+               <p>
+                  Nilai di atas mengikuti skenario yang dipilih dan belum mencakup biaya layanan atau
+                  transaksi.
+               </p>
+            </ReportNotes>
          </ReportModal>
       </div>
    );
