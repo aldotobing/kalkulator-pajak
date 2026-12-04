@@ -4,7 +4,7 @@ import { PPH23_RATES } from '../constants';
 import { formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
-import { Building2, ChevronDown, RefreshCw, Save, Check, Printer } from './Icons';
+import { Info, RefreshCw, Save, Check, Printer } from './Icons';
 import PPh23ResultModal from './PPh23ResultModal';
 import CalculationDetails from './CalculationDetails';
 
@@ -12,13 +12,23 @@ interface Props {
   onContextUpdate: (ctx: string) => void;
 }
 
-const PPH23_TYPE_DESCRIPTIONS: Record<string, string> = {
+type PPH23SubType = keyof typeof PPH23_RATES;
+
+const PPH23_TYPE_DESCRIPTIONS: Record<PPH23SubType, string> = {
   SERVICE: 'Jasa teknik, manajemen, dan jasa lainnya',
   RENT: 'Sewa harta selain tanah atau bangunan',
   DIVIDEND: 'Dividen',
   ROYALTY: 'Royalti',
   PRIZE: 'Hadiah atau penghargaan'
 };
+
+const PPH23_OPTIONS: { id: PPH23SubType; label: string }[] = [
+  { id: 'SERVICE', label: 'Jasa' },
+  { id: 'RENT', label: 'Sewa harta' },
+  { id: 'DIVIDEND', label: 'Dividen' },
+  { id: 'ROYALTY', label: 'Royalti' },
+  { id: 'PRIZE', label: 'Hadiah' },
+];
 
 // Helper for currency input display
 const formatNumberInput = (value: number) => {
@@ -30,14 +40,13 @@ const CalculatorPPH23: React.FC<Props> = ({ onContextUpdate }) => {
   const inputId = useId();
   const [amount, setAmount] = useState(10000000);
   const [displayAmount, setDisplayAmount] = useState(formatNumberInput(10000000));
-  const [subType, setSubType] = useState<string>('SERVICE');
+  const [subType, setSubType] = useState<PPH23SubType>('SERVICE');
   const [hasNPWP, setHasNPWP] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
 
   // Calculation
-  // @ts-ignore
-  let taxRate = PPH23_RATES[subType] || 0;
-  if (!hasNPWP) taxRate *= 2; // 100% Higher surcharge
+  const baseTaxRate = PPH23_RATES[subType];
+  const taxRate = baseTaxRate * (hasNPWP ? 1 : 2);
 
   const taxAmount = amount * taxRate;
   const netReceived = amount - taxAmount;
@@ -101,14 +110,15 @@ Diterima Bersih: ${formatCurrency(netReceived)}
       <div className="overflow-hidden rounded-[2rem] border border-white/80 bg-white shadow-[0_16px_44px_rgba(30,41,59,0.07),inset_0_1px_0_rgba(255,255,255,0.98)] ring-1 ring-white/70">
         <div className="grid items-start lg:items-stretch lg:grid-cols-[minmax(0,1.08fr)_minmax(20rem,0.92fr)]">
           <section aria-labelledby={`${inputId}-heading`} className="p-5 sm:p-7 lg:col-start-1 lg:row-start-1">
-            <header className="mb-6 flex items-start justify-between gap-4">
+            <header className="mb-7 flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">
-                  <Building2 size={14} />
-                  Pemotongan pajak penghasilan
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">Pemotongan pajak penghasilan</p>
+                <h2 id={`${inputId}-heading`} className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Masukkan nilai bruto</h2>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Isi nilai pembayaran sebelum pajak dan pilih kategori penghasilan yang dipotong.</p>
+                <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-blue-50/80 px-3 py-1.5 text-xs font-medium text-blue-800">
+                  <Info size={14} className="shrink-0" />
+                  PPh 23 dipotong dari pembayaran bruto
                 </p>
-                <h2 id={`${inputId}-heading`} className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Hitung potongan PPh 23</h2>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Hitung pajak yang dipotong dari pembayaran jasa, sewa, dividen, royalti, atau hadiah.</p>
               </div>
               <button
                 type="button"
@@ -122,8 +132,12 @@ Diterima Bersih: ${formatCurrency(netReceived)}
             </header>
 
             <div className="space-y-5">
-              <div>
-                <label htmlFor={`${inputId}-amount`} className="mb-2 block text-sm font-semibold text-slate-700">Nilai bruto <span className="font-normal text-slate-500">/ sebelum pajak</span></label>
+              <section aria-labelledby={`${inputId}-income-heading`}>
+                <div className="mb-4">
+                  <h3 id={`${inputId}-income-heading`} className="text-sm font-bold text-slate-900">Pembayaran</h3>
+                  <p className="mt-1 text-xs text-slate-500">Masukkan nominal sebelum potongan PPh 23.</p>
+                </div>
+                <label htmlFor={`${inputId}-amount`} className="mb-2 block text-sm font-semibold text-slate-700">Nilai bruto</label>
                 <div className="relative group">
                   <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400 transition-colors group-focus-within:text-blue-600">Rp</span>
                   <input
@@ -136,26 +150,44 @@ Diterima Bersih: ${formatCurrency(netReceived)}
                     placeholder="0"
                   />
                 </div>
-              </div>
+              </section>
 
               <div>
-                <label htmlFor={`${inputId}-subtype`} className="mb-2 block text-sm font-semibold text-slate-700">Jenis objek pajak</label>
-                <div className="relative">
-                  <select
-                    id={`${inputId}-subtype`}
-                    value={subType}
-                    onChange={(e) => setSubType(e.target.value)}
-                    className="h-12 w-full appearance-none rounded-2xl border border-slate-200 bg-white py-3 pl-4 pr-11 text-sm font-semibold text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
-                  >
-                    <option value="SERVICE">Jasa</option>
-                    <option value="RENT">Sewa harta</option>
-                    <option value="DIVIDEND">Dividen</option>
-                    <option value="ROYALTY">Royalti</option>
-                    <option value="PRIZE">Hadiah / penghargaan</option>
-                  </select>
-                  <ChevronDown size={17} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-500" />
+                <div className="mb-3 flex items-end justify-between gap-3">
+                  <div>
+                    <h3 id={`${inputId}-subtype-heading`} className="text-sm font-semibold text-slate-800">Kategori pembayaran</h3>
+                    <p className="mt-1 text-xs text-slate-500">Pilih jenis penghasilan yang dipotong.</p>
+                  </div>
+                  <span className="shrink-0 text-[11px] font-medium text-slate-500">Tarif dasar</span>
                 </div>
-                <p className="mt-2 text-xs leading-5 text-slate-500">{subTypeDescription} · Tarif efektif saat ini: {(taxRate * 100).toLocaleString('id-ID')}%{hasNPWP ? '' : ' · tarif naik 100% tanpa NPWP'}.</p>
+                <div role="group" aria-labelledby={`${inputId}-subtype-heading`} className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-slate-50/80 p-1 sm:grid-cols-3">
+                  {PPH23_OPTIONS.map((option) => {
+                    const selected = subType === option.id;
+                    const optionRate = PPH23_RATES[option.id] * 100;
+
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setSubType(option.id)}
+                        className={`flex min-h-10 items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-sm font-semibold transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] ${
+                          selected
+                            ? 'bg-white text-blue-800 shadow-[0_3px_10px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]'
+                            : 'text-slate-500 hover:bg-white/70 hover:text-slate-800'
+                        }`}
+                      >
+                        <span className="min-w-0 text-sm font-semibold">{option.label}</span>
+                        <span className={`shrink-0 text-xs font-semibold tabular-nums ${selected ? 'text-blue-700' : 'text-slate-500'}`}>
+                          {optionRate.toLocaleString('id-ID')}%
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 text-xs leading-5 text-slate-500">
+                  {subTypeDescription}. Tarif {hasNPWP ? 'normal' : 'dikali 2 karena penerima tanpa NPWP'}: <span className="font-semibold text-slate-700">{(taxRate * 100).toLocaleString('id-ID')}%</span>.
+                </p>
               </div>
 
               <div className="no-print">
@@ -167,8 +199,8 @@ Diterima Bersih: ${formatCurrency(netReceived)}
                   className="flex min-h-14 w-full items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   <span>
-                    <span className="block text-sm font-semibold text-slate-800">Memiliki NPWP</span>
-                    <span className="mt-1 block text-xs text-slate-500">{hasNPWP ? 'Ya · tarif normal.' : 'Tidak · tarif naik 100%.'}</span>
+                    <span className="block text-sm font-semibold text-slate-800">NPWP penerima</span>
+                    <span className="mt-1 block text-xs text-slate-500">{hasNPWP ? 'Tarif normal berlaku.' : 'Tanpa NPWP, tarif menjadi 2×.'}</span>
                   </span>
                   <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${hasNPWP ? 'bg-blue-700' : 'bg-slate-300'}`}>
                     <span className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${hasNPWP ? 'translate-x-5' : 'translate-x-0'}`} />
@@ -186,28 +218,37 @@ Diterima Bersih: ${formatCurrency(netReceived)}
           <aside className="border-t border-slate-200/80 bg-slate-50/65 p-5 sm:p-7 lg:col-start-2 lg:row-span-1 lg:border-l lg:border-t-0">
             <section aria-labelledby={`${inputId}-result-heading`}>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">Ringkasan pembayaran</p>
-                <h3 id={`${inputId}-result-heading`} className="mt-1 text-lg font-bold tracking-tight text-slate-900">Diterima bersih</h3>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">Hasil estimasi</p>
+                <h3 id={`${inputId}-result-heading`} className="mt-1 text-lg font-bold tracking-tight text-slate-900">Potongan PPh 23</h3>
               </div>
+              <p className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="text-3xl font-bold tracking-tight text-slate-950 tabular-nums sm:text-4xl">{formatCurrency(taxAmount)}</span>
+                <span className="text-sm font-medium text-slate-500">/ transaksi</span>
+              </p>
+              <p className="mt-1 text-xs text-slate-500">Dipotong dari nilai bruto dan disetorkan oleh pihak pemotong.</p>
 
-              <p className="mt-4 break-words text-3xl font-bold tracking-tight text-slate-950 tabular-nums sm:text-4xl">{formatCurrency(netReceived)}</p>
-              <p className="mt-1 text-xs text-slate-500">Perkiraan yang diterima setelah potongan PPh 23.</p>
-
-              <div className="mt-5 rounded-2xl bg-white/80 p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-700">Potongan PPh 23</p>
-                    <p className="mt-1 text-xs text-slate-500">Tarif efektif {(taxRate * 100).toLocaleString('id-ID')}%</p>
+              <div className="mt-5 border-t border-slate-200/80 pt-4">
+                <h4 className="mb-3 text-sm font-semibold text-slate-800">Rincian pembayaran</h4>
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-slate-600">Nilai bruto</span>
+                    <span className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(amount)}</span>
                   </div>
-                  <p className="text-right text-base font-bold tabular-nums text-slate-900">{formatCurrency(taxAmount)}</p>
-                </div>
-                <div className="mt-3 flex items-start justify-between gap-3 border-t border-slate-200/80 pt-3 text-sm">
-                  <span className="text-slate-600">Nilai bruto</span>
-                  <span className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(amount)}</span>
-                </div>
-                <div className="mt-3 flex items-start justify-between gap-3 text-sm">
-                  <span className="text-slate-600">Status NPWP</span>
-                  <span className="text-right font-semibold text-slate-800">{hasNPWP ? 'Memiliki NPWP' : 'Tanpa NPWP'}</span>
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 text-slate-600">
+                      <span className="block">PPh 23 dipotong</span>
+                      <span className="mt-1 block text-xs text-slate-500">{subTypeDescription} · {(taxRate * 100).toLocaleString('id-ID')}%</span>
+                    </span>
+                    <span className="shrink-0 text-right font-medium tabular-nums text-slate-700">− {formatCurrency(taxAmount)}</span>
+                  </div>
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-slate-600">NPWP penerima</span>
+                    <span className="text-right font-medium text-slate-700">{hasNPWP ? 'Memiliki NPWP' : 'Tanpa NPWP · tarif 2×'}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-3">
+                    <span className="font-semibold text-slate-800">Diterima penerima</span>
+                    <span className="text-right font-bold tabular-nums text-slate-950">{formatCurrency(netReceived)}</span>
+                  </div>
                 </div>
               </div>
 
@@ -241,13 +282,13 @@ Diterima Bersih: ${formatCurrency(netReceived)}
       <CalculationDetails>
         <div className="space-y-6">
           <p>
-            PPh 23 adalah pajak yang dipotong langsung saat pembayaran jasa, dividen, atau sewa. Uang yang diterima sudah "bersih" karena pajaknya langsung disetorkan oleh pihak pembayar ke negara.
+            PPh 23 dipotong pihak pembayar dari pembayaran jasa, sewa harta, dividen, royalti, atau hadiah. Potongan ini mengurangi jumlah yang diterima; pihak pemotong menyetorkannya ke negara.
           </p>
 
           <div className="bg-slate-50 p-5 rounded-xl border border-slate-200/60">
             <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Langkah Perhitungan:</h5>
             <ol className="list-decimal list-inside space-y-2 marker:font-bold marker:text-blue-500">
-              <li>Tentukan jenis penghasilan (Sewa/Jasa = 2%, Dividen/Hadiah = 15%).</li>
+              <li>Tentukan jenis penghasilan (Jasa/Sewa harta = 2%, Dividen/Royalti/Hadiah = 15%).</li>
               <li>Cek apakah penerima penghasilan punya NPWP. Jika <strong>TIDAK</strong>, tarif naik 100% (jadi 2x lipat).</li>
               <li>Kalikan Nilai Bruto tagihan dengan tarif tersebut.</li>
               <li>Kurangi Nilai Bruto dengan pajak untuk mengetahui uang bersih yang diterima.</li>
