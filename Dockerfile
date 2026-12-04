@@ -5,10 +5,10 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Copy package files
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-# Install the pnpm version used to validate this project
-RUN npm install -g pnpm@10.17.1
+# Install the current pnpm version
+RUN npm install -g pnpm@12.26.0
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile
