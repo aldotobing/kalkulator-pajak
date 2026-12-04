@@ -1,16 +1,18 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useId, useState, useEffect } from 'react';
 import { PROPERTY_TAX_CONFIG } from '../constants';
 import { formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
-import { Home, MapPin, RefreshCw, Info, Save, Check, Printer, Copy, Check as CheckIcon, ChevronDown, ArrowRight, FileText } from './Icons';
+import { RefreshCw, Info, Save, Printer, Copy, Check as CheckIcon, ChevronDown, FileText } from './Icons';
 import BPHTBResultModal from './BPHTBResultModal';
 import CalculationDetails from './CalculationDetails';
 
 interface Props {
    onContextUpdate: (ctx: string) => void;
 }
+
+type PropertyRegion = 'DKI' | 'BODETABEK' | 'MANUAL';
 
 // Helper for currency input display
 const formatNumberInput = (value: number) => {
@@ -19,9 +21,10 @@ const formatNumberInput = (value: number) => {
 };
 
 const CalculatorBPHTB: React.FC<Props> = ({ onContextUpdate }) => {
+   const inputId = useId();
    const [price, setPrice] = useState(1000000000); // 1M
    const [displayPrice, setDisplayPrice] = useState(formatNumberInput(1000000000));
-   const [region, setRegion] = useState<'DKI' | 'BODETABEK' | 'MANUAL'>('DKI');
+   const [region, setRegion] = useState<PropertyRegion>('DKI');
    const [customNPOPTKP, setCustomNPOPTKP] = useState(0);
    const [displayCustomNPOPTKP, setDisplayCustomNPOPTKP] = useState('');
 
@@ -53,6 +56,7 @@ const CalculatorBPHTB: React.FC<Props> = ({ onContextUpdate }) => {
    const totalLegalFees = notaryFee + pnbpFee;
 
    const buyerCost = price + bphtbAmount + totalLegalFees;
+   const formattedNotaryRate = (notaryRate * 100).toLocaleString('id-ID', { maximumFractionDigits: 2 });
 
    useEffect(() => {
       onContextUpdate(`
@@ -141,205 +145,236 @@ ${includeLegalFees ? `Legal & Admin: ${formatCurrency(totalLegalFees)}\n` : ''}T
       setTimeout(() => setIsCopied(false), 2000);
    };
 
-   // Consistent Styles
-   const LABEL_STYLE = "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1";
-   const INPUT_CONTAINER_STYLE = "relative group";
-   const INPUT_FIELD_STYLE = "w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl outline-none transition-all font-bold text-base text-slate-900 placeholder:text-slate-300 h-[50px]";
-   const INPUT_ICON_STYLE = "absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm no-print group-focus-within:text-blue-500 transition-colors";
+   const INPUT_FIELD_STYLE = "h-12 w-full rounded-2xl border border-slate-200 bg-white py-3 pl-12 pr-4 text-base font-semibold tabular-nums text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10";
+   const SELECTOR_CONTAINER_STYLE = "flex min-h-12 rounded-2xl border border-slate-200 bg-slate-50/80 p-1";
+   const SELECTOR_BTN_STYLE = (isActive: boolean) => `flex min-h-10 flex-1 items-center justify-center rounded-xl text-sm font-semibold transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${isActive ? 'bg-white text-blue-800 shadow-[0_3px_10px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]' : 'text-slate-500 hover:bg-white/70 hover:text-slate-800'}`;
 
    return (
-      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
-
-         <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
-
-            {/* Inputs */}
-            <div className="p-8 md:p-10 md:w-7/12 relative">
-               <div className="absolute top-8 right-8 z-10 no-print">
-                  <button onClick={handleReset} title="Reset Input" className="p-2 text-slate-300 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all group">
-                     <RefreshCw size={18} className="group-hover:-rotate-180 transition-transform duration-500" />
-                  </button>
-               </div>
-
-               <div className="mb-8 pr-10">
-                  <div className="flex items-center gap-2 mb-2">
-                     <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">Pajak Rumah (BPHTB)</h2>
-                  </div>
-                  <div className="text-slate-500 text-sm flex items-center gap-1.5 flex-wrap leading-relaxed">
-                     <span>Estimasi BPHTB (Pembeli) dan PPh Final (Penjual).</span>
-                  </div>
-               </div>
-
-               <div className="space-y-6">
-
-                  {/* Price */}
-                  <div>
-                     <label className={LABEL_STYLE}>Harga Transaksi / NJOP</label>
-                     <div className={INPUT_CONTAINER_STYLE}>
-                        <span className={INPUT_ICON_STYLE}>Rp</span>
-                        <input
-                           type="text"
-                           inputMode="numeric"
-                           value={displayPrice}
-                           onChange={(e) => handlePriceChange(e.target.value)}
-                           className={INPUT_FIELD_STYLE}
-                           placeholder="0"
-                        />
+      <div className="mx-auto max-w-6xl space-y-6 font-sans text-slate-900">
+         <div className="overflow-hidden rounded-[2rem] border border-white/80 bg-white shadow-[0_16px_44px_rgba(30,41,59,0.07),inset_0_1px_0_rgba(255,255,255,0.98)] ring-1 ring-white/70">
+            <div className="grid items-start lg:items-stretch lg:grid-cols-[minmax(0,1.08fr)_minmax(20rem,0.92fr)]">
+               <section aria-labelledby={`${inputId}-heading`} className="p-5 sm:p-7 lg:col-start-1 lg:row-start-1">
+                  <header className="mb-6 flex items-start justify-between gap-4">
+                     <div className="min-w-0">
+                        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">Pajak pengalihan properti</p>
+                        <h2 id={`${inputId}-heading`} className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Data transaksi</h2>
+                        <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Hitung estimasi BPHTB pembeli dan PPh Final penjual berdasarkan nilai transaksi dan NPOPTKP.</p>
                      </div>
-                     <p className="text-[10px] text-slate-400 mt-2 ml-1 flex items-center gap-1">
-                        <Info size={12} /> Gunakan nilai tertinggi antara Harga Pasar atau NJOP PBB.
-                     </p>
-                  </div>
+                     <button
+                        type="button"
+                        onClick={handleReset}
+                        aria-label="Reset semua input"
+                        title="Reset semua input"
+                        className="no-print inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-rotate-45 hover:border-blue-200 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95"
+                     >
+                        <RefreshCw size={17} />
+                     </button>
+                  </header>
 
-                  {/* Region */}
-                  <div>
-                     <label className={LABEL_STYLE}>Wilayah Lokasi Properti</label>
-                     <div className="relative">
-                        <select
-                           value={region}
-                           onChange={(e) => setRegion(e.target.value as any)}
-                           className="w-full px-5 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white focus:border-blue-500 rounded-xl outline-none transition-all font-bold text-slate-900 appearance-none cursor-pointer text-base h-[50px]"
-                        >
-                           <option value="DKI">DKI Jakarta (NPOPTKP Rp80 Juta)</option>
-                           <option value="BODETABEK">Bodetabek (NPOPTKP Rp60 Juta)</option>
-                           <option value="MANUAL">Lainnya (Input Manual)</option>
-                        </select>
-                        <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500 no-print"><ChevronDown size={18} /></div>
-                        <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none hidden"><MapPin size={18} /></div>
-                     </div>
-                  </div>
-
-                  {region === 'MANUAL' && (
-                     <div className="animate-fade-up">
-                        <label className={LABEL_STYLE}>Nilai NPOPTKP Daerah</label>
-                        <div className={INPUT_CONTAINER_STYLE}>
-                           <span className={INPUT_ICON_STYLE}>Rp</span>
+                  <div className="space-y-5">
+                     <div>
+                        <label htmlFor={`${inputId}-price`} className="mb-2 block text-sm font-semibold text-slate-700">Harga transaksi / NJOP</label>
+                        <div className="relative group">
+                           <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400 transition-colors group-focus-within:text-blue-600">Rp</span>
                            <input
+                              id={`${inputId}-price`}
                               type="text"
                               inputMode="numeric"
-                              value={displayCustomNPOPTKP}
-                              onChange={(e) => handleCustomNPOPTKPChange(e.target.value)}
+                              value={displayPrice}
+                              onChange={(e) => handlePriceChange(e.target.value)}
                               className={INPUT_FIELD_STYLE}
-                              placeholder="Contoh: 60.000.000"
+                              placeholder="0"
                            />
                         </div>
-                     </div>
-                  )}
-
-                  <div className="h-px bg-slate-100 my-4"></div>
-
-                  {/* Legal Fee Simulator */}
-                  <div className={`border border-slate-200 rounded-xl transition-all duration-300 overflow-hidden ${includeLegalFees ? 'bg-white ring-1 ring-blue-100 border-blue-200' : 'bg-slate-50 hover:bg-white'}`}>
-                     <div
-                        onClick={() => setIncludeLegalFees(!includeLegalFees)}
-                        className={`p-4 flex items-center justify-between cursor-pointer group ${includeLegalFees ? 'border-b border-slate-100 bg-blue-50/30' : ''}`}
-                     >
-                        <div className="flex items-center gap-3">
-                           <div className={`p-2 rounded-lg transition-colors ${includeLegalFees ? 'bg-blue-100 text-blue-600' : 'bg-slate-200 text-slate-500 group-hover:bg-blue-50 group-hover:text-blue-500'}`}>
-                              <FileText size={18} />
-                           </div>
-                           <div>
-                              <span className={`block text-sm font-bold transition-colors ${includeLegalFees ? 'text-blue-800' : 'text-slate-700 group-hover:text-slate-900'}`}>Simulasi Biaya Tambahan</span>
-                              <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">Notaris/PPAT & PNBP</span>
-                           </div>
-                        </div>
-                        <div className={`w-5 h-5 rounded border flex items-center justify-center transition-all ${includeLegalFees ? 'bg-blue-600 border-blue-600' : 'border-slate-300 group-hover:border-slate-400'}`}>
-                           {includeLegalFees && <CheckIcon size={12} className="text-white" />}
-                        </div>
-                     </div>
-
-                     {includeLegalFees && (
-                        <div className="p-5 animate-fade-up">
-                           <label className={LABEL_STYLE}>Tarif Jasa Notaris/PPAT</label>
-                           <div className="flex items-center gap-3">
-                              <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                                 <div className="h-full bg-blue-500 rounded-full" style={{ width: `${(notaryRate / 0.01) * 100}%` }}></div>
-                              </div>
-                              <span className="text-sm font-bold text-blue-700 w-12 text-right">{(notaryRate * 100).toFixed(1)}%</span>
-                           </div>
-                           <div className="flex justify-between mt-2 gap-2">
-                              <button onClick={() => setNotaryRate(0.005)} className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg border transition-colors ${notaryRate === 0.005 ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500 border-slate-200 hover:border-blue-300'}`}>0.5%</button>
-                              <button onClick={() => setNotaryRate(0.0075)} className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg border transition-colors ${notaryRate === 0.0075 ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500 border-slate-200 hover:border-blue-300'}`}>0.75%</button>
-                              <button onClick={() => setNotaryRate(0.01)} className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg border transition-colors ${notaryRate === 0.01 ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500 border-slate-200 hover:border-blue-300'}`}>1.0%</button>
-                           </div>
-                           <p className="text-[10px] text-slate-400 mt-3 italic">
-                              *Maksimal tarif PPAT adalah 1% (PP No. 24/2016). PNBP dihitung otomatis sesuai rumus BPN.
-                           </p>
-                        </div>
-                     )}
-                  </div>
-
-               </div>
-            </div>
-
-            {/* Right Side: Result (Clean Dark Theme) */}
-            <div className="md:w-5/12 bg-slate-900 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
-
-               {/* Subtle Gradient */}
-               <div className="absolute top-0 right-0 w-96 h-96 bg-orange-600/10 rounded-full blur-[80px] pointer-events-none"></div>
-
-               <div className="relative z-10 space-y-8">
-                  <div>
-                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Estimasi Total Pembeli</p>
-                        <button
-                           onClick={handleCopyResult}
-                           className="text-slate-500 hover:text-emerald-400 transition-colors no-print p-1.5 rounded-lg hover:bg-white/10"
-                           title="Salin Hasil"
-                        >
-                           {isCopied ? <CheckIcon size={16} className="text-emerald-400" /> : <Copy size={16} />}
-                        </button>
-                     </div>
-                     <div className="flex items-baseline gap-2">
-                        <div className="text-white font-bold text-2xl lg:text-4xl tracking-tight">
-                           {formatCurrency(buyerCost)}
-                        </div>
-                     </div>
-                     <p className="text-[10px] text-slate-500 mt-2">
-                        *Total uang yang harus disiapkan pembeli (Harga + Pajak + Biaya Legal).
-                     </p>
-                  </div>
-
-                  <div className="bg-slate-800/50 rounded-xl p-6 border border-slate-700/50 space-y-4">
-                     <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-                        <span className="text-slate-400 text-sm">Pajak BPHTB</span>
-                        <span className="text-lg font-bold text-white">{formatCurrency(bphtbAmount)}</span>
-                     </div>
-                     {includeLegalFees && (
-                        <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-                           <span className="text-slate-400 text-sm">Biaya Legal & Admin</span>
-                           <span className="text-lg font-bold text-orange-400">{formatCurrency(totalLegalFees)}</span>
-                        </div>
-                     )}
-                     <div className="flex justify-between items-center">
-                        <span className="text-slate-400 text-sm">Pajak Penjual (PPh)</span>
-                        <span className="text-lg font-bold text-emerald-400">{formatCurrency(pphAmount)}</span>
-                     </div>
-                  </div>
-
-                  <div className="bg-blue-600/20 border border-blue-500/30 p-4 rounded-xl flex items-start gap-3">
-                     <div className="mt-0.5 text-blue-400"><Info size={16} /></div>
-                     <div>
-                        <p className="text-xs text-blue-100 leading-relaxed">
-                           <strong>Penjual</strong> menerima bersih <strong>{formatCurrency(sellerReceived)}</strong> setelah dipotong PPh Final 2.5%.
+                        <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-slate-500">
+                           <Info size={14} className="mt-0.5 shrink-0" />
+                           Gunakan nilai tertinggi antara harga transaksi dan NJOP PBB.
                         </p>
                      </div>
-                  </div>
-               </div>
 
-               <div className="relative z-10 mt-8 pt-8 border-t border-slate-800 flex items-center gap-4 no-print">
-                  <button data-report-trigger onClick={() => setIsModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                     Pratinjau
-                     <Printer size={16} className="group-hover:scale-110 transition-transform" />
-                  </button>
-                  <button
-                     onClick={handleSave}
-                     disabled={isSaved}
-                     className={`ml-auto px-5 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all duration-200 ${isSaved ? 'bg-emerald-600 text-white' : 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/20'}`}
-                  >
-                     {isSaved ? <CheckIcon size={14} /> : <Save size={14} />}
-                     {isSaved ? 'Tersimpan' : 'Simpan'}
-                  </button>
-               </div>
+                     <div>
+                        <label htmlFor={`${inputId}-region`} className="mb-2 block text-sm font-semibold text-slate-700">Wilayah lokasi properti</label>
+                        <div className="relative">
+                           <select
+                              id={`${inputId}-region`}
+                              value={region}
+                              onChange={(e) => {
+                                 const value = e.target.value;
+                                 if (value === 'DKI' || value === 'BODETABEK' || value === 'MANUAL') setRegion(value);
+                              }}
+                              className="h-12 w-full appearance-none rounded-2xl border border-slate-200 bg-white py-3 pl-4 pr-11 text-sm font-semibold text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+                           >
+                              <option value="DKI">DKI Jakarta · NPOPTKP Rp80 juta</option>
+                              <option value="BODETABEK">Bodetabek · NPOPTKP Rp60 juta</option>
+                              <option value="MANUAL">Wilayah lain · masukkan NPOPTKP</option>
+                           </select>
+                           <ChevronDown size={17} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-500" />
+                        </div>
+                     </div>
+
+                     {region === 'MANUAL' && (
+                        <div>
+                           <label htmlFor={`${inputId}-npoptkp`} className="mb-2 block text-sm font-semibold text-slate-700">NPOPTKP daerah</label>
+                           <div className="relative group">
+                              <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400 transition-colors group-focus-within:text-blue-600">Rp</span>
+                              <input
+                                 id={`${inputId}-npoptkp`}
+                                 type="text"
+                                 inputMode="numeric"
+                                 value={displayCustomNPOPTKP}
+                                 onChange={(e) => handleCustomNPOPTKPChange(e.target.value)}
+                                 className={INPUT_FIELD_STYLE}
+                                 placeholder="Contoh: 60.000.000"
+                              />
+                           </div>
+                        </div>
+                     )}
+
+                     <div className={`overflow-hidden rounded-2xl border transition-all duration-300 ${includeLegalFees ? 'border-blue-200 bg-white' : 'border-slate-200 bg-slate-50/70'}`}>
+                        <label htmlFor={`${inputId}-legal-fees`} className={`flex cursor-pointer items-center justify-between gap-3 p-4 transition-colors ${includeLegalFees ? 'bg-blue-50/60' : 'hover:bg-white'}`}>
+                              <span className="flex min-w-0 items-center gap-3">
+                                 <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${includeLegalFees ? 'bg-blue-100 text-blue-700' : 'bg-white text-slate-500'}`}>
+                                    <FileText size={18} />
+                                 </span>
+                                 <span>
+                                    <span className="block text-sm font-semibold text-slate-800">Sertakan simulasi biaya legal</span>
+                                    <span className="mt-0.5 block text-xs text-slate-500">Notaris / PPAT dan PNBP balik nama</span>
+                                 </span>
+                              </span>
+                           <input
+                              id={`${inputId}-legal-fees`}
+                              type="checkbox"
+                              checked={includeLegalFees}
+                              onChange={(e) => setIncludeLegalFees(e.target.checked)}
+                              className="h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                           />
+                        </label>
+
+                        {includeLegalFees && (
+                           <div className="border-t border-slate-200/80 p-4 sm:p-5">
+                              <div className="mb-3 flex items-center justify-between gap-3">
+                                 <p className="text-sm font-semibold text-slate-800">Tarif jasa notaris / PPAT</p>
+                                 <p className="text-sm font-bold tabular-nums text-blue-800">{formattedNotaryRate}%</p>
+                              </div>
+                              <div role="group" aria-label="Tarif jasa notaris atau PPAT" className={SELECTOR_CONTAINER_STYLE}>
+                                 {[
+                                    { value: 0.005, label: '0,5%' },
+                                    { value: 0.0075, label: '0,75%' },
+                                    { value: 0.01, label: '1%' },
+                                 ].map((option) => (
+                                    <button
+                                       key={option.value}
+                                       type="button"
+                                       aria-pressed={notaryRate === option.value}
+                                       onClick={() => setNotaryRate(option.value)}
+                                       className={SELECTOR_BTN_STYLE(notaryRate === option.value)}
+                                    >
+                                       {option.label}
+                                    </button>
+                                 ))}
+                              </div>
+                              <p className="mt-3 text-xs leading-5 text-slate-500">Estimasi jasa PPAT maksimal 1%. PNBP balik nama dihitung dengan rumus estimasi BPN.</p>
+                           </div>
+                        )}
+                     </div>
+                  </div>
+               </section>
+
+               <aside className="border-t border-slate-200/80 bg-slate-50/65 p-5 sm:p-7 lg:col-start-2 lg:row-start-1 lg:border-l lg:border-t-0">
+                  <section aria-labelledby={`${inputId}-result-heading`}>
+                     <div className="flex items-start justify-between gap-3">
+                        <div>
+                           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">Hasil estimasi</p>
+                           <h3 id={`${inputId}-result-heading`} className="mt-1 text-lg font-bold tracking-tight text-slate-900">Total biaya pembeli</h3>
+                        </div>
+                        <button
+                           type="button"
+                           onClick={handleCopyResult}
+                           aria-label={isCopied ? 'Hasil berhasil disalin' : 'Salin hasil perhitungan'}
+                           title={isCopied ? 'Tersalin' : 'Salin hasil'}
+                           className="no-print inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/90 bg-white/75 text-slate-600 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-105 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95"
+                        >
+                           {isCopied ? <CheckIcon size={17} className="text-emerald-600" /> : <Copy size={17} />}
+                        </button>
+                     </div>
+
+                     <p className="mt-4 break-words text-3xl font-bold tracking-tight text-slate-950 tabular-nums sm:text-4xl">{formatCurrency(buyerCost)}</p>
+                     <p className="mt-1 text-xs leading-5 text-slate-500">Harga transaksi + BPHTB{includeLegalFees ? ' + estimasi biaya legal' : ''}.</p>
+
+                     <div className="mt-5 rounded-2xl bg-white/80 p-4">
+                        <h4 className="mb-3 text-sm font-semibold text-slate-800">Rincian pihak pembeli</h4>
+                        <dl className="space-y-3 text-sm">
+                           <div className="flex items-start justify-between gap-3">
+                              <dt className="text-slate-600">Harga transaksi</dt>
+                              <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(price)}</dd>
+                           </div>
+                           <div className="flex items-start justify-between gap-3">
+                              <dt className="text-slate-600">BPHTB terutang</dt>
+                              <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(bphtbAmount)}</dd>
+                           </div>
+                           {includeLegalFees && (
+                              <>
+                                 <div className="flex items-start justify-between gap-3">
+                                    <dt className="text-slate-600">Jasa notaris / PPAT</dt>
+                                    <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(notaryFee)}</dd>
+                                 </div>
+                                 <div className="flex items-start justify-between gap-3">
+                                    <dt className="text-slate-600">PNBP balik nama</dt>
+                                    <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(pnbpFee)}</dd>
+                                 </div>
+                              </>
+                           )}
+                           <div className="flex items-start justify-between gap-3 border-t border-slate-200 pt-3">
+                              <dt className="font-semibold text-slate-800">Total biaya pembeli</dt>
+                              <dd className="text-right font-bold tabular-nums text-slate-950">{formatCurrency(buyerCost)}</dd>
+                           </div>
+                        </dl>
+                        <p className="mt-3 border-t border-slate-200/80 pt-3 text-xs leading-5 text-slate-500">NPOPTKP {region === 'MANUAL' ? '(manual)' : `(${region})`}: {formatCurrency(npoptkp)}</p>
+                     </div>
+
+                     <div className="mt-4 rounded-2xl bg-white/80 p-4">
+                        <h4 className="mb-3 text-sm font-semibold text-slate-800">Ringkasan pihak penjual</h4>
+                        <dl className="space-y-3 text-sm">
+                           <div className="flex items-start justify-between gap-3">
+                              <dt className="text-slate-600">PPh Final · 2,5%</dt>
+                              <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(pphAmount)}</dd>
+                           </div>
+                           <div className="flex items-start justify-between gap-3 border-t border-slate-200 pt-3">
+                              <dt className="font-semibold text-slate-800">Penerimaan bersih</dt>
+                              <dd className="text-right font-bold tabular-nums text-emerald-700">{formatCurrency(sellerReceived)}</dd>
+                           </div>
+                        </dl>
+                     </div>
+
+                     <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-500">
+                        <Info size={14} className="mt-0.5 shrink-0 text-blue-700" />
+                        PPh Final merupakan kewajiban penjual dan tidak termasuk dalam total biaya pembeli.
+                     </p>
+
+                     <div className="no-print mt-5 grid grid-cols-2 gap-2">
+                        <button
+                           type="button"
+                           data-report-trigger
+                           onClick={() => setIsModalOpen(true)}
+                           className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/90 bg-white/70 px-2 text-xs font-semibold text-slate-700 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98]"
+                        >
+                           <Printer size={15} />
+                           Pratinjau
+                        </button>
+                        <button
+                           type="button"
+                           onClick={handleSave}
+                           disabled={isSaved}
+                           className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] ${
+                              isSaved ? 'bg-emerald-600 text-white' : 'bg-blue-700 text-white shadow-[0_8px_20px_rgba(37,99,235,0.2)] hover:bg-blue-800'
+                           }`}
+                        >
+                           {isSaved ? <CheckIcon size={15} /> : <Save size={15} />}
+                           {isSaved ? 'Tersimpan' : 'Simpan'}
+                        </button>
+                     </div>
+                  </section>
+               </aside>
             </div>
          </div>
 

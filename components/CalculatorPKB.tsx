@@ -1,10 +1,10 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useId, useState, useEffect } from 'react';
 import { PKB_PROGRESSIVE_RATES, PKB_COSTS, PKB_PROVINCES } from '../constants';
 import { formatCurrency } from '../services/taxLogic';
 import { saveHistoryItem } from '../services/historyService';
 import { TaxType } from '../types';
-import { Car, Bike, RefreshCw, Info, Save, Check, Printer, Copy, Check as CheckIcon, ChevronDown, MapPin } from './Icons';
+import { RefreshCw, Info, Save, Printer, Copy, Check as CheckIcon, ChevronDown } from './Icons';
 import PKBResultModal from './PKBResultModal';
 import CalculationDetails from './CalculationDetails';
 
@@ -19,6 +19,7 @@ const formatNumberInput = (value: number) => {
 };
 
 const CalculatorPKB: React.FC<Props> = ({ onContextUpdate }) => {
+   const inputId = useId();
    const [njkb, setNjkb] = useState(200000000);
    const [displayNjkb, setDisplayNjkb] = useState(formatNumberInput(200000000));
    const [vehicleType, setVehicleType] = useState<'MOTOR' | 'MOBIL'>('MOBIL');
@@ -121,196 +122,194 @@ Total: ${formatCurrency(totalEstimate)}
       setTimeout(() => setIsCopied(false), 2000);
    };
 
-   // Styles
-   const LABEL_STYLE = "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1";
-   const INPUT_CONTAINER_STYLE = "relative group";
-   const INPUT_FIELD_STYLE = "w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl outline-none transition-all font-bold text-base text-slate-900 placeholder:text-slate-300 h-[50px]";
-   const INPUT_ICON_STYLE = "absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm no-print group-focus-within:text-blue-500 transition-colors";
+   const formattedProgressiveRate = parseFloat((progressiveRate * 100).toFixed(2)).toLocaleString('id-ID');
 
    return (
-      <div className="max-w-5xl mx-auto space-y-6 font-sans text-slate-900">
-
-         <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-200/60 overflow-hidden flex flex-col md:flex-row relative">
-
-            {/* Inputs */}
-            <div className="p-8 md:p-10 md:w-7/12 relative">
-               <div className="absolute top-8 right-8 z-10 no-print">
-                  <button onClick={handleReset} title="Reset Input" className="p-2 text-slate-300 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all group">
-                     <RefreshCw size={18} className="group-hover:-rotate-180 transition-transform duration-500" />
-                  </button>
-               </div>
-
-               <div className="mb-8 pr-10">
-                  <div className="flex items-center gap-2 mb-2">
-                     <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">Pajak Kendaraan</h2>
-                  </div>
-                  <div className="text-slate-500 text-sm flex items-center gap-1.5 flex-wrap leading-relaxed">
-                     <span>Estimasi biaya perpanjangan STNK Tahunan (PKB + SWDKLLJ).</span>
-                  </div>
-               </div>
-
-               <div className="space-y-6">
-
-                  {/* Province Selector */}
-                  <div>
-                     <label className={LABEL_STYLE}>Wilayah / Provinsi</label>
-                     <div className="relative">
-                        <select
-                           value={provinceId}
-                           onChange={(e) => setProvinceId(e.target.value)}
-                           className="w-full px-5 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:bg-white focus:border-blue-500 rounded-xl outline-none transition-all font-bold text-slate-900 appearance-none cursor-pointer text-base h-[50px]"
-                        >
-                           {PKB_PROVINCES.map(p => (
-                              <option key={p.id} value={p.id}>{p.label}</option>
-                           ))}
-                        </select>
-                        <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500 no-print"><ChevronDown size={18} /></div>
-                        <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none hidden"><MapPin size={18} /></div>
+      <div className="mx-auto max-w-6xl space-y-6 font-sans text-slate-900">
+         <div className="overflow-hidden rounded-[2rem] border border-white/80 bg-white shadow-[0_16px_44px_rgba(30,41,59,0.07),inset_0_1px_0_rgba(255,255,255,0.98)] ring-1 ring-white/70">
+            <div className="grid items-start lg:items-stretch lg:grid-cols-[minmax(0,1.08fr)_minmax(20rem,0.92fr)]">
+               <section aria-labelledby={`${inputId}-heading`} className="p-5 sm:p-7 lg:col-start-1 lg:row-start-1">
+                  <header className="mb-6 flex items-start justify-between gap-4">
+                     <div className="min-w-0">
+                        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">Pajak kendaraan bermotor</p>
+                        <h2 id={`${inputId}-heading`} className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Data kendaraan</h2>
+                        <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Perkirakan biaya pengesahan STNK tahunan berdasarkan NJKB, wilayah, dan urutan kepemilikan.</p>
                      </div>
-                     <p className="text-[10px] text-slate-400 mt-2 ml-1 flex items-center gap-1">
-                        <Info size={12} /> Tarif mengacu pada {province.legal}.
-                     </p>
-                  </div>
+                     <button
+                        type="button"
+                        onClick={handleReset}
+                        aria-label="Reset semua input"
+                        title="Reset semua input"
+                        className="no-print inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-rotate-45 hover:border-blue-200 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95"
+                     >
+                        <RefreshCw size={17} />
+                     </button>
+                  </header>
 
-                  {/* Vehicle Type Selector */}
-                  <div>
-                     <label className={LABEL_STYLE}>Jenis Kendaraan</label>
-                     <div className="grid grid-cols-2 gap-4">
-                        <button
-                           onClick={() => setVehicleType('MOTOR')}
-                           className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 ${vehicleType === 'MOTOR' ? 'bg-blue-50 border-blue-500 text-blue-700 shadow-sm ring-1 ring-blue-500/20' : 'bg-white border-slate-100 text-slate-500 hover:border-slate-300 hover:bg-slate-50'}`}
-                        >
-                           <Bike size={24} />
-                           <span className="text-sm font-bold">Motor</span>
-                        </button>
-                        <button
-                           onClick={() => setVehicleType('MOBIL')}
-                           className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 ${vehicleType === 'MOBIL' ? 'bg-blue-50 border-blue-500 text-blue-700 shadow-sm ring-1 ring-blue-500/20' : 'bg-white border-slate-100 text-slate-500 hover:border-slate-300 hover:bg-slate-50'}`}
-                        >
-                           <Car size={24} />
-                           <span className="text-sm font-bold">Mobil</span>
-                        </button>
-                     </div>
-                  </div>
-
-                  {/* NJKB */}
-                  <div>
-                     <label className={LABEL_STYLE}>Nilai Jual Kendaraan (NJKB)</label>
-                     <div className={INPUT_CONTAINER_STYLE}>
-                        <span className={INPUT_ICON_STYLE}>Rp</span>
-                        <input
-                           type="text"
-                           inputMode="numeric"
-                           value={displayNjkb}
-                           onChange={(e) => handleNumberChange(e.target.value)}
-                           className={INPUT_FIELD_STYLE}
-                           placeholder="0"
-                        />
-                     </div>
-                     <p className="text-[10px] text-slate-400 mt-2 ml-1 flex items-center gap-1">
-                        <Info size={12} /> NJKB bukan harga pasar, tapi nilai penetapan pemerintah (cek di STNK lama/Web Samsat).
-                     </p>
-                  </div>
-
-                  <div className="h-px bg-slate-100 my-6"></div>
-
-                  {/* Progressive */}
-                  <div>
-                     <div className="flex items-center justify-between mb-2 ml-1">
-                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Urutan Kepemilikan</label>
-                        <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">Tarif Progresif</span>
-                     </div>
-
-                     <div className="flex bg-slate-50 border border-slate-200 p-1 rounded-xl h-[50px] overflow-hidden">
-                        {PKB_PROGRESSIVE_RATES.map((rate) => (
-                           <button
-                              key={rate.id}
-                              onClick={() => setProgressiveIdx(rate.id)}
-                              className={`flex-1 rounded-lg text-xs md:text-sm font-bold transition-all duration-200 flex flex-col items-center justify-center leading-none ${progressiveIdx === rate.id ? 'bg-white text-blue-700 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'}`}
-                           >
-                              <span>{rate.label}</span>
-                              {progressiveIdx === rate.id && <span className="text-[9px] font-medium mt-0.5">{parseFloat((province.rates[Math.min(rate.id - 1, 4)] * 100).toFixed(2))}%</span>}
-                           </button>
-                        ))}
-                     </div>
-
-                     <div className="text-[10px] text-slate-400 mt-3 ml-1 flex items-start gap-1.5 leading-relaxed">
-                        <Info size={12} className="shrink-0 mt-0.5" />
-                        <div>
-                           <span className="font-bold text-slate-500">Tarif {province.label}:</span> Ke-1 <strong>{parseFloat((province.rates[0] * 100).toFixed(2))}%</strong>, Ke-2 <strong>{parseFloat((province.rates[1] * 100).toFixed(2))}%</strong>, Ke-3 <strong>{parseFloat((province.rates[2] * 100).toFixed(2))}%</strong>.
-                           <br />
-                           <span className="opacity-80 font-medium">*Naik progresif jika dalam satu Kartu Keluarga (KK). Sesuai {province.legal}.</span>
-                        </div>
-                     </div>
-                  </div>
-
-               </div>
-            </div>
-
-            {/* Right Side: Result (Clean Dark Theme) */}
-            <div className="md:w-5/12 bg-slate-900 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
-
-               {/* Subtle Gradient */}
-               <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-600/10 rounded-full blur-[80px] pointer-events-none"></div>
-
-               <div className="relative z-10 space-y-8">
-                  <div>
-                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Estimasi Total Bayar</p>
-                        <button
-                           onClick={handleCopyResult}
-                           className="text-slate-500 hover:text-emerald-400 transition-colors no-print p-1.5 rounded-lg hover:bg-white/10"
-                           title="Salin Hasil"
-                        >
-                           {isCopied ? <CheckIcon size={16} className="text-emerald-400" /> : <Copy size={16} />}
-                        </button>
-                     </div>
-                     <div className="flex items-baseline gap-2">
-                        <div className="text-white font-bold text-2xl lg:text-4xl tracking-tight">
-                           {formatCurrency(totalEstimate)}
-                        </div>
-                     </div>
-                  </div>
-
-                  <div className="bg-slate-800/50 rounded-xl p-6 border border-slate-700/50 space-y-4">
-                     <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-                        <span className="text-slate-400 text-sm">PKB Pokok</span>
-                        <span className="text-lg font-bold text-white">{formatCurrency(pkbPokok)}</span>
-                     </div>
-                     <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-                        <span className="text-slate-400 text-sm">SWDKLLJ</span>
-                        <span className="text-lg font-bold text-white">{formatCurrency(swdkllj)}</span>
-                     </div>
-                     <div className="flex justify-between items-center">
-                        <span className="text-slate-400 text-sm">Admin STNK</span>
-                        <span className="text-lg font-bold text-white">{formatCurrency(adminStnk)}</span>
-                     </div>
-                  </div>
-
-                  <div className="bg-blue-600/20 border border-blue-500/30 p-4 rounded-xl flex items-start gap-3">
-                     <div className="mt-0.5 text-blue-400"><Info size={16} /></div>
+                  <div className="space-y-5">
                      <div>
-                        <p className="text-xs text-blue-100 leading-relaxed">
-                           Perhitungan ini adalah estimasi untuk <strong>Pengesahan STNK Tahunan</strong>. Untuk pajak 5 Tahunan (Ganti Plat), akan ada biaya tambahan TNKB & Cetak STNK.
-                        </p>
+                        <label htmlFor={`${inputId}-province`} className="mb-2 block text-sm font-semibold text-slate-700">Wilayah / provinsi</label>
+                        <div className="relative">
+                           <select
+                              id={`${inputId}-province`}
+                              value={provinceId}
+                              onChange={(e) => setProvinceId(e.target.value)}
+                              className="h-12 w-full appearance-none rounded-2xl border border-slate-200 bg-white py-3 pl-4 pr-11 text-sm font-semibold text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+                           >
+                              {PKB_PROVINCES.map((item) => (
+                                 <option key={item.id} value={item.id}>{item.label}</option>
+                              ))}
+                           </select>
+                           <ChevronDown size={17} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-500" />
+                        </div>
+                        <p className="mt-2 text-xs leading-5 text-slate-500">Tarif mengacu pada {province.legal}.</p>
                      </div>
-                  </div>
-               </div>
 
-               <div className="relative z-10 mt-8 pt-8 border-t border-slate-800 flex items-center gap-4 no-print">
-                  <button data-report-trigger onClick={() => setIsModalOpen(true)} className="text-sm font-bold text-slate-500 hover:text-white transition-colors flex items-center gap-2 group">
-                     Pratinjau
-                     <Printer size={16} className="group-hover:scale-110 transition-transform" />
-                  </button>
-                  <button
-                     onClick={handleSave}
-                     disabled={isSaved}
-                     className={`ml-auto px-5 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all duration-200 ${isSaved ? 'bg-emerald-600 text-white' : 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/20'}`}
-                  >
-                     {isSaved ? <CheckIcon size={14} /> : <Save size={14} />}
-                     {isSaved ? 'Tersimpan' : 'Simpan'}
-                  </button>
-               </div>
+                     <fieldset className="space-y-2 border-0 p-0">
+                        <legend className="text-sm font-semibold text-slate-800">Jenis kendaraan</legend>
+                        <div role="group" aria-label="Jenis kendaraan" className="flex min-h-12 rounded-2xl border border-slate-200 bg-slate-50/80 p-1">
+                           {(['MOTOR', 'MOBIL'] as const).map((type) => {
+                              const selected = vehicleType === type;
+
+                              return (
+                                 <button
+                                    key={type}
+                                    type="button"
+                                    aria-pressed={selected}
+                                    onClick={() => setVehicleType(type)}
+                                    className={`flex min-h-10 flex-1 items-center justify-center rounded-xl text-sm font-semibold transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                                       selected
+                                          ? 'bg-white text-blue-800 shadow-[0_3px_10px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]'
+                                          : 'text-slate-500 hover:bg-white/70 hover:text-slate-800'
+                                    }`}
+                                 >
+                                    {type === 'MOTOR' ? 'Motor' : 'Mobil'}
+                                 </button>
+                              );
+                           })}
+                        </div>
+                     </fieldset>
+
+                     <div>
+                        <label htmlFor={`${inputId}-njkb`} className="mb-2 block text-sm font-semibold text-slate-700">Nilai jual kendaraan bermotor (NJKB)</label>
+                        <div className="relative group">
+                           <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400 transition-colors group-focus-within:text-blue-600">Rp</span>
+                           <input
+                              id={`${inputId}-njkb`}
+                              type="text"
+                              inputMode="numeric"
+                              value={displayNjkb}
+                              onChange={(e) => handleNumberChange(e.target.value)}
+                              className="h-12 w-full rounded-2xl border border-slate-200 bg-white py-3 pl-12 pr-4 text-base font-semibold tabular-nums text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+                              placeholder="0"
+                           />
+                        </div>
+                        <p className="mt-2 text-xs leading-5 text-slate-500">NJKB adalah nilai penetapan pemerintah, bukan harga pasar. Cek di STNK atau layanan Samsat.</p>
+                     </div>
+
+                     <fieldset className="space-y-2 border-0 p-0">
+                        <legend className="text-sm font-semibold text-slate-800">Urutan kepemilikan dalam KK</legend>
+                        <div role="group" aria-label="Urutan kepemilikan kendaraan" className="flex min-h-12 rounded-2xl border border-slate-200 bg-slate-50/80 p-1">
+                           {PKB_PROGRESSIVE_RATES.map((rate) => {
+                              const selected = progressiveIdx === rate.id;
+                              const rateLabel = parseFloat((province.rates[Math.min(rate.id - 1, 4)] * 100).toFixed(2)).toLocaleString('id-ID');
+
+                              return (
+                                 <button
+                                    key={rate.id}
+                                    type="button"
+                                    aria-label={`${rate.label}, tarif ${rateLabel}%`}
+                                    aria-pressed={selected}
+                                    onClick={() => setProgressiveIdx(rate.id)}
+                                    className={`flex min-h-10 min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-1 text-[11px] font-semibold leading-tight transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-xs ${
+                                       selected
+                                          ? 'bg-white text-blue-800 shadow-[0_3px_10px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]'
+                                          : 'text-slate-500 hover:bg-white/70 hover:text-slate-800'
+                                    }`}
+                                 >
+                                    <span>{rate.label}</span>
+                                    <span className="mt-0.5 tabular-nums">{rateLabel}%</span>
+                                 </button>
+                              );
+                           })}
+                        </div>
+                        <p className="text-xs leading-5 text-slate-500">Tarif progresif saat kendaraan terdaftar dalam satu Kartu Keluarga (KK). Dasar hukum: {province.legal}.</p>
+                     </fieldset>
+                  </div>
+               </section>
+
+               <aside className="border-t border-slate-200/80 bg-slate-50/65 p-5 sm:p-7 lg:col-start-2 lg:row-start-1 lg:border-l lg:border-t-0">
+                  <section aria-labelledby={`${inputId}-result-heading`}>
+                     <div className="flex items-start justify-between gap-3">
+                        <div>
+                           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700">Hasil estimasi</p>
+                           <h3 id={`${inputId}-result-heading`} className="mt-1 text-lg font-bold tracking-tight text-slate-900">Biaya STNK tahunan</h3>
+                        </div>
+                        <button
+                           type="button"
+                           onClick={handleCopyResult}
+                           aria-label={isCopied ? 'Hasil berhasil disalin' : 'Salin hasil perhitungan'}
+                           title={isCopied ? 'Tersalin' : 'Salin hasil'}
+                           className="no-print inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/90 bg-white/75 text-slate-600 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-105 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95"
+                        >
+                           {isCopied ? <CheckIcon size={17} className="text-emerald-600" /> : <Copy size={17} />}
+                        </button>
+                     </div>
+
+                     <p className="mt-4 break-words text-3xl font-bold tracking-tight text-slate-950 tabular-nums sm:text-4xl">{formatCurrency(totalEstimate)}</p>
+                     <p className="mt-1 text-xs text-slate-500">Estimasi untuk pengesahan STNK tahunan.</p>
+
+                     <div className="mt-5 rounded-2xl bg-white/80 p-4">
+                        <h4 className="mb-3 text-sm font-semibold text-slate-800">Rincian pembayaran</h4>
+                        <dl className="space-y-3 text-sm">
+                           <div className="flex items-start justify-between gap-3">
+                              <dt className="text-slate-600">PKB pokok · {formattedProgressiveRate}%</dt>
+                              <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(pkbPokok)}</dd>
+                           </div>
+                           <div className="flex items-start justify-between gap-3">
+                              <dt className="text-slate-600">SWDKLLJ</dt>
+                              <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(swdkllj)}</dd>
+                           </div>
+                           <div className="flex items-start justify-between gap-3">
+                              <dt className="text-slate-600">Administrasi STNK</dt>
+                              <dd className="text-right font-semibold tabular-nums text-slate-800">{formatCurrency(adminStnk)}</dd>
+                           </div>
+                           <div className="flex items-start justify-between gap-3 border-t border-slate-200 pt-3">
+                              <dt className="font-semibold text-slate-800">Total pembayaran</dt>
+                              <dd className="text-right font-bold tabular-nums text-slate-950">{formatCurrency(totalEstimate)}</dd>
+                           </div>
+                        </dl>
+                     </div>
+
+                     <div className="mt-4 flex items-start gap-2 rounded-2xl border border-blue-100 bg-blue-50/80 px-4 py-3 text-xs leading-5 text-blue-900">
+                        <Info size={15} className="mt-0.5 shrink-0 text-blue-700" />
+                        <p>Tidak termasuk biaya penggantian pelat dan penerbitan STNK untuk pengesahan lima tahunan.</p>
+                     </div>
+
+                     <div className="no-print mt-5 grid grid-cols-2 gap-2">
+                        <button
+                           type="button"
+                           data-report-trigger
+                           onClick={() => setIsModalOpen(true)}
+                           className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/90 bg-white/70 px-2 text-xs font-semibold text-slate-700 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98]"
+                        >
+                           <Printer size={15} />
+                           Pratinjau
+                        </button>
+                        <button
+                           type="button"
+                           onClick={handleSave}
+                           disabled={isSaved}
+                           className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] ${
+                              isSaved ? 'bg-emerald-600 text-white' : 'bg-blue-700 text-white shadow-[0_8px_20px_rgba(37,99,235,0.2)] hover:bg-blue-800'
+                           }`}
+                        >
+                           {isSaved ? <CheckIcon size={15} /> : <Save size={15} />}
+                           {isSaved ? 'Tersimpan' : 'Simpan'}
+                        </button>
+                     </div>
+                  </section>
+               </aside>
             </div>
          </div>
 
