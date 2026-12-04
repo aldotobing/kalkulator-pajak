@@ -31,7 +31,8 @@ import {
   Twitter,
   Github,
   Heart,
-  Target
+  Target,
+  Search
 } from './components/Icons';
 import CalculatorPPH21 from './components/CalculatorPPH21';
 import CalculatorPPH23 from './components/CalculatorPPH23';
@@ -119,6 +120,15 @@ const MENU_GROUPS: { title: string; items: TabDef[] }[] = [
 ];
 
 const ALL_TABS = [...MAIN_TABS, ...MENU_GROUPS.flatMap((group) => group.items)];
+const MOBILE_MENU_GROUPS = [{ title: 'Kalkulator Utama', items: MAIN_TABS }, ...MENU_GROUPS];
+const QUICK_NAV_TAB_IDS: Tab[] = ['PLANNING', 'HISTORY', 'FAQ'];
+const QUICK_NAV_LINKS = ALL_TABS.filter((tab) => QUICK_NAV_TAB_IDS.includes(tab.id));
+const DESKTOP_MENU_GROUPS = MOBILE_MENU_GROUPS
+  .map((group) => ({
+    ...group,
+    items: group.items.filter((tab) => !QUICK_NAV_TAB_IDS.includes(tab.id)),
+  }))
+  .filter((group) => group.items.length > 0);
 
 const PAGE_HEADERS: Record<Tab, { title: string; description: string }> = {
   PPH21: {
@@ -239,13 +249,36 @@ const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('PPH21');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [navSearchTerm, setNavSearchTerm] = useState('');
   const [contextData, setContextData] = useState<string>('');
   const [showNav, setShowNav] = useState(true);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const moreMenuRef = useRef<HTMLDivElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const wasMobileMenuOpen = useRef(false);
 
   const activeTabDef = ALL_TABS.find((tab) => tab.id === activeTab);
-  const isMoreTabActive = !MAIN_TABS.some((tab) => tab.id === activeTab);
+  const isAllToolsActive = DESKTOP_MENU_GROUPS.some((group) => group.items.some((tab) => tab.id === activeTab));
+  const normalizedSearch = navSearchTerm.trim().toLowerCase();
+  const searchResults = normalizedSearch
+    ? ALL_TABS.filter((tab) => {
+      const tabText = `${tab.label} ${tab.fullLabel}`.toLowerCase();
+      return normalizedSearch.split(/\s+/).every((term) => tabText.includes(term));
+    })
+    : [];
+  const filteredMobileMenuGroups = MOBILE_MENU_GROUPS
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((tab) => !normalizedSearch || searchResults.some((result) => result.id === tab.id)),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const navigateToTab = (tab: Tab) => {
+    setActiveTab(tab);
+    setMobileMenuOpen(false);
+    setMoreMenuOpen(false);
+    setNavSearchTerm('');
+  };
 
   // Reset page position and close menus when switching pages
   useEffect(() => {
@@ -254,15 +287,18 @@ const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   }, [activeTab]);
 
-  // Close the overflow menu on outside click or Escape
+  // Close open navigation menus on outside click or Escape
   useEffect(() => {
-    if (!moreMenuOpen) return;
+    if (!moreMenuOpen && !mobileMenuOpen) return;
 
     const handlePointerDown = (event: MouseEvent) => {
-      if (!moreMenuRef.current?.contains(event.target as Node)) setMoreMenuOpen(false);
+      if (moreMenuOpen && !moreMenuRef.current?.contains(event.target as Node)) setMoreMenuOpen(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMoreMenuOpen(false);
+      if (event.key === 'Escape') {
+        setMoreMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
     };
 
     document.addEventListener('mousedown', handlePointerDown);
@@ -271,7 +307,12 @@ const App: React.FC = () => {
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [moreMenuOpen]);
+  }, [moreMenuOpen, mobileMenuOpen]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen && wasMobileMenuOpen.current) mobileMenuButtonRef.current?.focus();
+    wasMobileMenuOpen.current = mobileMenuOpen;
+  }, [mobileMenuOpen]);
 
   // Map URL params to Tab IDs
   const paramToTab: Record<string, Tab> = {
@@ -439,10 +480,9 @@ const App: React.FC = () => {
     return (
       <button
         key={tab.id}
-        onClick={() => {
-          setActiveTab(tab.id);
-          setMobileMenuOpen(false);
-        }}
+        type="button"
+        onClick={() => navigateToTab(tab.id)}
+        aria-current={isActive ? 'page' : undefined}
         style={{ transitionDelay: `${delayIndex * 30}ms` }}
         className={`w-full flex items-center gap-4 p-3 rounded-2xl text-left transition-all duration-500 transform ${mobileMenuOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'
           } ${isActive
@@ -456,9 +496,9 @@ const App: React.FC = () => {
           {tab.icon}
         </div>
 
-        <div className="flex flex-col">
+        <div className="flex min-w-0 flex-col">
           <span className={`font-bold text-sm ${isActive ? 'text-blue-900' : 'text-slate-700'}`}>{tab.label}</span>
-          <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wide">{tab.fullLabel}</span>
+          <span className="truncate text-xs font-medium text-slate-500">{tab.fullLabel}</span>
         </div>
 
         {isActive && <ChevronRight size={16} className="ml-auto text-blue-500" />}
@@ -471,11 +511,10 @@ const App: React.FC = () => {
     return (
       <button
         key={tab.id}
-        onClick={() => {
-          setActiveTab(tab.id);
-          setMoreMenuOpen(false);
-        }}
-        className={`flex items-center gap-2.5 w-full p-2.5 rounded-xl text-left transition-colors ${isActive
+        type="button"
+        onClick={() => navigateToTab(tab.id)}
+        aria-current={isActive ? 'page' : undefined}
+        className={`flex w-full items-center gap-2.5 rounded-xl p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${isActive
           ? 'bg-blue-600 text-white'
           : 'text-slate-700 hover:bg-slate-50'
           }`}
@@ -511,37 +550,94 @@ const App: React.FC = () => {
         <div className={`fixed top-6 left-0 right-0 z-50 flex justify-center px-4 no-print transition-all duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${showNav ? 'translate-y-0' : '-translate-y-32'}`}>
 
           {/* Navigation Bar */}
-          <nav className="relative flex items-center justify-between p-1.5 gap-3 md:gap-5 max-w-6xl w-full rounded-2xl border border-slate-200/70 bg-white/90 backdrop-blur-xl shadow-lg shadow-slate-900/5">
+          <nav aria-label="Navigasi utama" className="relative flex w-full max-w-6xl items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 p-1.5 shadow-lg shadow-slate-900/5 backdrop-blur-xl md:gap-3">
 
             {/* Brand - Left */}
             <button
               type="button"
-              onClick={() => setActiveTab('PPH21')}
+              onClick={() => navigateToTab('PPH21')}
               aria-label="PajakKu Pro — Kalkulator PPh 21"
-              className="flex md:hidden lg:block flex-shrink-0 cursor-pointer select-none group pl-4 relative z-10"
+              className="relative z-10 flex shrink-0 cursor-pointer select-none pl-3 group"
             >
-              <span className="text-sm md:text-lg font-black tracking-tight text-slate-800 group-hover:opacity-80 transition-opacity">
+              <span className="text-sm font-black tracking-tight text-slate-800 transition-opacity group-hover:opacity-80 md:text-base">
                 PajakKu Pro
               </span>
             </button>
 
-            {/* Desktop Tabs - Segmented Control */}
-            <div className="hidden md:flex flex-1 justify-center min-w-0 px-2 relative z-10">
-              <div className="flex items-center bg-slate-100 rounded-full p-1.5 border border-slate-200/70 overflow-x-auto slim-scrollbar max-w-full gap-1">
-                {MAIN_TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`relative h-10 px-3 rounded-full text-xs lg:text-sm font-bold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 leading-none ${activeTab === tab.id
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white'
-                      }`}
-                  >
-                    <span className="shrink-0 hidden lg:block">{tab.icon}</span>
-                    <span className="pt-0.5">{tab.label}</span>
-                  </button>
-                ))}
-              </div>
+            {/* Search all calculators and tools */}
+            <div
+              className="relative z-20 hidden min-w-0 flex-1 md:block"
+              onBlur={(event) => {
+                if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+                  setNavSearchTerm('');
+                }
+              }}
+            >
+              <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={navSearchTerm}
+                onChange={(event) => setNavSearchTerm(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && searchResults[0]) {
+                    event.preventDefault();
+                    navigateToTab(searchResults[0].id);
+                  } else if (event.key === 'Escape') {
+                    setNavSearchTerm('');
+                  }
+                }}
+                aria-label="Cari kalkulator dan alat"
+                aria-autocomplete="list"
+                aria-expanded={Boolean(normalizedSearch)}
+                aria-controls="desktop-navigation-search-results"
+                autoComplete="off"
+                placeholder="Cari kalkulator atau alat..."
+                className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 placeholder:text-slate-400"
+              />
+              {normalizedSearch && (
+                <div
+                  id="desktop-navigation-search-results"
+                  role="group"
+                  aria-label="Hasil pencarian navigasi"
+                  className="absolute left-0 right-0 top-full mt-2 max-h-[65vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10"
+                >
+                  {searchResults.length > 0 ? searchResults.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => navigateToTab(tab.id)}
+                      aria-current={activeTab === tab.id ? 'page' : undefined}
+                      className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">{tab.icon}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-slate-800">{tab.label}</span>
+                        <span className="block truncate text-xs text-slate-500">{tab.fullLabel}</span>
+                      </span>
+                      {activeTab === tab.id && <span className="text-xs font-semibold text-blue-700">Dibuka</span>}
+                    </button>
+                  )) : (
+                    <p role="status" className="px-3 py-4 text-sm text-slate-500">Tidak ada kalkulator atau alat yang cocok.</p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Direct links to frequently used sections */}
+            <div className="relative z-10 hidden shrink-0 items-center gap-1 lg:flex">
+              {QUICK_NAV_LINKS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => navigateToTab(tab.id)}
+                  aria-current={activeTab === tab.id ? 'page' : undefined}
+                  className={`rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                    activeTab === tab.id ? 'bg-blue-50 text-blue-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`}
+                >
+                  {tab.shortLabel ?? tab.label}
+                </button>
+              ))}
             </div>
 
             {/* Mobile Menu Toggle */}
@@ -550,34 +646,51 @@ const App: React.FC = () => {
                 {activeTabDef?.shortLabel ?? activeTabDef?.label ?? 'Menu'}
               </span>
               <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                ref={mobileMenuButtonRef}
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(!mobileMenuOpen);
+                  setNavSearchTerm('');
+                }}
                 aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
-                className={`p-3 rounded-full transition-all duration-300 shadow-lg ${mobileMenuOpen ? 'bg-slate-100 text-slate-900 rotate-90' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-navigation-menu"
+                className={`rounded-full p-3 transition-all duration-300 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${mobileMenuOpen ? 'bg-slate-100 text-slate-900 rotate-90' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
               >
                 {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
             </div>
 
-            {/* Right Action (Menu Lain) */}
-            <div ref={moreMenuRef} className="hidden md:flex items-center shrink-0 ml-auto md:ml-0 relative pr-1">
+            {/* All tools menu */}
+            <div ref={moreMenuRef} className="relative z-10 ml-auto hidden shrink-0 items-center pr-1 md:flex">
               <button
-                onClick={() => setMoreMenuOpen(!moreMenuOpen)}
-                aria-label="Menu lainnya"
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(!moreMenuOpen);
+                  setNavSearchTerm('');
+                }}
+                aria-label="Semua kalkulator dan alat"
                 aria-expanded={moreMenuOpen}
-                className={`w-11 h-11 rounded-full transition-colors flex items-center justify-center border ${moreMenuOpen || isMoreTabActive
+                aria-controls="all-tools-navigation-menu"
+                className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${moreMenuOpen || isAllToolsActive
                   ? 'bg-slate-900 text-white border-slate-700 shadow-md shadow-slate-900/20'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                   }`}
               >
-                <ChevronDown size={20} className={`transition-transform duration-300 ${moreMenuOpen ? 'rotate-180' : ''}`} />
+                <span>Semua alat</span>
+                <ChevronDown size={17} className={`transition-transform duration-300 ${moreMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {/* Dropdown - Grouped Menu */}
               {moreMenuOpen && (
-                <div className="absolute top-full right-0 mt-4 w-[30rem] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/70 p-2 animate-enter origin-top-right z-50 max-h-[80vh] overflow-y-auto slim-scrollbar">
-                  {MENU_GROUPS.map((group, index) => (
+                <div
+                  id="all-tools-navigation-menu"
+                  aria-label="Semua kalkulator dan alat"
+                  className="absolute right-0 top-full z-50 mt-3 max-h-[75vh] w-[34rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-slate-200/70 bg-white p-3 shadow-xl shadow-slate-900/10 animate-enter origin-top-right slim-scrollbar"
+                >
+                  {DESKTOP_MENU_GROUPS.map((group, index) => (
                     <div key={group.title} className={index > 0 ? 'mt-2 border-t border-slate-100 pt-2' : ''}>
-                      <div className="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">{group.title}</div>
+                      <div className="px-3 py-2 text-xs font-semibold text-slate-500">{group.title}</div>
                       <div className="grid grid-cols-2 gap-1">
                         {group.items.map(renderMoreMenuItem)}
                       </div>
@@ -590,25 +703,64 @@ const App: React.FC = () => {
         </div>
 
         {/* MOBILE FULLSCREEN MENU OVERLAY */}
-        <div className={`fixed inset-0 z-40 bg-white/95 backdrop-blur-3xl transition-all duration-500 md:hidden ${mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+        <nav
+          id="mobile-navigation-menu"
+          aria-label="Navigasi kalkulator"
+          aria-hidden={!mobileMenuOpen}
+          inert={!mobileMenuOpen}
+          className={`fixed inset-0 z-40 bg-white/95 backdrop-blur-3xl transition-all duration-500 md:hidden ${mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+        >
           {/* Inner scroll container - Pt-32 ensures content starts below floating nav */}
-          <div className="h-[100dvh] overflow-y-auto pt-32 pb-40 px-6 overscroll-contain">
-            <div className="max-w-md mx-auto space-y-6">
-              {[{ title: 'Kalkulator Utama', items: MAIN_TABS }, ...MENU_GROUPS].map((group) => (
+          <div className="h-[100dvh] overflow-y-auto px-6 pb-40 pt-32 overscroll-contain">
+            <div className="mx-auto max-w-md space-y-6">
+              <div>
+                <label htmlFor="mobile-navigation-search" className="mb-2 block text-sm font-semibold text-slate-800">
+                  Cari kalkulator atau alat
+                </label>
+                <div className="relative">
+                  <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    id="mobile-navigation-search"
+                    type="search"
+                    value={navSearchTerm}
+                    onChange={(event) => setNavSearchTerm(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' && searchResults[0]) {
+                        event.preventDefault();
+                        navigateToTab(searchResults[0].id);
+                      } else if (event.key === 'Escape') {
+                        setNavSearchTerm('');
+                      }
+                    }}
+                    autoComplete="off"
+                    placeholder="Contoh: PPh 21, PPN, atau Kode Pajak"
+                    className="min-h-12 w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 placeholder:text-slate-400"
+                  />
+                </div>
+                <p role="status" aria-live="polite" className="mt-2 text-xs text-slate-500">
+                  {normalizedSearch ? `${searchResults.length} alat ditemukan` : `${ALL_TABS.length} kalkulator dan alat`}
+                </p>
+              </div>
+
+              {filteredMobileMenuGroups.length > 0 ? filteredMobileMenuGroups.map((group) => (
                 <div key={group.title}>
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 pl-1">{group.title}</h3>
+                  <h3 className="mb-3 pl-1 text-sm font-semibold text-slate-500">{group.title}</h3>
                   <div className="space-y-2">
                     {group.items.map((tab, idx) => renderMobileMenuItem(tab, idx))}
                   </div>
                 </div>
-              ))}
+              )) : (
+                <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">
+                  Tidak ada kalkulator atau alat yang cocok.
+                </p>
+              )}
 
               <div className="pt-6 text-center">
                 <p className="text-xs text-slate-400 font-medium">Versi {APP_VERSION} &bull; PajakKu Pro</p>
               </div>
             </div>
           </div>
-        </div>
+        </nav>
 
         {/* Main Content */}
         <main className="pt-32 px-4 pb-16 relative z-10">
